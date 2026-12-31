@@ -3592,22 +3592,26 @@
                 </div>
               </div>
               ${renderHybridEditorHtml('he-blk', it.contentHtml, 'เนื้อหาภายในบล็อก (ข้อความปกติ / HTML)')}
+                          <div class="flex flex-wrap gap-5">
               <label class="flex items-center gap-2 text-sm font-heading"><input type="checkbox" id="blk-vis" ${it.visible ? 'checked' : ''} class="accent-[#A62C2B]"> เปิดแสดงบล็อกนี้</label>
+              <label class="flex items-center gap-2 text-sm font-heading"><input type="checkbox" id="blk-hide-title" ${it.hideTitle ? 'checked' : ''} class="accent-[#A62C2B]"> ซ่อนชื่อบล็อกบนหน้าเว็บ (ใช้ช่วยจำเฉพาะหลังบ้าน)</label>
             </div>
-          `,
-          footerHtml: `<button type="button" onclick="closeModal()" class="btn-outline px-4 py-2 rounded-xl text-sm">ยกเลิก</button><button type="button" id="blk-save" class="btn-primary px-5 py-2 rounded-xl text-sm">บันทึก</button>`
-        });
-        initHybridEditor('he-blk');
-        document.getElementById('blk-save').onclick = () => {
-          const title = document.getElementById('blk-title').value.trim();
-          if (!title) return showToast('กรุณากรอกหัวข้อบล็อก', 'error');
-          const obj = {
-            id: id || uid('blk'),
-            title,
-            position: document.getElementById('blk-pos').value,
-            visible: document.getElementById('blk-vis').checked,
-            contentHtml: getHybridEditorValue('he-blk')
-          };
+          </div>
+        `,
+        footerHtml: `<button type="button" onclick="closeModal()" class="btn-outline px-4 py-2 rounded-xl text-sm">ยกเลิก</button><button type="button" id="blk-save" class="btn-primary px-5 py-2 rounded-xl text-sm">บันทึก</button>`
+      });
+      initHybridEditor('he-blk');
+      document.getElementById('blk-save').onclick = () => {
+        const title = document.getElementById('blk-title').value.trim();
+        if (!title) return showToast('กรุณากรอกหัวข้อบล็อก', 'error');
+        const obj = {
+          id: id || uid('blk'),
+          title,
+          position: document.getElementById('blk-pos').value,
+          visible: document.getElementById('blk-vis').checked,
+          hideTitle: document.getElementById('blk-hide-title').checked,
+          contentHtml: getHybridEditorValue('he-blk')
+        };
           if (id) cmsData.content.customBlocks[cmsData.content.customBlocks.findIndex((x) => x.id === id)] = obj;
           else cmsData.content.customBlocks.push(obj);
           closeModal(); saveCmsData(); PAGE_RENDERERS['m3-blocks'](container);
