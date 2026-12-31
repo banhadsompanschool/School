@@ -2661,6 +2661,7 @@
         const remoteCms = await window.BHSP_FB.loadPublicCms();
         if (remoteCms) {
           STATE = window.BHSP_FB.mapCmsToPublicState(remoteCms, getDefaultState());
+          saveState();
           renderPublicShell();
           renderPublicCenter();
         }
@@ -2668,6 +2669,7 @@
         console.warn('โหลดข้อมูลจาก Firestore ไม่สำเร็จ ใช้ค่าเริ่มต้นชั่วคราว:', err);
       }
     }
+
 
     window.addEventListener('DOMContentLoaded', () => {
       initSearch();
