@@ -1816,6 +1816,7 @@
         : '';
       const sectionsMap = {
         hero: `<div id="hero-slider-box">${buildSliderCardHtml('top')}</div>`,
+        bottomSlider: bottomSlidesHtml,
         directorCenter: dirCenter,
         centerBlocks: centerBlocksHtml,
         vision: `
@@ -1900,17 +1901,22 @@
         { id: 'hero', enabled: true }, { id: 'directorCenter', enabled: true },
         { id: 'centerBlocks', enabled: true }, { id: 'vision', enabled: true },
         { id: 'news', enabled: true }, { id: 'activities', enabled: true },
-        { id: 'poll', enabled: true }, { id: 'complaintCta', enabled: true }
+        { id: 'poll', enabled: true }, { id: 'complaintCta', enabled: true },
+        { id: 'bottomSlider', enabled: true }
       ];
       const orderList = Array.isArray(STATE.design.layout?.centerOrder) && STATE.design.layout.centerOrder.length
         ? [...STATE.design.layout.centerOrder].sort((a, b) => (a.order || 0) - (b.order || 0))
         : defaultCenterOrder;
+      if (!orderList.some(item => item.id === 'bottomSlider')) {
+        orderList.push({ id: 'bottomSlider', enabled: true });
+      }
 
-    return orderList
+      return orderList
         .filter(item => item.enabled !== false && sectionsMap[item.id])
         .map(item => sectionsMap[item.id])
-        .join('') + bottomSlidesHtml;
+        .join('');
     }
+
 
 
     function votePoll(optId) {
