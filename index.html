@@ -1,0 +1,2330 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>โรงเรียนบ้านหาดส้มแป้น | Banhadsompan School</title>
+
+  <!-- Google Fonts: Prompt, Sarabun, Kanit, Noto Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =========================================================================
+       1. DYNAMIC DESIGN TOKENS (Controlled dynamically from Admin Module 2)
+       No blue tones anywhere in default palette.
+       ========================================================================= */
+    :root {
+      --primary: #A62C2B;
+      --primary-dark: #7A1C1B;
+      --accent: #C89B54;
+      --soft-tint: #FDF4F4;
+      --canvas: #F6F7F9;
+      --surface: #FFFFFF;
+      --text-main: #1F2428;
+      --text-muted: #5E6770;
+      --border: #ECEEF2;
+
+      --font-heading: 'Prompt', sans-serif;
+      --font-body: 'Sarabun', sans-serif;
+      --site-max-width: 100%;
+      --card-radius: 1rem;
+      --card-shadow: 0 2px 12px rgba(31, 36, 40, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      font-family: var(--font-body);
+      color: var(--text-main);
+      background-color: var(--canvas);
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-color: var(--canvas);
+      color: var(--text-main);
+    }
+
+    h1, h2, h3, h4, h5, h6, .font-heading { font-family: var(--font-heading); }
+    .font-body { font-family: var(--font-body); }
+
+    /* Dynamic Utility Classes */
+    .bg-primary { background-color: var(--primary); }
+    .bg-primary-dark { background-color: var(--primary-dark); }
+    .bg-accent { background-color: var(--accent); }
+    .bg-soft { background-color: var(--soft-tint); }
+    .bg-canvas { background-color: var(--canvas); }
+    .bg-surface { background-color: var(--surface); }
+    .text-primary { color: var(--primary); }
+    .text-primary-dark { color: var(--primary-dark); }
+    .text-accent { color: var(--accent); }
+    .text-main { color: var(--text-main); }
+    .text-muted { color: var(--text-muted); }
+    .border-primary { border-color: var(--primary); }
+    .border-accent { border-color: var(--accent); }
+    .border-card { border-color: var(--border); }
+
+    .school-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--card-radius);
+      box-shadow: var(--card-shadow);
+      transition: box-shadow 0.22s ease, transform 0.22s ease;
+    }
+    .school-card-hover:hover {
+      box-shadow: 0 10px 26px rgba(166, 44, 43, 0.09);
+      transform: translateY(-2px);
+    }
+
+    /* =========================================================================
+       2. MOURNING MODE (Applies STRICTLY to #public-site, NEVER to #admin)
+       ========================================================================= */
+    #public-site.mourning-grayscale100 {
+      filter: grayscale(100%);
+      --primary: #2B2B2B;
+      --primary-dark: #171717;
+      --accent: #8A8A8A;
+      --soft-tint: #F2F2F2;
+    }
+    #public-site.mourning-muted80 {
+      filter: grayscale(80%);
+      --primary: #3A3A3A;
+      --primary-dark: #1F1F1F;
+      --accent: #9A9A9A;
+      --soft-tint: #F4F4F4;
+    }
+    #mourning-ribbon { display: none; }
+    #public-site.mourning-muted80 #mourning-ribbon { display: block; }
+
+    /* =========================================================================
+       3. FLUID 3-COLUMN LAYOUT (No empty side margins on MacBook / iPad Landscape)
+       ========================================================================= */
+    .site-container {
+      width: 100%;
+      max-width: var(--site-max-width);
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    .layout-3col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (min-width: 1024px) and (max-width: 1199px) {
+      .site-container { padding: 0 12px; }
+      .layout-3col { grid-template-columns: 205px minmax(0, 1fr) 220px; gap: 14px; }
+      .sticky-col { position: sticky; top: 82px; align-self: start; }
+    }
+    @media (min-width: 1200px) {
+      .layout-3col { grid-template-columns: 240px minmax(0, 1fr) 260px; gap: 18px; }
+      .sticky-col { position: sticky; top: 86px; align-self: start; }
+    }
+
+    /* Announcement Ticker */
+    .ticker-viewport { overflow: hidden; flex: 1; position: relative; }
+    .ticker-track {
+      display: inline-flex; align-items: center; white-space: nowrap; gap: 48px;
+      animation: ticker-scroll 34s linear infinite;
+      padding-left: 100%;
+    }
+    .ticker-viewport:hover .ticker-track { animation-play-state: paused; }
+    @keyframes ticker-scroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* Navigation states */
+    .left-nav-item {
+      display: flex; align-items: center; gap: 9px; width: 100%;
+      padding: 9px 11px; border-radius: 0.7rem;
+      font-family: var(--font-heading); font-size: 0.87rem; font-weight: 500;
+      color: var(--text-main); border-left: 3px solid transparent;
+      transition: all 0.18s ease; text-align: left;
+    }
+    .left-nav-item:hover { background-color: var(--soft-tint); color: var(--primary); }
+    .left-nav-item.active {
+      background-color: var(--soft-tint); color: var(--primary);
+      border-left-color: var(--primary); font-weight: 600;
+    }
+    .top-nav-item {
+      position: relative; padding: 8px 11px;
+      font-family: var(--font-heading); font-size: 0.9rem; font-weight: 500;
+      color: var(--text-main); border-radius: 0.5rem; transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .top-nav-item:hover { color: var(--primary); background-color: var(--soft-tint); }
+    .top-nav-item.active { color: var(--primary); font-weight: 600; }
+    .top-nav-item.active::after {
+      content: ''; position: absolute; left: 10px; right: 10px; bottom: 2px;
+      height: 2.5px; border-radius: 99px; background-color: var(--accent);
+    }
+
+    /* Admin Navigation */
+    .admin-mod-btn {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      width: 100%; padding: 9px 12px; border-radius: 0.65rem;
+      font-family: var(--font-heading); font-size: 0.84rem; font-weight: 500;
+      color: #374151; transition: all 0.15s ease; text-align: left;
+    }
+    .admin-mod-btn:hover { background: #FDF4F4; color: #A62C2B; }
+    .admin-mod-btn.active { background: #A62C2B; color: #FFFFFF; font-weight: 600; }
+    .admin-sub-btn {
+      display: block; width: 100%; text-align: left;
+      padding: 6px 12px 6px 34px; border-radius: 0.5rem;
+      font-family: var(--font-heading); font-size: 0.78rem; color: #4B5563;
+      transition: all 0.15s ease;
+    }
+    .admin-sub-btn:hover { background: #FDF4F4; color: #A62C2B; }
+    .admin-sub-btn.active { color: #A62C2B; font-weight: 600; background: #FDF4F4; }
+
+    /* Equalizer bars */
+    .eq-bar { width: 3px; background: var(--primary); border-radius: 99px; height: 5px; }
+    .playing .eq-bar:nth-child(1) { animation: eq 0.7s ease-in-out infinite alternate; }
+    .playing .eq-bar:nth-child(2) { animation: eq 0.5s ease-in-out 0.15s infinite alternate; }
+    .playing .eq-bar:nth-child(3) { animation: eq 0.8s ease-in-out 0.3s infinite alternate; }
+    @keyframes eq { 0% { height: 4px; } 100% { height: 15px; } }
+
+    /* Smooth animations */
+    .view-enter { animation: fadeSlideUp 0.24s ease-out; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hybrid Editor Rich Content styling */
+    .hybrid-editor-area:focus { outline: none; }
+    .hybrid-editor-area ul { list-style: disc; padding-left: 1.5rem; }
+    .hybrid-editor-area ol { list-style: decimal; padding-left: 1.5rem; }
+    .hybrid-editor-area h2, .hybrid-editor-area h3 { font-family: var(--font-heading); font-weight: 700; margin: 0.5rem 0; }
+    .hybrid-editor-area a { color: #A62C2B; text-decoration: underline; }
+    .hybrid-preview ul { list-style: disc; padding-left: 1.5rem; }
+    .hybrid-preview ol { list-style: decimal; padding-left: 1.5rem; }
+    .hybrid-preview a { color: #A62C2B; text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       1. PUBLIC SITE (#public-site)
+       Mourning mode classes apply ONLY to this container.
+       ========================================================================= -->
+  <div id="public-site" class="flex flex-col min-h-screen">
+
+    <!-- Black Mourning Ribbon (Shown ONLY in muted80 mode) -->
+    <div id="mourning-ribbon" class="fixed top-0 right-0 z-[90] pointer-events-none select-none" aria-hidden="true">
+      <svg width="86" height="86" viewBox="0 0 86 86" fill="none">
+        <path d="M22 0H86V64L22 0Z" fill="#1A1A1A" fill-opacity="0.92"/>
+        <path d="M46 0H86V40L46 0Z" fill="#0D0D0D"/>
+        <path d="M62 18C59 14 55 15 54 19C53 23 57 27 61 30C65 27 69 23 68 19C67 15 63 14 62 18Z" stroke="#E5E5E5" stroke-width="1.6"/>
+        <path d="M58 29L54 37M64 29L68 37" stroke="#E5E5E5" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <!-- TOPBAR (No mourning/color toggle on public site) -->
+    <div id="public-topbar" class="bg-primary-dark text-white/90 text-[11px] sm:text-xs py-1.5 border-b border-white/10">
+      <div class="site-container flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 truncate">
+          <span class="w-1.5 h-1.5 rounded-full bg-accent shrink-0"></span>
+          <span id="tb-affiliation" class="truncate">สำนักงานเขตพื้นที่การศึกษาประถมศึกษาชุมพรเขต 1</span>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <span class="hidden sm:inline-flex items-center gap-1.5 text-white/85">
+            <svg class="w-3.5 h-3.5 text-[#F3DFB9]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+            <span id="tb-phone">077-599-xxx</span>
+          </span>
+          <span id="tb-term" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/12 border border-white/20 text-[#F3DFB9] font-heading font-medium text-[11px]">
+            ภาคเรียนที่ 2 ปีการศึกษา 2569
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STICKY HEADER -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-card shadow-sm">
+      <div class="site-container">
+        <div class="flex items-center justify-between h-[70px] gap-2.5">
+          <!-- Left: Drawer btn + Logo -->
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button type="button" onclick="openMobileDrawer()" aria-label="เปิดเมนูหลัก"
+              class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-card text-main hover:bg-soft hover:text-primary transition shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <a href="#home" onclick="navigatePublic('home'); return false;" class="flex items-center gap-2.5 group min-w-0">
+              <div id="pub-logo-box" class="w-11 h-11 rounded-full bg-soft border border-card flex items-center justify-center shrink-0 overflow-hidden shadow-xs group-hover:scale-105 transition"></div>
+              <div class="min-w-0">
+                <div id="pub-school-name" class="font-heading font-bold text-sm sm:text-base leading-tight text-main truncate group-hover:text-primary transition">โรงเรียนบ้านหาดส้มแป้น</div>
+                <div id="pub-school-en" class="text-[11px] text-muted truncate">Banhadsompan School</div>
+              </div>
+            </a>
+          </div>
+
+          <!-- Center: Concise Horizontal Top Menu (5 items from Admin) -->
+          <nav id="pub-top-nav" class="hidden xl:flex items-center gap-0.5" aria-label="เมนูหลักแนวนอน"></nav>
+
+          <!-- Right: Live Search + Login Button -->
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="relative hidden sm:block w-48 md:w-56 xl:w-60">
+              <svg class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <input id="global-search-input" type="search" autocomplete="off" placeholder="ค้นหาข่าว, กิจกรรม, ครู..."
+                class="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm bg-[#F6F7F9] border border-card rounded-xl focus:outline-none focus:bg-white focus:border-primary transition font-body" />
+              <div id="search-results-dropdown" class="hidden absolute right-0 mt-2 w-80 max-h-[65vh] overflow-y-auto bg-white border border-card rounded-2xl shadow-xl z-50 p-2"></div>
+            </div>
+            <button type="button" onclick="openLoginView()"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-primary/25 bg-soft text-primary hover:bg-primary hover:text-white font-heading text-xs font-semibold transition whitespace-nowrap">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
+              เข้าสู่ระบบ
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ANNOUNCEMENT TICKER -->
+    <div id="public-ticker-bar" class="bg-white border-b border-card">
+      <div class="site-container">
+        <div class="flex items-center gap-3 h-9">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-heading font-semibold text-white bg-primary shrink-0">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
+            ประกาศ
+          </span>
+          <div class="ticker-viewport text-xs sm:text-sm text-main">
+            <div id="pub-ticker-track" class="ticker-track"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN 3-COLUMN FLUID WORKSPACE -->
+    <main class="flex-1 py-4 sm:py-5">
+      <div class="site-container">
+        <div class="layout-3col">
+          <!-- LEFT SIDEBAR -->
+          <aside class="hidden lg:flex flex-col gap-4 sticky-col" aria-label="เมนูด้านซ้าย">
+            <div class="school-card p-3">
+              <div class="flex items-center justify-between px-2 pb-2 mb-2 border-b border-card">
+                <h2 class="font-heading font-semibold text-sm text-primary flex items-center gap-2">
+                  <span class="w-1.5 h-4 rounded-full bg-accent inline-block"></span>
+                  เมนูหลัก
+                </h2>
+                <span class="text-[11px] text-muted font-heading">นำทาง</span>
+              </div>
+              <nav id="pub-left-nav" class="flex flex-col gap-0.5"></nav>
+            </div>
+
+            <div class="school-card p-3">
+              <div class="px-2 pb-2 mb-2 border-b border-card">
+                <h2 class="font-heading font-semibold text-sm text-main flex items-center gap-2">
+                  <span class="w-1.5 h-4 rounded-full bg-primary inline-block"></span>
+                  ลิงก์ด่วน
+                </h2>
+              </div>
+              <div id="pub-quick-links" class="flex flex-col gap-2"></div>
+            </div>
+
+            <!-- Dynamic Left Custom HTML Blocks -->
+            <div id="pub-left-blocks" class="flex flex-col gap-4"></div>
+          </aside>
+
+          <!-- CENTER COLUMN -->
+          <section id="pub-center-content" class="min-w-0 flex flex-col gap-5" aria-live="polite"></section>
+
+          <!-- RIGHT SIDEBAR -->
+          <aside class="flex flex-col gap-4 sticky-col" aria-label="ผู้อำนวยการและช่องทางติดต่อ">
+            <!-- Director Card (Default TOP of Right Column) -->
+            <div id="pub-right-director"></div>
+
+            <!-- Contact Card -->
+            <div id="pub-right-contact" class="school-card p-4"></div>
+
+            <!-- Social Channels Card -->
+            <div class="school-card p-4">
+              <h3 class="font-heading font-semibold text-sm text-main flex items-center gap-2 pb-2 mb-3 border-b border-card">
+                <span class="w-1.5 h-4 rounded-full bg-accent inline-block"></span>
+                ช่องทางโซเชียล
+              </h3>
+              <div id="pub-social-grid" class="grid grid-cols-2 gap-2"></div>
+            </div>
+
+            <!-- Prominent Quick Complaint Button -->
+            <button type="button" onclick="openComplaintView()"
+              class="w-full text-left rounded-2xl p-4 text-white shadow-md hover:shadow-lg transition transform hover:-translate-y-0.5 relative overflow-hidden group"
+              style="background: linear-gradient(135deg, var(--primary), var(--primary-dark));">
+              <div class="absolute -right-4 -bottom-4 w-20 h-20 rounded-full bg-white/10 group-hover:scale-125 transition"></div>
+              <div class="flex items-start gap-3 relative z-10">
+                <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                </div>
+                <div>
+                  <div class="font-heading font-bold text-sm leading-snug">ปุ่มร้องเรียนด่วน</div>
+                  <div class="text-[11px] text-white/85 mt-0.5">ปกปิดข้อมูลผู้แจ้งเป็นความลับ 100%</div>
+                  <div class="inline-flex items-center gap-1 text-[11px] font-heading font-semibold mt-2 text-[#F3DFB9]">เปิดศูนย์รับเรื่องร้องเรียน →</div>
+                </div>
+              </div>
+            </button>
+
+            <!-- Dynamic Right Custom HTML Blocks -->
+            <div id="pub-right-blocks" class="flex flex-col gap-4"></div>
+          </aside>
+        </div>
+      </div>
+    </main>
+
+    <!-- FULL-WIDTH FOOTER -->
+    <footer class="bg-primary-dark text-white border-t-4 border-accent mt-8">
+      <div class="site-container py-8 pb-24 sm:pb-10">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+          <div>
+            <div class="flex items-center gap-3 mb-3">
+              <div id="footer-logo-box" class="w-10 h-10 rounded-full bg-white/10 border border-white/20 flex items-center justify-center shrink-0 overflow-hidden"></div>
+              <div>
+                <div id="footer-school-name" class="font-heading font-bold text-base">โรงเรียนบ้านหาดส้มแป้น</div>
+                <div class="text-xs text-white/75">Banhadsompan School</div>
+              </div>
+            </div>
+            <p class="text-xs text-white/80 leading-relaxed mb-2">สถานศึกษาขั้นพื้นฐาน สังกัดสำนักงานเขตพื้นที่การศึกษาประถมศึกษาชุมพรเขต 1</p>
+            <p class="text-xs text-white/65">© 2569 โรงเรียนบ้านหาดส้มแป้น สงวนลิขสิทธิ์</p>
+          </div>
+          <div>
+            <h4 class="font-heading font-semibold text-sm text-[#F3DFB9] mb-3">ลิงก์สำคัญและนโยบาย</h4>
+            <ul class="space-y-2 text-xs text-white/85">
+              <li><button type="button" onclick="navigatePublic('privacy')" class="hover:text-white hover:underline">นโยบายความเป็นส่วนตัว (PDPA)</button></li>
+              <li><button type="button" onclick="openComplaintView()" class="hover:text-white hover:underline">ศูนย์รับเรื่องร้องเรียนและแจ้งเบาะแส</button></li>
+              <li><button type="button" onclick="navigatePublic('about')" class="hover:text-white hover:underline">การประเมินคุณธรรมและความโปร่งใส (ITA)</button></li>
+              <li class="pt-2 border-t border-white/15">
+                <button type="button" onclick="openLoginView()"
+                  class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-heading text-xs font-semibold transition">
+                  <svg class="w-4 h-4 text-[#F3DFB9]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                  เข้าสู่ระบบเว็บไซต์ (สำหรับผู้ดูแลระบบ)
+                </button>
+              </li>
+            </ul>
+          </div>
+          <div id="footer-contact-col" class="text-xs text-white/85 space-y-1.5 leading-relaxed"></div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Floating Bottom-Left School Song Mini Player -->
+    <div id="school-song-player" class="fixed bottom-5 left-5 z-40 flex items-center gap-2.5 pl-2 pr-3 py-2 rounded-full bg-white/95 backdrop-blur border border-card shadow-lg">
+      <button type="button" onclick="toggleSchoolSong()" aria-label="เล่นหรือหยุดเพลงโรงเรียน"
+        class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center hover:bg-primary-dark transition shrink-0">
+        <svg id="song-icon-play" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="song-icon-pause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+      </button>
+      <div class="hidden sm:block leading-tight min-w-0">
+        <div id="song-title-label" class="font-heading text-[11px] font-semibold text-main truncate max-w-[140px]">มาร์ชโรงเรียนบ้านหาดส้มแป้น</div>
+        <div id="song-status-label" class="text-[10px] text-muted">กดเพื่อฟังทำนอง</div>
+      </div>
+      <div class="flex items-end gap-0.5 h-4 px-0.5" aria-hidden="true">
+        <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+      </div>
+      <input id="song-volume" type="range" min="0" max="1" step="0.1" value="0.3" onchange="updateSongVolume(this.value)"
+        aria-label="ระดับเสียงเพลงโรงเรียน" class="hidden md:block w-14 accent-[#A62C2B] cursor-pointer" />
+    </div>
+
+    <!-- Floating Bottom-Right PDPA / Cookie Card -->
+    <div id="pdpa-card" role="dialog" aria-label="แจ้งเตือนการใช้คุกกี้และ PDPA"
+      class="hidden fixed bottom-5 right-5 z-50 w-[370px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border border-gray-200 p-5 transition-all duration-300">
+      <div class="flex items-start gap-3">
+        <div class="bg-[#FDF4F4] text-[#A62C2B] w-10 h-10 rounded-full flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-xs sm:text-[13px] text-main leading-relaxed font-body">
+            เว็บไซต์นี้ใช้คุกกี้ที่จำเป็นต่อความปลอดภัยและการทำงานของระบบเท่านั้น ไม่มีคุกกี้ติดตามโฆษณาภายนอก
+          </p>
+          <div class="flex flex-wrap items-center gap-3 mt-3">
+            <button type="button" onclick="acceptPdpa()"
+              class="rounded-full bg-[#A62C2B] hover:bg-[#7A1C1B] text-white px-4 py-1.5 text-xs font-heading font-semibold shadow-sm transition">
+              รับทราบและยอมรับ
+            </button>
+            <button type="button" onclick="navigatePublic('privacy')"
+              class="text-xs font-heading font-medium text-muted hover:text-[#A62C2B] transition">
+              อ่านนโยบาย PDPA
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div id="mobile-drawer" class="fixed inset-0 z-50 hidden">
+      <div class="absolute inset-0 bg-black/45" onclick="closeMobileDrawer()"></div>
+      <div class="relative w-72 max-w-[85vw] h-full bg-white shadow-2xl overflow-y-auto p-4">
+        <div class="flex items-center justify-between pb-3 mb-3 border-b border-card">
+          <span class="font-heading font-bold text-sm text-primary">เมนูหลัก</span>
+          <button type="button" onclick="closeMobileDrawer()" class="w-8 h-8 rounded-lg flex items-center justify-center text-muted hover:bg-soft">✕</button>
+        </div>
+        <nav id="pub-mobile-nav" class="flex flex-col gap-0.5 mb-4"></nav>
+        <div class="pt-3 border-t border-card">
+          <div class="text-xs font-heading font-semibold text-muted mb-2 px-2">ลิงก์ด่วน</div>
+          <div id="pub-mobile-quick" class="flex flex-col gap-1.5"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Optional Intro Overlay -->
+    <div id="intro-overlay" class="hidden fixed inset-0 z-[80] bg-white flex flex-col items-center justify-center p-6 text-center"></div>
+
+    <!-- Optional Home Popup Modal -->
+    <div id="home-popup-modal" class="hidden fixed inset-0 z-[75] items-center justify-center p-4 bg-black/55 backdrop-blur-xs">
+      <div class="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl overflow-hidden">
+        <div class="flex items-center justify-between px-5 py-3 border-b border-card bg-[#FAFAFA]">
+          <h3 id="home-popup-title" class="font-heading font-bold text-sm text-main">ประกาศสำคัญ</h3>
+          <button type="button" onclick="closeHomePopup(false)" class="w-8 h-8 rounded-lg text-muted hover:bg-soft hover:text-primary">✕</button>
+        </div>
+        <div id="home-popup-body" class="p-5 max-h-[70vh] overflow-y-auto"></div>
+        <div class="px-5 py-3 border-t border-card flex items-center justify-between bg-[#FAFAFA]">
+          <label class="inline-flex items-center gap-2 text-xs text-muted cursor-pointer">
+            <input id="popup-dismiss-today" type="checkbox" class="accent-[#A62C2B]" />
+            ไม่ต้องแสดงอีกในวันนี้
+          </label>
+          <button type="button" onclick="closeHomePopup(true)" class="px-4 py-1.5 rounded-xl bg-primary text-white text-xs font-heading font-semibold">ปิดหน้าต่าง</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       2. STANDALONE FULL-PAGE COMPLAINT CENTER (#complaint)
+       ========================================================================= -->
+  <div id="complaint-view" class="hidden min-h-screen bg-[#F6F7F9] flex-col">
+    <header class="bg-white border-b border-card sticky top-0 z-30 shadow-xs">
+      <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="complaint-logo-box" class="w-9 h-9 rounded-full bg-soft border border-card flex items-center justify-center shrink-0 overflow-hidden"></div>
+          <div class="min-w-0">
+            <h1 class="font-heading font-bold text-sm sm:text-base text-main truncate">ศูนย์รับเรื่องร้องเรียนและแจ้งเบาะแส</h1>
+            <p class="text-[11px] text-muted truncate">โรงเรียนบ้านหาดส้มแป้น • ปกปิดข้อมูลผู้แจ้งเป็นความลับ</p>
+          </div>
+        </div>
+        <button type="button" onclick="navigatePublic('home')"
+          class="px-3.5 py-2 rounded-xl bg-soft text-primary font-heading text-xs font-semibold hover:bg-primary hover:text-white transition shrink-0">
+          ← กลับหน้าเว็บไซต์หลัก
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 py-6 px-4">
+      <div class="max-w-4xl mx-auto space-y-5">
+        <div class="school-card p-5">
+          <h2 class="font-heading font-bold text-base text-main mb-3">1. เลือกประเภทเรื่องร้องเรียน</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" id="c-tab-corruption" onclick="setComplaintType('corruption')"
+              class="p-4 rounded-2xl border-2 border-[#A62C2B] bg-[#FDF4F4] text-left transition flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-[#A62C2B] text-white flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+              </div>
+              <div>
+                <div class="font-heading font-bold text-sm text-[#A62C2B]">ร้องเรียนทุจริต</div>
+                <div class="text-xs text-muted mt-0.5">แจ้งเบาะแสการทุจริต หรือการปฏิบัติหน้าที่โดยมิชอบ</div>
+              </div>
+            </button>
+            <button type="button" id="c-tab-general" onclick="setComplaintType('general')"
+              class="p-4 rounded-2xl border-2 border-card bg-white hover:border-[#A62C2B]/40 text-left transition flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-[#F6F7F9] text-main flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+              </div>
+              <div>
+                <div class="font-heading font-bold text-sm text-main">ร้องเรียนทั่วไป</div>
+                <div class="text-xs text-muted mt-0.5">แจ้งปัญหาการให้บริการ สภาพแวดล้อม หรือข้อเสนอแนะ</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Verbatim Protection Notice -->
+        <div class="school-card p-5 border-l-4 border-l-[#A62C2B] bg-[#FFFDFD]">
+          <h3 class="font-heading font-bold text-sm text-[#A62C2B] mb-2">หมายเหตุการคุ้มครองสิทธิผู้ร้องเรียน</h3>
+          <p class="font-body text-sm text-main leading-relaxed text-justify">
+            เพื่อเป็นการคุ้มครองสิทธิของผู้ร้องเรียน โรงเรียนบ้านหาดส้มแป้น จะปกปิดชื่อ ที่อยู่ หรือข้อมูลใดๆ ที่สามารถระบุตัวผู้ร้องเรียนหรือผู้ให้ข้อมูลได้ และเก็บข้อมูลของผู้ร้องเรียนหรือผู้ให้ข้อมูลไว้เป็นความลับ โดยจำกัดเฉพาะผู้ที่มีหน้าที่รับผิดชอบในการดำเนินการตรวจสอบเรื่องร้องเรียนเท่านั้น ที่สามารถเข้าถึงข้อมูลดังกล่าวได้ ในกรณีที่มีการร้องเรียน โรงเรียนบ้านหาดส้มแป้น จะกำหนดมาตรการคุ้มครองผู้แจ้งเบาะแสหรือผู้ร้องเรียน พยาน และบุคคลที่ให้ข้อมูลในการสืบสวนหาข้อเท็จจริงไม่ได้ได้รับความเดือดร้อน อันตรายใดๆ หรือความไม่ชอบธรรม อันเกิดมาจากการแจ้งเบาะแส การร้องเรียน การเป็นพยาน หรือการให้ข้อมูล ทั้งนี้ ผู้ได้รับข้อมูลจากการปฏิบัติหน้าที่ที่เกี่ยวข้องกับเรื่องร้องเรียน มีหน้าที่เก็บรักษาข้อมูล ข้อร้องเรียนและเอกสารหลักฐานของผู้ร้องเรียนและผู้ให้ข้อมูลไว้เป็นความลับ ห้ามเปิดเผยข้อมูลแก่บุคคลอื่นที่ไม่มีหน้าที่เกี่ยวข้อง เว้นแต่เป็นการเปิดเผยตามหน้าที่ กฎหมายกำหนด
+          </p>
+        </div>
+
+        <form id="complaint-form" onsubmit="submitComplaint(event)" class="school-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-card">
+            <h2 class="font-heading font-bold text-base text-main">2. กรอกรายละเอียดเรื่องร้องเรียน</h2>
+            <span id="c-type-badge" class="px-3 py-1 rounded-full text-xs font-heading font-semibold bg-[#FDF4F4] text-[#A62C2B]">ประเภท: ร้องเรียนทุจริต</span>
+          </div>
+
+          <label class="flex items-center gap-3 p-3.5 rounded-xl bg-[#F6F7F9] border border-card cursor-pointer">
+            <input id="c-anon" type="checkbox" onchange="document.getElementById('c-id-fields').classList.toggle('hidden', this.checked)" class="w-4 h-4 accent-[#A62C2B]" />
+            <div>
+              <div class="font-heading text-sm font-semibold text-main">ส่งเรื่องแบบไม่ระบุตัวตน</div>
+              <div class="text-xs text-muted">ซ่อนช่องกรอกชื่อ เบอร์โทรศัพท์ และอีเมลของคุณ</div>
+            </div>
+          </label>
+
+          <div id="c-id-fields" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-heading text-xs font-semibold mb-1">ชื่อ-นามสกุล</label>
+              <input id="c-name" type="text" placeholder="ระบุชื่อ-นามสกุล" class="w-full px-3 py-2 text-sm rounded-xl border border-card focus:outline-none focus:border-[#A62C2B]" />
+            </div>
+            <div>
+              <label class="block font-heading text-xs font-semibold mb-1">เบอร์โทรศัพท์</label>
+              <input id="c-phone" type="tel" placeholder="08x-xxx-xxxx" class="w-full px-3 py-2 text-sm rounded-xl border border-card focus:outline-none focus:border-[#A62C2B]" />
+            </div>
+            <div>
+              <label class="block font-heading text-xs font-semibold mb-1">อีเมล</label>
+              <input id="c-email" type="email" placeholder="example@email.com" class="w-full px-3 py-2 text-sm rounded-xl border border-card focus:outline-none focus:border-[#A62C2B]" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-heading text-xs font-semibold mb-1">หัวข้อเรื่อง <span class="text-[#A62C2B]">*</span></label>
+            <input id="c-subject" type="text" required maxlength="160" placeholder="ระบุหัวข้อเรื่องร้องเรียน" class="w-full px-3 py-2 text-sm rounded-xl border border-card focus:outline-none focus:border-[#A62C2B]" />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="font-heading text-xs font-semibold">รายละเอียดเหตุการณ์ <span class="text-[#A62C2B]">*</span></label>
+              <span id="c-counter" class="text-xs font-heading text-muted">0 / 2,000 ตัวอักษร</span>
+            </div>
+            <textarea id="c-details" rows="5" required maxlength="2000"
+              oninput="document.getElementById('c-counter').textContent = this.value.length.toLocaleString() + ' / 2,000 ตัวอักษร'"
+              placeholder="กรุณาระบุรายละเอียดเหตุการณ์ วัน เวลา สถานที่ (สูงสุด 2,000 ตัวอักษร)"
+              class="w-full px-3 py-2 text-sm rounded-xl border border-card focus:outline-none focus:border-[#A62C2B]"></textarea>
+          </div>
+
+          <div class="flex justify-end gap-2.5 pt-2">
+            <button type="button" onclick="navigatePublic('home')" class="px-5 py-2.5 rounded-xl border border-card text-sm font-heading text-muted hover:bg-[#F6F7F9]">ยกเลิก</button>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#A62C2B] hover:bg-[#7A1C1B] text-white text-sm font-heading font-semibold shadow-sm">ส่งเรื่องร้องเรียน</button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       3. ADMIN LOGIN PAGE (#login)
+       ========================================================================= -->
+  <div id="login-view" class="hidden min-h-screen bg-[#F6F7F9] items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-gray-200/80 p-7 sm:p-8">
+      <div class="text-center mb-6">
+        <div id="login-logo-box" class="w-16 h-16 mx-auto rounded-full bg-[#FDF4F4] border border-gray-200 flex items-center justify-center mb-3 overflow-hidden shadow-xs"></div>
+        <h1 class="font-heading font-bold text-xl text-[#1F2428]">เข้าสู่ระบบ</h1>
+        <p class="font-heading font-semibold text-sm text-[#A62C2B] mt-0.5">โรงเรียนบ้านหาดส้มแป้น</p>
+        <p class="text-xs text-[#5E6770] mt-0.5">สำนักงานเขตพื้นที่การศึกษาประถมศึกษาชุมพรเขต 1</p>
+      </div>
+
+      <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block font-heading text-xs font-semibold text-[#1F2428] mb-1">ชื่อผู้ใช้งาน</label>
+          <input id="login-username" type="text" required autocomplete="username" placeholder="ระบุชื่อผู้ใช้งาน"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-200 focus:outline-none focus:border-[#A62C2B] bg-[#FAFAFA] focus:bg-white transition" />
+        </div>
+
+        <div>
+          <label class="block font-heading text-xs font-semibold text-[#1F2428] mb-1">รหัสผ่าน</label>
+          <div class="relative">
+            <input id="login-password" type="password" required autocomplete="current-password" placeholder="ระบุรหัสผ่าน"
+              class="w-full pl-3.5 pr-10 py-2.5 text-sm rounded-xl border border-gray-200 focus:outline-none focus:border-[#A62C2B] bg-[#FAFAFA] focus:bg-white transition" />
+            <button type="button" onclick="togglePasswordVisibility('login-password', this)" aria-label="แสดงหรือซ่อนรหัสผ่าน"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800">
+              <svg class="w-4.5 h-4.5 w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Randomized HTML5 Canvas CAPTCHA -->
+        <div>
+          <label class="block font-heading text-xs font-semibold text-[#1F2428] mb-1">รหัสยืนยันความปลอดภัย</label>
+          <div class="flex items-center gap-2 mb-2">
+            <canvas id="captcha-canvas" width="190" height="48" class="rounded-xl border border-gray-200 bg-[#F8F9FA] shrink-0"></canvas>
+            <button type="button" onclick="generateCaptcha()"
+              class="flex-1 py-2.5 px-3 rounded-xl border border-gray-200 bg-white hover:bg-[#FDF4F4] hover:border-[#A62C2B]/40 text-xs font-heading font-medium text-[#1F2428] transition flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4 text-[#A62C2B]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              สุ่มรหัสใหม่
+            </button>
+          </div>
+          <input id="login-captcha-input" type="text" required maxlength="6" placeholder="กรอกรหัสยืนยัน 6 หลักตามภาพ"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-200 focus:outline-none focus:border-[#A62C2B] bg-[#FAFAFA] focus:bg-white tracking-widest font-heading uppercase" />
+        </div>
+
+        <button type="submit"
+          class="w-full py-2.5 rounded-xl bg-[#A62C2B] hover:bg-[#7A1C1B] text-white font-heading font-semibold text-sm shadow-sm transition">
+          เข้าสู่ระบบ
+        </button>
+      </form>
+
+      <!-- Divider -->
+      <div class="relative my-5 text-center">
+        <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-gray-200"></div></div>
+        <span class="relative bg-white px-3 text-[11px] font-heading text-gray-500">หรือเข้าสู่ระบบด้วยบัญชีองค์กร</span>
+      </div>
+
+      <!-- Pre-built OAuth Buttons -->
+      <div class="space-y-2.5">
+        <button type="button" onclick="openOAuthModal('google')"
+          class="w-full py-2.5 px-4 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-sm font-heading font-medium text-[#1F2428] flex items-center justify-center gap-2.5 transition">
+          <svg class="w-4.5 h-4.5 w-5 h-5" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          </svg>
+          เข้าสู่ระบบด้วย Google
+        </button>
+
+        <button type="button" onclick="openOAuthModal('microsoft')"
+          class="w-full py-2.5 px-4 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-sm font-heading font-medium text-[#1F2428] flex items-center justify-center gap-2.5 transition">
+          <svg class="w-4 h-4" viewBox="0 0 21 21">
+            <rect x="1" y="1" width="9" height="9" fill="#F25022"/>
+            <rect x="11" y="1" width="9" height="9" fill="#7FBA00"/>
+            <rect x="1" y="11" width="9" height="9" fill="#00A4EF"/>
+            <rect x="11" y="11" width="9" height="9" fill="#FFB900"/>
+          </svg>
+          เข้าสู่ระบบด้วย Microsoft
+        </button>
+      </div>
+
+      <div class="mt-5 p-3 rounded-xl bg-[#F6F7F9] border border-gray-200 text-[11px] text-[#5E6770] leading-relaxed">
+        <div><strong>บัญชีทดลอง:</strong> ชื่อผู้ใช้ <code class="px-1 bg-white rounded border">admin</code> / รหัสผ่าน <code class="px-1 bg-white rounded border">1234</code> (แก้ไขได้ในหมวด 10)</div>
+        <div class="mt-1">ต้นแบบ UI นี้บันทึกและตรวจสอบข้อมูลในเครื่องผ่าน localStorage และจะเชื่อมต่อ Firebase Authentication + Server-side CAPTCHA ในขั้นตอนถัดไป</div>
+      </div>
+
+      <div class="mt-5 text-center">
+        <button type="button" onclick="navigatePublic('home')" class="text-xs font-heading font-medium text-[#5E6770] hover:text-[#A62C2B] transition">
+          ← กลับหน้าเว็บไซต์โรงเรียนบ้านหาดส้มแป้น
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       4. FULL 10-MODULE ADMIN CMS DASHBOARD (#admin) — ALWAYS FULL-COLOR
+       ========================================================================= -->
+  <div id="admin-view" class="hidden min-h-screen bg-[#F3F4F6] text-[#1F2428]">
+    <!-- Admin Sidebar Overlay (Mobile) -->
+    <div id="admin-sidebar-backdrop" class="hidden fixed inset-0 z-40 bg-black/45 lg:hidden" onclick="toggleAdminSidebar(false)"></div>
+
+    <aside id="admin-sidebar"
+      class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-white border-r border-gray-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0">
+      <div class="px-4 h-16 border-b border-gray-200 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="admin-logo-box" class="w-9 h-9 rounded-full bg-[#FDF4F4] border border-gray-200 flex items-center justify-center shrink-0 overflow-hidden"></div>
+          <div class="min-w-0">
+            <div class="font-heading font-bold text-sm text-[#1F2428] truncate">Admin CMS (10 หมวด)</div>
+            <div class="text-[11px] text-[#A62C2B] truncate font-heading">โรงเรียนบ้านหาดส้มแป้น</div>
+          </div>
+        </div>
+        <button type="button" onclick="toggleAdminSidebar(false)" class="lg:hidden text-gray-500 hover:text-[#A62C2B]">✕</button>
+      </div>
+      <nav id="admin-nav-tree" class="flex-1 overflow-y-auto p-3 space-y-1"></nav>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Admin Header -->
+      <header class="sticky top-0 z-30 h-16 bg-white border-b border-gray-200 px-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" onclick="toggleAdminSidebar(true)" class="lg:hidden p-2 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="min-w-0">
+            <div id="admin-breadcrumb" class="font-heading font-bold text-sm sm:text-base text-[#1F2428] truncate">ภาพรวมระบบ (Dashboard)</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="admin-public-status" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-heading font-semibold bg-[#FDF4F4] text-[#A62C2B] border border-[#A62C2B]/20">
+            ปกติ
+          </span>
+          <button type="button" onclick="navigatePublic('home')"
+            class="px-3 py-1.5 rounded-xl border border-[#A62C2B] text-[#A62C2B] hover:bg-[#A62C2B] hover:text-white font-heading text-xs font-semibold transition whitespace-nowrap">
+            ดูหน้าเว็บไซต์จริง
+          </button>
+          <span id="admin-user-badge" class="hidden md:inline-flex items-center px-2.5 py-1 rounded-xl bg-gray-100 text-xs font-heading text-gray-700">admin</span>
+          <button type="button" onclick="adminLogout()"
+            class="px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-heading font-medium text-gray-700 transition">
+            ออกจากระบบ
+          </button>
+        </div>
+      </header>
+
+      <!-- Admin Content Body -->
+      <main id="admin-main-body" class="flex-1 p-4 sm:p-6 overflow-x-hidden"></main>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       5. REUSABLE GLOBAL MODAL & TOAST STACK
+       ========================================================================= -->
+  <div id="global-modal" class="hidden fixed inset-0 z-[100] items-center justify-center p-4 bg-black/55 backdrop-blur-xs">
+    <div class="relative w-full max-w-2xl max-h-[88vh] bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-gray-200 bg-[#FAFAFA]">
+        <h3 id="global-modal-title" class="font-heading font-bold text-base text-[#1F2428] truncate pr-4">หัวข้อ</h3>
+        <button type="button" onclick="closeGlobalModal()" class="w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 hover:bg-[#FDF4F4] hover:text-[#A62C2B]">✕</button>
+      </div>
+      <div id="global-modal-body" class="p-5 overflow-y-auto text-sm leading-relaxed text-[#1F2428]"></div>
+    </div>
+  </div>
+
+  <div id="toast-stack" class="fixed top-4 right-4 z-[120] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =========================================================================
+       6. APPLICATION JAVASCRIPT
+       - State & localStorage (bhsp_school_cms_v1)
+       - Firebase Service Hooks (comments for future drop-in integration)
+       - SVG School Crest & Placeholder Generators
+       - Public SPA Router, Search, Slider, Song Player, PDPA
+       - Complaint Center, Login + CAPTCHA + OAuth Modals
+       - 10-Module Admin CMS + Hybrid Editor + Image-to-Link Uploader
+       ========================================================================= -->
+  <script>
+    const STORAGE_KEY = 'bhsp_school_cms_v1';
+
+    /* -------------------------------------------------------------------------
+       A. CRISP INLINE SVG LOGO & PLACEHOLDER GENERATORS (Zero broken images)
+       ------------------------------------------------------------------------- */
+    function getDefaultCrestSvg() {
+      return `
+        <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="48" fill="#A62C2B" stroke="#C89B54" stroke-width="4"/>
+          <circle cx="50" cy="50" r="40" fill="#FFFFFF" stroke="#C89B54" stroke-width="1.5"/>
+          <path d="M50 18L70 26V47C70 61 61 71 50 76C39 71 30 61 30 47V26L50 18Z" fill="#A62C2B" stroke="#C89B54" stroke-width="2.5"/>
+          <path d="M50 28C54 34 57 38 57 43C57 47.5 53.9 51 50 51C46.1 51 43 47.5 43 43C43 38 46 34 50 28Z" fill="#FFFFFF"/>
+          <path d="M40 58H60M43 63H57" stroke="#C89B54" stroke-width="2.2" stroke-linecap="round"/>
+          <text x="50" y="88" text-anchor="middle" font-family="Prompt, sans-serif" font-size="8.5" font-weight="700" fill="#7A1C1B">ห.ส.ป.</text>
+        </svg>`;
+    }
+
+    function makeSvgDataUrl(title, bg = '#FDF4F4', fg = '#A62C2B', w = 640, h = 380) {
+      const safe = String(title || '').replace(/[<>&"]/g, '');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+        <rect width="${w}" height="${h}" fill="${bg}"/>
+        <circle cx="${w * 0.85}" cy="${h * 0.2}" r="${h * 0.35}" fill="${fg}" fill-opacity="0.08"/>
+        <circle cx="${w * 0.12}" cy="${h * 0.85}" r="${h * 0.28}" fill="#C89B54" fill-opacity="0.12"/>
+        <rect x="${w / 2 - 26}" y="${h / 2 - 52}" width="52" height="52" rx="14" fill="${fg}" fill-opacity="0.14"/>
+        <text x="50%" y="${h / 2 - 19}" text-anchor="middle" font-family="Prompt, sans-serif" font-size="22" font-weight="700" fill="${fg}">ห.ส.ป.</text>
+        <text x="50%" y="${h / 2 + 28}" text-anchor="middle" font-family="Prompt, sans-serif" font-size="20" font-weight="600" fill="${fg}">${safe}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function makeAvatarSvgDataUrl(initials, bg = '#FDF4F4', fg = '#A62C2B') {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="260" viewBox="0 0 240 260">
+        <rect width="240" height="260" fill="${bg}"/>
+        <circle cx="120" cy="96" r="46" fill="${fg}" fill-opacity="0.22"/>
+        <path d="M40 245C40 192 75 162 120 162C165 162 200 192 200 245" fill="${fg}" fill-opacity="0.22"/>
+        <text x="120" y="106" text-anchor="middle" font-family="Prompt, sans-serif" font-size="28" font-weight="700" fill="${fg}">${initials}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    /* -------------------------------------------------------------------------
+       B. DEFAULT SEED STATE (All 10 Modules)
+       ------------------------------------------------------------------------- */
+    function getDefaultState() {
+      return {
+        school: {
+          nameTh: 'โรงเรียนบ้านหาดส้มแป้น',
+          nameEn: 'Banhadsompan School',
+          affiliation: 'สำนักงานเขตพื้นที่การศึกษาประถมศึกษาชุมพรเขต 1',
+          term: 'ภาคเรียนที่ 2 ปีการศึกษา 2569',
+          year: '2569',
+          phone: '077-599-xxx',
+          email: 'info@banhadsompan.ac.th',
+          address: 'หมู่ที่ 5 ตำบลท่าข้าม อำเภอท่าแซะ จังหวัดชุมพร 86140',
+          officeHours: 'วันจันทร์ - ศุกร์ เวลา 08:00 - 16:30 น.',
+          motto: 'เรียนดี มีคุณธรรม นำสังคม',
+          vision: 'โรงเรียนบ้านหาดส้มแป้นเป็นสถานศึกษาคุณภาพ ผู้เรียนมีทักษะการเรียนรู้ในศตวรรษที่ 21 มีคุณธรรม จริยธรรม น้อมนำหลักปรัชญาของเศรษฐกิจพอเพียง',
+          mission: '<ul><li>พัฒนาหลักสูตรและการเรียนรู้เชิงรุกที่ได้มาตรฐาน</li><li>ปลูกฝังคุณธรรม จริยธรรม และจิตอาสาแก่ผู้เรียน</li><li>ส่งเสริมการมีส่วนร่วมของชุมชนและบริหารงานด้วยหลักธรรมาภิบาล</li></ul>',
+          welcomeHtml: '<p>ยินดีต้อนรับเข้าสู่เว็บไซต์ทางการ <strong>โรงเรียนบ้านหาดส้มแป้น</strong> ตำบลท่าข้าม อำเภอท่าแซะ จังหวัดชุมพร เราพร้อมดูแลและพัฒนาศักยภาพของนักเรียนทุกคนอย่างอบอุ่นและมีคุณภาพ</p>',
+          logoUrl: ''
+        },
+        design: {
+          mourningMode: 'normal', // normal | grayscale100 | muted80
+          fontPair: 'Prompt+Sarabun', // Prompt+Sarabun | Kanit+Sarabun | NotoSansThai
+          siteWidth: '100%', // 100% | 1160px | 1280px | 1440px
+          primary: '#A62C2B',
+          primaryDark: '#7A1C1B',
+          accent: '#C89B54',
+          softTint: '#FDF4F4',
+          canvas: '#F6F7F9',
+          showTopbar: true,
+          showTicker: true,
+          showSong: true,
+          showBackToTop: true,
+          directorPosition: 'right-top', // right-top | center-home
+          cardRadius: '1rem',
+          songTitle: 'มาร์ชโรงเรียนบ้านหาดส้มแป้น',
+          songUrl: '',
+          mapCoords: '10.6789, 99.1234',
+          mapEmbedUrl: '',
+          intro: { enabled: false, imageUrl: makeSvgDataUrl('ยินดีต้อนรับสู่รั้วแดง-ขาว', '#7A1C1B', '#FFFFFF', 640, 320), html: '<h2 style="color:#A62C2B">ยินดีต้อนรับสู่โรงเรียนบ้านหาดส้มแป้น</h2><p>ภาคเรียนที่ 2 ปีการศึกษา 2569</p>' },
+          popup: { enabled: false, title: 'ประกาศเปิดรับสมัครนักเรียนใหม่', imageUrl: makeSvgDataUrl('รับสมัครนักเรียน 2570', '#FDF4F4', '#A62C2B', 560, 260), html: '<p>โรงเรียนบ้านหาดส้มแป้นเตรียมเปิดรับสมัครนักเรียนใหม่ ระดับชั้นอนุบาล 2 - ป.6 ประจำปีการศึกษา 2570</p>' },
+          heroSlides: [
+            { id: 's1', title: 'มุ่งสร้างผู้เรียนคุณภาพ คู่คุณธรรม นำสู่ศตวรรษที่ 21', subtitle: 'จัดการศึกษาอย่างมีมาตรฐาน บนพื้นฐานความรักและมีส่วนร่วมของชุมชนบ้านหาดส้มแป้น', ctaText: 'รู้จักโรงเรียนของเรา', ctaRoute: 'about', imageUrl: makeSvgDataUrl('โรงเรียนบ้านหาดส้มแป้น', '#7A1C1B', '#FFFFFF', 800, 360) },
+            { id: 's2', title: 'ห้องเรียนแห่งความสุข เรียนรู้ผ่านการลงมือปฏิบัติจริง', subtitle: 'ส่งเสริมทักษะการคิดวิเคราะห์ ความคิดสร้างสรรค์ และกิจกรรมพัฒนาผู้เรียนรอบด้าน', ctaText: 'ดูหลักสูตรของเรา', ctaRoute: 'curriculum', imageUrl: makeSvgDataUrl('Active Learning', '#A62C2B', '#FFFFFF', 800, 360) }
+          ],
+          ticker: [
+            'ยินดีต้อนรับสู่เว็บไซต์โรงเรียนบ้านหาดส้มแป้น สำนักงานเขตพื้นที่การศึกษาประถมศึกษาชุมพรเขต 1',
+            'ประกาศเตรียมความพร้อมรับสมัครนักเรียนใหม่ ปีการศึกษา 2570 ระดับชั้นอนุบาล 2 - ป.6',
+            'สามารถแจ้งเรื่องร้องเรียนหรือเบาะแสอย่างปลอดภัยได้ที่เมนู รับเรื่องร้องเรียน'
+          ]
+        },
+        content: {
+          topMenus: [
+            { id: 'tm1', label: 'หน้าแรก', route: 'home' },
+            { id: 'tm2', label: 'เกี่ยวกับโรงเรียน', route: 'about' },
+            { id: 'tm3', label: 'ข่าวสาร', route: 'news' },
+            { id: 'tm4', label: 'กิจกรรม', route: 'activities' },
+            { id: 'tm5', label: 'ติดต่อ', route: 'contact' }
+          ],
+          customBlocks: [
+            { id: 'b1', position: 'left', title: 'ป้ายประชาสัมพันธ์ ITA', html: '<div style="text-align:center;padding:8px;"><strong style="color:#A62C2B;">ITA 2569</strong><br><span style="font-size:12px;color:#5E6770;">โปร่งใส ตรวจสอบได้</span></div>' }
+          ],
+          buildings: [
+            { id: 'bd1', name: 'อาคารเรียน 1 (อาคารอำนวยการ)', desc: 'ห้องผู้อำนวยการ ห้องธุรการ ห้องพยาบาล และห้องเรียนระดับประถมศึกษา', imageUrl: makeSvgDataUrl('อาคาร 1', '#FDF4F4', '#A62C2B', 480, 280) },
+            { id: 'bd2', name: 'อาคารเรียน 2 (ห้องสมุดและคอมพิวเตอร์)', desc: 'แหล่งเรียนรู้ค้นคว้าและห้องปฏิบัติการเทคโนโลยีสารสนเทศ', imageUrl: makeSvgDataUrl('อาคาร 2', '#FAF5EC', '#8E6A2E', 480, 280) }
+          ],
+          bannerCategories: ['แบนเนอร์ประชาสัมพันธ์', 'แบนเนอร์ ITA', 'ลิงก์หน่วยงาน'],
+          itaMainUrl: '',
+          itaYears: [
+            { id: 'ita1', year: '2569', title: 'การเปิดเผยข้อมูลสาธารณะ (OIT) ประจำปีงบประมาณ 2569', url: '#' },
+            { id: 'ita2', year: '2568', title: 'สรุปผลการประเมิน ITA ประจำปีงบประมาณ 2568', url: '#' }
+          ],
+          externalQa: [
+            { id: 'qa1', title: 'ผลการประเมินคุณภาพภายนอก สมศ. รอบที่ 4', note: 'ระดับคุณภาพ ดีมาก', url: '#' }
+          ]
+        },
+        staff: {
+          executives: [
+            { id: 'ex1', name: 'นางสาวศิริพร วัฒนกุล', role: 'ผู้อำนวยการโรงเรียนบ้านหาดส้มแป้น', motto: 'มุ่งมั่นพัฒนาผู้เรียนให้มีคุณธรรม นำความรู้ สู่อนาคตอย่างยั่งยืน', isFeaturedDirector: true, photoUrl: makeAvatarSvgDataUrl('ผอ.', '#FDF4F4', '#A62C2B') }
+          ],
+          teachers: [
+            { id: 't1', name: 'นายสมชาย รักถิ่นไทย', role: 'ครูชำนาญการพิเศษ', dept: 'คณิตศาสตร์ / วิชาการ', photoUrl: makeAvatarSvgDataUrl('สช', '#FDF4F4', '#7A1C1B') },
+            { id: 't2', name: 'นางสุภาวดี จันทร์เพ็ญ', role: 'ครูชำนาญการพิเศษ', dept: 'ภาษาไทย', photoUrl: makeAvatarSvgDataUrl('สว', '#FDF4F4', '#7A1C1B') },
+            { id: 't3', name: 'นางสาวพิมพ์ชนก แสงทอง', role: 'ครูชำนาญการ', dept: 'วิทยาศาสตร์และเทคโนโลยี', photoUrl: makeAvatarSvgDataUrl('พช', '#FDF4F4', '#7A1C1B') },
+            { id: 't4', name: 'นายธนกฤต ชุมพรสวัสดิ์', role: 'ครู', dept: 'ภาษาต่างประเทศ', photoUrl: makeAvatarSvgDataUrl('ธก', '#FDF4F4', '#7A1C1B') }
+          ],
+          schoolBoard: [
+            { id: 'sb1', name: 'นายประเสริฐ มั่นคง', role: 'ประธานคณะกรรมการสถานศึกษาขั้นพื้นฐาน', note: 'ผู้ทรงคุณวุฒิ' },
+            { id: 'sb2', name: 'นางสมศรี สุขเจริญ', role: 'ผู้แทนผู้ปกครอง', note: 'เครือข่ายผู้ปกครอง' }
+          ],
+          studentCouncil: [
+            { id: 'sc1', name: 'ด.ช.กิตติศักดิ์ ใจดี', role: 'ประธานนักเรียน', level: 'ป.6' }
+          ],
+          alumni: [
+            { id: 'al1', name: 'นางสาววิภาดา รักษ์บ้านเกิด', year: '2555', achievement: 'พยาบาลวิชาชีพ' }
+          ]
+        },
+        newsModule: {
+          categories: ['ประกาศโรงเรียน', 'วิชาการ', 'จดหมายข่าว'],
+          news: [
+            { id: 'n1', category: 'ประกาศโรงเรียน', date: '28 ธ.ค. 2569', title: 'กำหนดการรับสมัครนักเรียนใหม่ ปีการศึกษา 2570', excerpt: 'เปิดรับสมัครระดับชั้นอนุบาล 2 และ ป.1 พร้อมรายละเอียดเอกสารที่ต้องเตรียม', html: '<p>โรงเรียนบ้านหาดส้มแป้นเตรียมเปิดรับสมัครนักเรียนใหม่ ประจำปีการศึกษา 2570 ระดับชั้นอนุบาล 2 และ ป.1 ผู้ปกครองสามารถติดต่อสอบถามได้ที่ห้องธุรการโรงเรียน</p>', imageUrl: makeSvgDataUrl('รับสมัคร 2570', '#FDF4F4', '#A62C2B') },
+            { id: 'n2', category: 'วิชาการ', date: '22 ธ.ค. 2569', title: 'นักเรียนคว้ารางวัลเหรียญทอง งานศิลปหัตถกรรมนักเรียน', excerpt: 'ตัวแทนนักเรียน สพป.ชุมพร เขต 1 ได้รับรางวัลเหรียญทองหลายรายการ', html: '<p>ขอแสดงความยินดีกับนักเรียนและคณะครูทุกท่านที่ร่วมกันสร้างชื่อเสียงให้กับโรงเรียนบ้านหาดส้มแป้น</p>', imageUrl: makeSvgDataUrl('เหรียญทองวิชาการ', '#FAF5EC', '#8E6A2E') },
+            { id: 'n3', category: 'จดหมายข่าว', date: '15 ธ.ค. 2569', title: 'จดหมายข่าวประชาสัมพันธ์ ฉบับที่ 12/2569', excerpt: 'สรุปกิจกรรมพัฒนาสิ่งแวดล้อมและโรงเรียนสีเขียวประจำเดือนธันวาคม', html: '<p>ร่วมมือกันพัฒนาพื้นที่สีเขียวและส่งเสริมการคัดแยกขยะภายในสถานศึกษา</p>', imageUrl: makeSvgDataUrl('จดหมายข่าว 12/69', '#FDF4F4', '#7A1C1B') }
+          ],
+          newsletters: [
+            { id: 'nl1', issue: 'ฉบับที่ 12/2569', title: 'จดหมายข่าวประจำเดือนธันวาคม 2569', url: '#' }
+          ],
+          videos: [
+            { id: 'v1', title: 'วีดิทัศน์แนะนำโรงเรียนบ้านหาดส้มแป้น', url: 'https://www.youtube.com' }
+          ],
+          activities: [
+            { id: 'a1', album: 'วิชาการ', date: '24 ธ.ค. 2569', title: 'ค่ายวิชาการบูรณาการ STEM', desc: 'นักเรียน ป.1-ป.6 ร่วมฐานเรียนรู้วิทยาศาสตร์และคณิตศาสตร์', imageUrl: makeSvgDataUrl('ค่าย STEM', '#A62C2B', '#FFFFFF') },
+            { id: 'a2', album: 'คุณธรรม', date: '18 ธ.ค. 2569', title: 'กิจกรรมวันสำคัญและสืบสานวัฒนธรรม', desc: 'ปลูกฝังคุณธรรมจริยธรรมร่วมกับชุมชน', imageUrl: makeSvgDataUrl('กิจกรรมคุณธรรม', '#7A1C1B', '#FFFFFF') },
+            { id: 'a3', album: 'กีฬาและสุขภาพ', date: '11 ธ.ค. 2569', title: 'กีฬาสีภายใน หาดส้มแป้นเกมส์', desc: 'ส่งเสริมสุขภาพและความสามัคคีในโรงเรียน', imageUrl: makeSvgDataUrl('หาดส้มแป้นเกมส์', '#8C3B3A', '#FFFFFF') }
+          ],
+          calendar: [
+            { id: 'cal1', date: '16 ม.ค. 2570', title: 'วันครูแห่งชาติ ประจำปี 2570', place: 'หอประชุมโรงเรียน' },
+            { id: 'cal2', date: '20 ก.พ. 2570', title: 'สอบปลายภาคเรียนที่ 2/2569', place: 'อาคารเรียน 1-2' }
+          ]
+        },
+        docsModule: {
+          teacherWorks: [
+            { id: 'tw1', title: 'สื่อการสอนแบบ Active Learning ภาษาไทย ป.3', owner: 'นางสุภาวดี จันทร์เพ็ญ', url: '#' }
+          ],
+          studentWorks: [
+            { id: 'sw1', title: 'โครงงานผักสวนครัวปลอดสารพิษ', owner: 'นักเรียนชั้น ป.5', url: '#' }
+          ],
+          docCategories: ['แบบฟอร์มราชการ', 'คู่มือผู้ปกครอง', 'ประกาศจัดซื้อจัดจ้าง'],
+          publicDocs: [
+            { id: 'pd1', category: 'คู่มือผู้ปกครอง', title: 'คู่มือนักเรียนและผู้ปกครอง ปีการศึกษา 2569', url: '#' }
+          ],
+          internalCategories: ['คำสั่งโรงเรียน', 'รายงานการประชุมครู'],
+          internalDocs: [
+            { id: 'id1', category: 'รายงานการประชุมครู', title: 'สรุปรายงานการประชุมประจำเดือนธันวาคม 2569', url: '#' }
+          ],
+          internalPassword: 'bhsp2569'
+        },
+        comm: {
+          social: { facebook: 'https://facebook.com', line: 'https://line.me', youtube: 'https://youtube.com' },
+          complaintsCorruption: [
+            { id: 'BHSP-2569-1001', date: '20 ธ.ค. 2569 10:15', anonymous: true, name: 'ไม่ระบุตัวตน', phone: '-', email: '-', subject: 'ตัวอย่าง: ข้อสังเกตการจัดซื้ออุปกรณ์กีฬา', details: 'รายการตัวอย่างสำหรับทดสอบหน้าจอบริหารจัดการเรื่องร้องเรียนทุจริตของแอดมิน', status: 'รอตรวจสอบ', internalNote: '' }
+          ],
+          complaintsGeneral: [
+            { id: 'BHSP-2569-2001', date: '22 ธ.ค. 2569 14:30', anonymous: false, name: 'ผู้ปกครองตัวอย่าง', phone: '081-xxx-xxxx', email: '-', subject: 'ตัวอย่าง: เสนอแนะเพิ่มเติมไฟส่องสว่างหน้าโรงเรียน', details: 'อยากให้เพิ่มไฟส่องสว่างบริเวณจุดรับ-ส่งนักเรียนช่วงเย็น', status: 'กำลังดำเนินการ', internalNote: 'ประสานงานฝ่ายอาคารสถานที่แล้ว' }
+          ],
+          poll: {
+            question: 'ท่านพึงพอใจกับการสื่อสารข่าวสารของโรงเรียนผ่านเว็บไซต์ใหม่ระดับใด?',
+            options: [
+              { id: 'p1', label: 'ดีมาก', votes: 24 },
+              { id: 'p2', label: 'ดี', votes: 11 },
+              { id: 'p3', label: 'ควรปรับปรุงเพิ่มเติม', votes: 2 }
+            ]
+          },
+          guestbookEnabled: true,
+          guestbook: [
+            { id: 'gb1', name: 'ผู้ปกครองนักเรียน ป.4', message: 'เว็บไซต์ใหม่สวย อ่านง่าย สบายตามากครับ', date: '26 ธ.ค. 2569', approved: true }
+          ],
+          webboard: [
+            { id: 'wb1', title: 'สอบถามวันเปิดรับสมัครนักเรียนใหม่ครับ', author: 'คุณพ่ออนุบาล', date: '27 ธ.ค. 2569', pinned: true, replies: ['เปิดรับสมัครเร็วๆ นี้ ติดตามได้ที่หน้าข่าวประชาสัมพันธ์นะคะ'] }
+          ],
+          webboardMembers: [
+            { id: 'wm1', username: 'parent01', role: 'สมาชิกผู้ปกครอง' }
+          ]
+        },
+        gradeSystem: {
+          url: '',
+          guideHtml: '<p>คู่มือการใช้งานระบบออกเกรดสำหรับครูประจำชั้น (เชื่อมต่อระบบจริงในขั้นตอนถัดไป)</p>',
+          users: [{ id: 'gu1', name: 'นายสมชาย รักถิ่นไทย', role: 'ผู้ดูแลระบบวิชาการ' }]
+        },
+        admissionSystem: {
+          url: '',
+          isOpen: true,
+          year: '2570',
+          guideHtml: '<p>คู่มือการกรอกใบสมัครนักเรียนออนไลน์สำหรับผู้ปกครอง (เชื่อมต่อระบบจริงในขั้นตอนถัดไป)</p>',
+          users: [{ id: 'au1', name: 'งานรับนักเรียน โรงเรียนบ้านหาดส้มแป้น', role: 'ผู้ดูแลระบบรับสมัคร' }]
+        },
+        auth: {
+          username: 'admin',
+          password: '1234',
+          googleLinked: false,
+          microsoftLinked: false
+        }
+      };
+    }
+
+    /* -------------------------------------------------------------------------
+       C. STATE PERSISTENCE & FIREBASE HOOKS
+       ------------------------------------------------------------------------- */
+    let STATE = loadState();
+    let currentPublicRoute = 'home';
+    let currentHeroIdx = 0;
+    let heroInterval = null;
+    let currentComplaintType = 'corruption';
+    let captchaText = '';
+    let currentAdminMod = 'dashboard';
+    let currentAdminSub = '';
+    let adminLoggedInUser = null;
+    let songPlaying = false;
+    let songCtx = null;
+    let songTimer = null;
+    let songVolume = 0.3;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return getDefaultState();
+    }
+
+    /**
+     * Save state to localStorage.
+     * [FIREBASE HOOK]: Replace/augment this function with Firestore setDoc/updateDoc calls.
+     */
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); } catch (e) {}
+    }
+
+    /**
+     * Central Image-to-Link Uploader Hook.
+     * Converts image file (<=5MB) via Canvas to a link (Data URL in prototype).
+     * [FIREBASE HOOK]: Replace this implementation with Firebase Storage uploadBytes() + getDownloadURL()
+     * so only public HTTPS image links are stored in Firestore.
+     */
+    function uploadImageAndGetUrl(file) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith('image/')) return reject(new Error('กรุณาเลือกไฟล์รูปภาพเท่านั้น'));
+        if (file.size > 5 * 1024 * 1024) return reject(new Error('ขนาดไฟล์ต้องไม่เกิน 5 MB'));
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 1000;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const c = document.createElement('canvas');
+            c.width = Math.round(img.width * scale);
+            c.height = Math.round(img.height * scale);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL('image/jpeg', 0.82));
+          };
+          img.onerror = () => resolve(reader.result);
+          img.src = reader.result;
+        };
+        reader.onerror = () => reject(new Error('ไม่สามารถอ่านไฟล์ได้'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /** Basic HTML Sanitizer (Note: use DOMPurify in production backend phase) */
+    function sanitizeHtml(html) {
+      if (!html) return '';
+      return String(html)
+        .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
+        .replace(/\son\w+="[^"]*"/gi, '')
+        .replace(/\son\w+='[^']*'/gi, '')
+        .replace(/javascript:/gi, '');
+    }
+
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    /* -------------------------------------------------------------------------
+       D. TOAST & IN-PAGE MODAL HELPERS (No alert / confirm)
+       ------------------------------------------------------------------------- */
+    function showToast(msg, type = 'success') {
+      const stack = document.getElementById('toast-stack');
+      const el = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-[#7A1C1B] text-white'
+        : type === 'info' ? 'bg-[#1F2428] text-white' : 'bg-[#A62C2B] text-white';
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-heading font-medium ${colors} view-enter max-w-xs`;
+      el.textContent = msg;
+      stack.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 2800);
+    }
+
+    function openGlobalModal(title, bodyHtml) {
+      document.getElementById('global-modal-title').textContent = title;
+      document.getElementById('global-modal-body').innerHTML = bodyHtml;
+      const m = document.getElementById('global-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeGlobalModal() {
+      const m = document.getElementById('global-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function confirmActionModal(title, message, onConfirm) {
+      openGlobalModal(title, `
+        <p class="text-sm text-main mb-5">${esc(message)}</p>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeGlobalModal()" class="px-4 py-2 rounded-xl border border-gray-200 text-xs font-heading">ยกเลิก</button>
+          <button type="button" id="confirm-modal-ok" class="px-4 py-2 rounded-xl bg-[#A62C2B] text-white text-xs font-heading font-semibold">ยืนยัน</button>
+        </div>
+      `);
+      document.getElementById('confirm-modal-ok').onclick = () => { closeGlobalModal(); onConfirm(); };
+    }
+
+    /* -------------------------------------------------------------------------
+       E. APPLY DYNAMIC THEME, FONTS, MOURNING MODE & WIDTH
+       ------------------------------------------------------------------------- */
+    function applyDesignTokens() {
+      const d = STATE.design;
+      const root = document.documentElement;
+      root.style.setProperty('--primary', d.primary || '#A62C2B');
+      root.style.setProperty('--primary-dark', d.primaryDark || '#7A1C1B');
+      root.style.setProperty('--accent', d.accent || '#C89B54');
+      root.style.setProperty('--soft-tint', d.softTint || '#FDF4F4');
+      root.style.setProperty('--canvas', d.canvas || '#F6F7F9');
+      root.style.setProperty('--site-max-width', d.siteWidth || '100%');
+      root.style.setProperty('--card-radius', d.cardRadius || '1rem');
+
+      if (d.fontPair === 'Kanit+Sarabun') {
+        root.style.setProperty('--font-heading', "'Kanit', sans-serif");
+        root.style.setProperty('--font-body', "'Sarabun', sans-serif");
+      } else if (d.fontPair === 'NotoSansThai') {
+        root.style.setProperty('--font-heading', "'Noto Sans Thai', sans-serif");
+        root.style.setProperty('--font-body', "'Noto Sans Thai', sans-serif");
+      } else {
+        root.style.setProperty('--font-heading', "'Prompt', sans-serif");
+        root.style.setProperty('--font-body', "'Sarabun', sans-serif");
+      }
+
+      const pub = document.getElementById('public-site');
+      pub.classList.remove('mourning-grayscale100', 'mourning-muted80');
+      if (d.mourningMode === 'grayscale100') pub.classList.add('mourning-grayscale100');
+      if (d.mourningMode === 'muted80') pub.classList.add('mourning-muted80');
+
+      const statusBadge = document.getElementById('admin-public-status');
+      if (statusBadge) {
+        statusBadge.textContent = d.mourningMode === 'grayscale100' ? 'ไว้อาลัย 100%' : d.mourningMode === 'muted80' ? 'ไว้อาลัย 80% + โบว์' : 'โหมดสีปกติ';
+      }
+    }
+
+    function renderLogoInto(elId) {
+      const box = document.getElementById(elId);
+      if (!box) return;
+      if (STATE.school.logoUrl) {
+        box.innerHTML = `<img src="${esc(STATE.school.logoUrl)}" alt="โลโก้โรงเรียน" class="w-full h-full object-contain p-0.5" onerror="this.parentElement.innerHTML=getDefaultCrestSvg()" />`;
+      } else {
+        box.innerHTML = getDefaultCrestSvg();
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       F. SHELL SWITCHER (#public-site / #complaint / #login / #admin)
+       ------------------------------------------------------------------------- */
+    function showShell(which) {
+      document.getElementById('public-site').classList.add('hidden');
+      document.getElementById('complaint-view').classList.add('hidden');
+      document.getElementById('complaint-view').classList.remove('flex');
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('flex');
+      document.getElementById('admin-view').classList.add('hidden');
+      document.getElementById('admin-view').classList.remove('flex');
+
+      if (which === 'public') {
+        document.getElementById('public-site').classList.remove('hidden');
+      } else if (which === 'complaint') {
+        const el = document.getElementById('complaint-view');
+        el.classList.remove('hidden'); el.classList.add('flex');
+        renderLogoInto('complaint-logo-box');
+      } else if (which === 'login') {
+        const el = document.getElementById('login-view');
+        el.classList.remove('hidden'); el.classList.add('flex');
+        renderLogoInto('login-logo-box');
+        generateCaptcha();
+      } else if (which === 'admin') {
+        const el = document.getElementById('admin-view');
+        el.classList.remove('hidden'); el.classList.add('flex');
+        renderLogoInto('admin-logo-box');
+        renderAdminSidebar();
+        renderAdminContent();
+      }
+    }
+
+    function openLoginView() { showShell('login'); window.scrollTo(0, 0); }
+    function openComplaintView() { showShell('complaint'); window.scrollTo(0, 0); }
+
+    function navigatePublic(route) {
+      currentPublicRoute = route;
+      closeMobileDrawer();
+      showShell('public');
+      renderPublicShell();
+      renderPublicCenter();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* -------------------------------------------------------------------------
+       G. PUBLIC FRONTEND RENDERING
+       ------------------------------------------------------------------------- */
+    const LEFT_MENUS = [
+      { id: 'home', label: 'หน้าแรก' },
+      { id: 'about', label: 'เกี่ยวกับโรงเรียน' },
+      { id: 'staff', label: 'ผู้บริหารและครู' },
+      { id: 'curriculum', label: 'หลักสูตร' },
+      { id: 'news', label: 'ข่าวประชาสัมพันธ์' },
+      { id: 'activities', label: 'ภาพกิจกรรม' },
+      { id: 'contact', label: 'ติดต่อโรงเรียน' },
+      { id: 'complaint', label: 'รับเรื่องร้องเรียน' },
+      { id: 'privacy', label: 'นโยบายความเป็นส่วนตัว' }
+    ];
+
+    function getFeaturedDirector() {
+      return STATE.staff.executives.find(e => e.isFeaturedDirector) || STATE.staff.executives[0] || {
+        name: 'นางสาวศิริพร วัฒนกุล', role: 'ผู้อำนวยการโรงเรียน', motto: '', photoUrl: makeAvatarSvgDataUrl('ผอ.')
+      };
+    }
+
+    function renderDirectorCardHtml() {
+      const dir = getFeaturedDirector();
+      return `
+        <div class="school-card overflow-hidden">
+          <div class="h-2 w-full" style="background: linear-gradient(90deg, var(--primary), var(--accent));"></div>
+          <div class="p-4 text-center">
+            <div class="inline-flex px-2.5 py-0.5 rounded-full bg-soft text-primary text-[11px] font-heading font-semibold mb-2.5">ผู้บริหารสถานศึกษา</div>
+            <div class="w-28 h-32 mx-auto rounded-2xl p-1 border-2 border-accent/60 bg-soft overflow-hidden mb-2.5">
+              <img src="${esc(dir.photoUrl)}" alt="${esc(dir.name)}" class="w-full h-full object-cover rounded-xl" />
+            </div>
+            <h3 class="font-heading font-bold text-sm text-main">${esc(dir.name)}</h3>
+            <p class="text-[11px] font-heading text-primary font-medium mt-0.5">${esc(dir.role)}</p>
+            ${dir.motto ? `<p class="text-[11px] text-muted italic mt-2 pt-2 border-t border-card">“${esc(dir.motto)}”</p>` : ''}
+          </div>
+        </div>`;
+    }
+
+    function renderPublicShell() {
+      applyDesignTokens();
+      renderLogoInto('pub-logo-box');
+      renderLogoInto('footer-logo-box');
+
+      const s = STATE.school;
+      const d = STATE.design;
+      document.getElementById('tb-affiliation').textContent = s.affiliation;
+      document.getElementById('tb-phone').textContent = s.phone;
+      document.getElementById('tb-term').textContent = s.term;
+      document.getElementById('pub-school-name').textContent = s.nameTh;
+      document.getElementById('pub-school-en').textContent = s.nameEn;
+      document.getElementById('footer-school-name').textContent = s.nameTh;
+
+      document.getElementById('public-topbar').classList.toggle('hidden', !d.showTopbar);
+      document.getElementById('public-ticker-bar').classList.toggle('hidden', !d.showTicker);
+      document.getElementById('school-song-player').classList.toggle('hidden', !d.showSong);
+      document.getElementById('song-title-label').textContent = d.songTitle || 'เพลงโรงเรียน';
+
+      document.getElementById('pub-ticker-track').innerHTML = d.ticker.map(t => `<span>• ${esc(t)}</span>`).join('');
+
+      // Top 5 Nav
+      document.getElementById('pub-top-nav').innerHTML = STATE.content.topMenus.map(m =>
+        `<button type="button" onclick="navigatePublic('${esc(m.route)}')" class="top-nav-item ${currentPublicRoute === m.route ? 'active' : ''}">${esc(m.label)}</button>`
+      ).join('');
+
+      // Left 9 Nav + Mobile
+      const leftHtml = LEFT_MENUS.map(m =>
+        `<button type="button" onclick="${m.id === 'complaint' ? 'openComplaintView()' : `navigatePublic('${m.id}')`}" class="left-nav-item ${currentPublicRoute === m.id ? 'active' : ''}">
+          <span class="w-1.5 h-1.5 rounded-full ${currentPublicRoute === m.id ? 'bg-primary' : 'bg-gray-300'} shrink-0"></span>
+          <span class="truncate">${esc(m.label)}</span>
+        </button>`
+      ).join('');
+      document.getElementById('pub-left-nav').innerHTML = leftHtml;
+      document.getElementById('pub-mobile-nav').innerHTML = leftHtml;
+
+      // Quick links
+      const qHtml = `
+        <button type="button" onclick="openQuickLink('admission')" class="flex items-center gap-2 p-2.5 rounded-xl bg-soft hover:bg-primary hover:text-white text-primary text-xs font-heading font-semibold transition text-left">รับสมัครนักเรียน (${STATE.admissionSystem.isOpen ? 'เปิด' : 'ปิด'})</button>
+        <button type="button" onclick="openQuickLink('grade')" class="flex items-center gap-2 p-2.5 rounded-xl bg-[#F6F7F9] hover:bg-soft text-main hover:text-primary text-xs font-heading font-semibold transition text-left">เช็คเกรด / ผลการเรียน</button>
+        <button type="button" onclick="openQuickLink('email')" class="flex items-center gap-2 p-2.5 rounded-xl bg-[#F6F7F9] hover:bg-soft text-main hover:text-primary text-xs font-heading font-semibold transition text-left">อีเมลการศึกษา</button>`;
+      document.getElementById('pub-quick-links').innerHTML = qHtml;
+      document.getElementById('pub-mobile-quick').innerHTML = qHtml;
+
+      // Custom Blocks
+      document.getElementById('pub-left-blocks').innerHTML = STATE.content.customBlocks.filter(b => b.position === 'left').map(b =>
+        `<div class="school-card p-3.5"><h4 class="font-heading font-semibold text-xs text-primary mb-2">${esc(b.title)}</h4><div class="text-xs hybrid-preview">${sanitizeHtml(b.html)}</div></div>`
+      ).join('');
+      document.getElementById('pub-right-blocks').innerHTML = STATE.content.customBlocks.filter(b => b.position === 'right').map(b =>
+        `<div class="school-card p-3.5"><h4 class="font-heading font-semibold text-xs text-primary mb-2">${esc(b.title)}</h4><div class="text-xs hybrid-preview">${sanitizeHtml(b.html)}</div></div>`
+      ).join('');
+
+      // Director Card location
+      document.getElementById('pub-right-director').innerHTML = d.directorPosition === 'right-top' ? renderDirectorCardHtml() : '';
+
+      // Right Contact & Footer Contact
+      document.getElementById('pub-right-contact').innerHTML = `
+        <h3 class="font-heading font-semibold text-sm text-main flex items-center gap-2 pb-2 mb-2.5 border-b border-card">
+          <span class="w-1.5 h-4 rounded-full bg-primary inline-block"></span>ข้อมูลติดต่อโรงเรียน
+        </h3>
+        <div class="space-y-1.5 text-xs text-main leading-relaxed">
+          <p><strong>ที่อยู่:</strong> ${esc(s.address)}</p>
+          <p><strong>โทร:</strong> ${esc(s.phone)}</p>
+          <p><strong>อีเมล:</strong> ${esc(s.email)}</p>
+          <p class="text-muted">${esc(s.officeHours)}</p>
+        </div>`;
+
+      document.getElementById('footer-contact-col').innerHTML = `
+        <h4 class="font-heading font-semibold text-sm text-[#F3DFB9] mb-2">ติดต่อโรงเรียน</h4>
+        <p>${esc(s.address)}</p><p>โทรศัพท์: ${esc(s.phone)}</p><p>อีเมล: ${esc(s.email)}</p><p>${esc(s.officeHours)}</p>`;
+
+      const soc = STATE.comm.social;
+      document.getElementById('pub-social-grid').innerHTML = `
+        <a href="${esc(soc.facebook || '#')}" target="_blank" rel="noopener" class="py-2 rounded-xl bg-[#F6F7F9] hover:bg-soft text-center text-xs font-heading font-medium text-main hover:text-primary border border-card">Facebook</a>
+        <a href="${esc(soc.line || '#')}" target="_blank" rel="noopener" class="py-2 rounded-xl bg-[#F6F7F9] hover:bg-soft text-center text-xs font-heading font-medium text-main hover:text-primary border border-card">LINE OA</a>
+        <a href="${esc(soc.youtube || '#')}" target="_blank" rel="noopener" class="py-2 rounded-xl bg-[#F6F7F9] hover:bg-soft text-center text-xs font-heading font-medium text-main hover:text-primary border border-card">YouTube</a>
+        <button type="button" onclick="navigatePublic('contact')" class="py-2 rounded-xl bg-[#F6F7F9] hover:bg-soft text-center text-xs font-heading font-medium text-main hover:text-primary border border-card">แผนที่</button>`;
+    }
+
+    function openQuickLink(key) {
+      if (key === 'admission') {
+        openGlobalModal('ระบบรับสมัครนักเรียนออนไลน์', `<p class="mb-2">สถานะ: <strong class="text-primary">${STATE.admissionSystem.isOpen ? 'เปิดรับสมัคร' : 'ปิดรับสมัครชั่วคราว'}</strong> (ปีการศึกษา ${esc(STATE.admissionSystem.year)})</p><div class="text-xs text-muted">${sanitizeHtml(STATE.admissionSystem.guideHtml)}</div>`);
+      } else if (key === 'grade') {
+        openGlobalModal('ระบบเช็คเกรด / ผลการเรียน', `<div class="text-sm">${sanitizeHtml(STATE.gradeSystem.guideHtml)}</div>`);
+      } else {
+        openGlobalModal('อีเมลการศึกษา', `<p class="text-sm">ช่องทางติดต่ออีเมลการศึกษา: <strong>${esc(STATE.school.email)}</strong></p>`);
+      }
+    }
+
+    function renderPublicCenter() {
+      clearInterval(heroInterval);
+      const container = document.getElementById('pub-center-content');
+      let html = '';
+      switch (currentPublicRoute) {
+        case 'about': html = renderAboutView(); break;
+        case 'staff': html = renderStaffView(); break;
+        case 'curriculum': html = renderCurriculumView(); break;
+        case 'news': html = renderNewsView(); break;
+        case 'activities': html = renderActivitiesView(); break;
+        case 'contact': html = renderContactView(); break;
+        case 'privacy': html = renderPrivacyView(); break;
+        default: html = renderHomeView(); break;
+      }
+      container.innerHTML = `<div class="view-enter flex flex-col gap-5">${html}</div>`;
+      if (currentPublicRoute === 'home' && STATE.design.heroSlides.length > 1) {
+        heroInterval = setInterval(() => {
+          currentHeroIdx = (currentHeroIdx + 1) % STATE.design.heroSlides.length;
+          if (currentPublicRoute === 'home') renderPublicCenter();
+        }, 6500);
+      }
+    }
+
+    function renderHomeView() {
+      const slides = STATE.design.heroSlides;
+      const slide = slides[currentHeroIdx % Math.max(1, slides.length)] || { title: STATE.school.nameTh, subtitle: STATE.school.motto, ctaText: 'ดูข้อมูล', ctaRoute: 'about', imageUrl: '' };
+      const news = STATE.newsModule.news.slice(0, 3);
+      const acts = STATE.newsModule.activities.slice(0, 3);
+      const pollTotal = STATE.comm.poll.options.reduce((s, o) => s + Number(o.votes || 0), 0) || 1;
+      const dirCenter = STATE.design.directorPosition === 'center-home' ? renderDirectorCardHtml() : '';
+
+      return `
+        <!-- Hero Slider -->
+        <div class="relative rounded-2xl overflow-hidden shadow-md text-white min-h-[240px] flex flex-col justify-between p-6 sm:p-8"
+          style="background: linear-gradient(135deg, var(--primary), var(--primary-dark));">
+          <div>
+            <span class="inline-flex px-3 py-0.5 rounded-full bg-white/15 text-[#F3DFB9] text-xs font-heading mb-3">${esc(STATE.school.nameTh)}</span>
+            <h1 class="font-heading font-bold text-xl sm:text-2xl xl:text-3xl leading-snug max-w-2xl">${esc(slide.title)}</h1>
+            <p class="text-sm text-white/90 mt-2 max-w-xl">${esc(slide.subtitle)}</p>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mt-6">
+            <button type="button" onclick="navigatePublic('${esc(slide.ctaRoute || 'about')}')" class="px-4 py-2 rounded-xl bg-white text-primary font-heading text-xs sm:text-sm font-semibold hover:bg-soft transition">${esc(slide.ctaText || 'ดูเพิ่มเติม')}</button>
+            <div class="flex items-center gap-1.5">
+              ${slides.map((_, i) => `<button type="button" onclick="currentHeroIdx=${i};renderPublicCenter();" class="h-2 rounded-full transition-all ${i === currentHeroIdx ? 'w-6 bg-[#C89B54]' : 'w-2 bg-white/40'}"></button>`).join('')}
+            </div>
+          </div>
+        </div>
+
+        ${dirCenter}
+
+        <!-- Welcome & Vision -->
+        <div class="school-card p-5">
+          <h2 class="font-heading font-bold text-base text-primary mb-2">ข้อความต้อนรับและวิสัยทัศน์</h2>
+          <div class="text-sm text-main leading-relaxed hybrid-preview mb-2">${sanitizeHtml(STATE.school.welcomeHtml)}</div>
+          <p class="text-xs text-muted italic">คำขวัญ: “${esc(STATE.school.motto)}”</p>
+        </div>
+
+        <!-- Latest News -->
+        <div class="school-card p-5">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-card">
+            <h2 class="font-heading font-bold text-base text-main flex items-center gap-2"><span class="w-1.5 h-5 rounded-full bg-primary inline-block"></span>ข่าวประชาสัมพันธ์ล่าสุด</h2>
+            <button type="button" onclick="navigatePublic('news')" class="text-xs font-heading font-semibold text-primary hover:underline">ดูทั้งหมด →</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            ${news.map(n => `
+              <article onclick="openNewsReader('${n.id}')" class="cursor-pointer rounded-xl border border-card overflow-hidden school-card-hover bg-white flex flex-col justify-between">
+                <div>
+                  <img src="${esc(n.imageUrl)}" alt="${esc(n.title)}" class="w-full h-36 object-cover bg-soft" />
+                  <div class="p-3.5">
+                    <div class="flex justify-between text-[11px] mb-1.5"><span class="text-primary font-heading font-semibold">${esc(n.category)}</span><span class="text-muted">${esc(n.date)}</span></div>
+                    <h3 class="font-heading font-semibold text-sm text-main line-clamp-2">${esc(n.title)}</h3>
+                  </div>
+                </div>
+                <div class="px-3.5 pb-3 text-xs font-heading font-semibold text-primary">อ่านเพิ่มเติม →</div>
+              </article>`).join('')}
+          </div>
+        </div>
+
+        <!-- Activities Grid -->
+        <div class="school-card p-5">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-card">
+            <h2 class="font-heading font-bold text-base text-main flex items-center gap-2"><span class="w-1.5 h-5 rounded-full bg-accent inline-block"></span>ภาพกิจกรรมนักเรียน</h2>
+            <button type="button" onclick="navigatePublic('activities')" class="text-xs font-heading font-semibold text-primary hover:underline">ดูทั้งหมด →</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            ${acts.map(a => `
+              <div onclick="openLightbox('${esc(a.title)}','${esc(a.imageUrl)}','${esc(a.desc)}')" class="cursor-pointer rounded-xl overflow-hidden border border-card school-card-hover">
+                <img src="${esc(a.imageUrl)}" alt="${esc(a.title)}" class="w-full h-32 object-cover bg-soft" />
+                <div class="p-3"><div class="text-[11px] text-primary font-heading font-medium">${esc(a.album)}</div><h3 class="font-heading font-semibold text-xs sm:text-sm text-main truncate">${esc(a.title)}</h3></div>
+              </div>`).join('')}
+          </div>
+        </div>
+
+        <!-- Calendar & Poll -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="school-card p-5">
+            <h3 class="font-heading font-bold text-sm text-main mb-3">ปฏิทินโรงเรียน</h3>
+            <div class="space-y-2">
+              ${STATE.newsModule.calendar.slice(0, 4).map(c => `<div class="p-2.5 rounded-xl bg-[#F6F7F9] text-xs"><strong class="text-primary">${esc(c.date)}</strong> — ${esc(c.title)}</div>`).join('')}
+            </div>
+          </div>
+          <div class="school-card p-5">
+            <h3 class="font-heading font-bold text-sm text-main mb-2">แบบสำรวจความคิดเห็น</h3>
+            <p class="text-xs text-muted mb-3">${esc(STATE.comm.poll.question)}</p>
+            <div class="space-y-2">
+              ${STATE.comm.poll.options.map(o => {
+                const pct = Math.round(((o.votes || 0) / pollTotal) * 100);
+                return `<div>
+                  <button type="button" onclick="votePoll('${o.id}')" class="w-full text-left flex justify-between text-xs font-heading mb-1 hover:text-primary"><span>${esc(o.label)}</span><span>${pct}% (${o.votes})</span></button>
+                  <div class="h-2 rounded-full bg-gray-100 overflow-hidden"><div class="h-full bg-primary rounded-full" style="width:${pct}%"></div></div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Complaint CTA -->
+        <div class="rounded-2xl p-5 bg-soft border border-primary/25 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-heading font-bold text-sm text-primary">ศูนย์รับเรื่องร้องเรียนทุจริตและร้องทุกข์ทั่วไป</h3>
+            <p class="text-xs text-muted mt-0.5">ปกปิดข้อมูลผู้แจ้งเป็นความลับ สามารถส่งแบบไม่ระบุตัวตนได้</p>
+          </div>
+          <button type="button" onclick="openComplaintView()" class="px-4 py-2 rounded-xl bg-primary text-white text-xs font-heading font-semibold shrink-0">แจ้งเรื่องร้องเรียน</button>
+        </div>`;
+    }
+
+    function votePoll(optId) {
+      const opt = STATE.comm.poll.options.find(o => o.id === optId);
+      if (opt) { opt.votes = (opt.votes || 0) + 1; saveState(); renderPublicCenter(); showToast('ขอบคุณที่ร่วมโหวตความคิดเห็นค่ะ'); }
+    }
+
+    function renderAboutView() {
+      return `
+        <div class="school-card p-6 space-y-3">
+          <h1 class="font-heading font-bold text-2xl text-main">เกี่ยวกับ ${esc(STATE.school.nameTh)}</h1>
+          <p class="text-sm text-muted">คำขวัญ: “${esc(STATE.school.motto)}”</p>
+          <div class="p-4 rounded-xl bg-soft text-sm"><strong>วิสัยทัศน์:</strong> ${esc(STATE.school.vision)}</div>
+          <div class="text-sm hybrid-preview"><strong>พันธกิจ:</strong>${sanitizeHtml(STATE.school.mission)}</div>
+        </div>
+        <div class="school-card p-6">
+          <h2 class="font-heading font-bold text-lg text-main mb-3">อาคารสถานที่</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            ${STATE.content.buildings.map(b => `<div class="rounded-xl border border-card overflow-hidden"><img src="${esc(b.imageUrl)}" class="w-full h-36 object-cover"/><div class="p-3"><h3 class="font-heading font-bold text-sm">${esc(b.name)}</h3><p class="text-xs text-muted mt-1">${esc(b.desc)}</p></div></div>`).join('')}
+          </div>
+        </div>
+        <div class="school-card p-6">
+          <h2 class="font-heading font-bold text-lg text-main mb-3">ITA และประกันคุณภาพภายนอก</h2>
+          <div class="space-y-2 text-sm">
+            ${STATE.content.itaYears.map(i => `<div class="p-3 rounded-xl bg-[#F6F7F9] flex justify-between items-center"><span><strong>ITA ${esc(i.year)}:</strong> ${esc(i.title)}</span><a href="${esc(i.url)}" class="text-xs font-heading text-primary font-semibold">เปิดดู →</a></div>`).join('')}
+            ${STATE.content.externalQa.map(q => `<div class="p-3 rounded-xl bg-soft"><strong>${esc(q.title)}</strong> — ${esc(q.note)}</div>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    function renderStaffView() {
+      return `
+        <div class="school-card p-6">
+          <h1 class="font-heading font-bold text-2xl text-main mb-4">ผู้บริหาร ครู และบุคลากร</h1>
+          <h2 class="font-heading font-semibold text-sm text-primary mb-2">ผู้บริหารสถานศึกษา</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+            ${STATE.staff.executives.map(e => `<div class="p-3 rounded-xl border border-card flex items-center gap-3"><img src="${esc(e.photoUrl)}" class="w-14 h-14 rounded-xl object-cover"/><div><div class="font-heading font-bold text-sm">${esc(e.name)}</div><div class="text-xs text-primary">${esc(e.role)}</div></div></div>`).join('')}
+          </div>
+          <h2 class="font-heading font-semibold text-sm text-primary mb-2">คณะครูผู้สอน</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+            ${STATE.staff.teachers.map(t => `<div class="p-3 rounded-xl border border-card flex items-center gap-3"><img src="${esc(t.photoUrl)}" class="w-14 h-14 rounded-xl object-cover"/><div><div class="font-heading font-bold text-sm">${esc(t.name)}</div><div class="text-xs text-primary">${esc(t.role)}</div><div class="text-[11px] text-muted">${esc(t.dept)}</div></div></div>`).join('')}
+          </div>
+          <h2 class="font-heading font-semibold text-sm text-primary mb-2">คณะกรรมการสถานศึกษา</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${STATE.staff.schoolBoard.map(b => `<div class="p-3 rounded-xl bg-[#F6F7F9] text-xs"><strong>${esc(b.name)}</strong> — ${esc(b.role)}</div>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    function renderCurriculumView() {
+      return `
+        <div class="school-card p-6 space-y-4">
+          <h1 class="font-heading font-bold text-2xl text-main">หลักสูตรและเอกสารดาวน์โหลด</h1>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-4 rounded-xl bg-soft"><h2 class="font-heading font-bold text-sm text-primary">ระดับปฐมวัย (อนุบาล 2-3)</h2><p class="text-xs text-muted mt-1">ส่งเสริมพัฒนาการทั้ง 4 ด้านอย่างสมดุล</p></div>
+            <div class="p-4 rounded-xl bg-soft"><h2 class="font-heading font-bold text-sm text-primary">ระดับประถมศึกษา (ป.1-ป.6)</h2><p class="text-xs text-muted mt-1">หลักสูตรแกนกลางฯ 8 กลุ่มสาระ บูรณาการ Active Learning</p></div>
+          </div>
+          <h2 class="font-heading font-bold text-base pt-2">เอกสารดาวน์โหลดสาธารณะ</h2>
+          <div class="space-y-2">${STATE.docsModule.publicDocs.map(d => `<div class="p-3 rounded-xl bg-[#F6F7F9] flex justify-between text-sm"><span>${esc(d.title)} <span class="text-xs text-muted">(${esc(d.category)})</span></span><a href="${esc(d.url)}" class="text-primary font-heading text-xs font-semibold">ดาวน์โหลด</a></div>`).join('')}</div>
+          <h2 class="font-heading font-bold text-base pt-2">เอกสารภายใน (ต้องใช้รหัสผ่าน)</h2>
+          <div class="flex flex-wrap gap-2 items-center">
+            <input id="internal-doc-pw" type="password" placeholder="กรอกรหัสผ่านเอกสารภายใน" class="px-3 py-2 text-sm rounded-xl border border-card" />
+            <button type="button" onclick="unlockInternalDocs()" class="px-4 py-2 rounded-xl bg-primary text-white text-xs font-heading font-semibold">ตรวจสอบสิทธิ์</button>
+          </div>
+          <div id="internal-docs-result" class="space-y-2"></div>
+        </div>`;
+    }
+
+    function unlockInternalDocs() {
+      const pw = document.getElementById('internal-doc-pw').value;
+      const box = document.getElementById('internal-docs-result');
+      if (pw === STATE.docsModule.internalPassword) {
+        box.innerHTML = STATE.docsModule.internalDocs.map(d => `<div class="p-3 rounded-xl bg-soft text-sm flex justify-between"><span>${esc(d.title)}</span><a href="${esc(d.url)}" class="text-primary font-heading text-xs font-semibold">เปิดไฟล์</a></div>`).join('');
+        showToast('ปลดล็อกเอกสารภายในสำเร็จ');
+      } else {
+        box.innerHTML = `<div class="text-xs text-primary font-heading">รหัสผ่านไม่ถูกต้อง</div>`;
+      }
+    }
+
+    function renderNewsView() {
+      return `
+        <div class="school-card p-6">
+          <h1 class="font-heading font-bold text-2xl text-main mb-4">ข่าวประชาสัมพันธ์และจดหมายข่าว</h1>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${STATE.newsModule.news.map(n => `
+              <article onclick="openNewsReader('${n.id}')" class="cursor-pointer rounded-xl border border-card overflow-hidden school-card-hover">
+                <img src="${esc(n.imageUrl)}" class="w-full h-40 object-cover" />
+                <div class="p-4">
+                  <div class="flex justify-between text-xs mb-1"><span class="text-primary font-heading font-semibold">${esc(n.category)}</span><span class="text-muted">${esc(n.date)}</span></div>
+                  <h2 class="font-heading font-bold text-sm mb-1">${esc(n.title)}</h2>
+                  <p class="text-xs text-muted line-clamp-2">${esc(n.excerpt)}</p>
+                </div>
+              </article>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    function renderActivitiesView() {
+      return `
+        <div class="school-card p-6">
+          <h1 class="font-heading font-bold text-2xl text-main mb-4">ภาพกิจกรรมโรงเรียน</h1>
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+            ${STATE.newsModule.activities.map(a => `
+              <div onclick="openLightbox('${esc(a.title)}','${esc(a.imageUrl)}','${esc(a.desc)}')" class="cursor-pointer rounded-xl border border-card overflow-hidden school-card-hover">
+                <img src="${esc(a.imageUrl)}" class="w-full h-36 object-cover" />
+                <div class="p-3"><div class="text-[11px] text-primary font-heading font-semibold">${esc(a.album)} • ${esc(a.date)}</div><h3 class="font-heading font-bold text-sm">${esc(a.title)}</h3></div>
+              </div>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    function renderContactView() {
+      return `
+        <div class="school-card p-6 space-y-3 text-sm">
+          <h1 class="font-heading font-bold text-2xl text-main">ติดต่อโรงเรียนบ้านหาดส้มแป้น</h1>
+          <p><strong>ที่อยู่:</strong> ${esc(STATE.school.address)}</p>
+          <p><strong>โทรศัพท์:</strong> ${esc(STATE.school.phone)} | <strong>อีเมล:</strong> ${esc(STATE.school.email)}</p>
+          <p><strong>เวลาทำการ:</strong> ${esc(STATE.school.officeHours)}</p>
+          <div class="p-4 rounded-xl bg-[#F6F7F9] border border-card text-xs text-muted">พิกัดแผนที่: ${esc(STATE.design.mapCoords)}</div>
+        </div>
+        <div class="school-card p-6 space-y-3">
+          <h2 class="font-heading font-bold text-base">สมุดเยี่ยมชม</h2>
+          <form onsubmit="submitGuestbook(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="gb-name" required placeholder="ชื่อของคุณ" class="px-3 py-2 text-xs rounded-xl border border-card" />
+            <input id="gb-msg" required placeholder="ข้อความอวยพรหรือข้อเสนอแนะ" class="px-3 py-2 text-xs rounded-xl border border-card sm:col-span-2" />
+            <button type="submit" class="sm:col-span-3 justify-self-end px-4 py-2 rounded-xl bg-primary text-white text-xs font-heading font-semibold">ส่งข้อความสมุดเยี่ยม</button>
+          </form>
+          <div class="space-y-2 pt-2">
+            ${STATE.comm.guestbook.filter(g => g.approved).map(g => `<div class="p-3 rounded-xl bg-[#F6F7F9] text-xs"><strong>${esc(g.name)}</strong> <span class="text-muted">(${esc(g.date)})</span><p class="mt-1">${esc(g.message)}</p></div>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    function submitGuestbook(e) {
+      e.preventDefault();
+      STATE.comm.guestbook.unshift({
+        id: 'gb' + Date.now(), name: document.getElementById('gb-name').value.trim(),
+        message: document.getElementById('gb-msg').value.trim(), date: new Date().toLocaleDateString('th-TH'), approved: true
+      });
+      saveState(); renderPublicCenter(); showToast('บันทึกข้อความลงสมุดเยี่ยมชมแล้วค่ะ');
+    }
+
+    function renderPrivacyView() {
+      return `
+        <div class="school-card p-6 sm:p-8 space-y-4">
+          <h1 class="font-heading font-bold text-2xl text-main">นโยบายความเป็นส่วนตัว (PDPA)</h1>
+          <p class="text-sm leading-relaxed">โรงเรียนบ้านหาดส้มแป้นให้ความสำคัญกับการคุ้มครองข้อมูลส่วนบุคคลตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562</p>
+          <h2 class="font-heading font-bold text-base text-primary">การใช้คุกกี้ที่จำเป็น</h2>
+          <p class="text-sm leading-relaxed">เว็บไซต์นี้ใช้คุกกี้ที่จำเป็นต่อความปลอดภัยและการทำงานของระบบเท่านั้น ไม่มีคุกกี้ติดตามโฆษณาภายนอก</p>
+          <h2 class="font-heading font-bold text-base text-primary">การคุ้มครองข้อมูลผู้ร้องเรียน</h2>
+          <p class="text-sm leading-relaxed">ข้อมูลจากศูนย์รับเรื่องร้องเรียนจะถูกจัดเก็บแยกและจำกัดสิทธิ์เฉพาะผู้ดูแลระบบที่ได้รับมอบหมายเท่านั้น</p>
+        </div>`;
+    }
+
+    function openNewsReader(id) {
+      const n = STATE.newsModule.news.find(x => x.id === id);
+      if (!n) return;
+      openGlobalModal(n.title, `<img src="${esc(n.imageUrl)}" class="w-full h-52 object-cover rounded-xl mb-3"/><div class="text-xs text-primary font-heading font-semibold mb-2">${esc(n.category)} • ${esc(n.date)}</div><div class="hybrid-preview text-sm">${sanitizeHtml(n.html)}</div>`);
+    }
+    function openLightbox(title, url, desc) {
+      openGlobalModal(title, `<img src="${esc(url)}" class="w-full max-h-[60vh] object-contain rounded-xl mb-3 bg-[#F6F7F9]"/><p class="text-sm text-muted">${esc(desc)}</p>`);
+    }
+
+    function openMobileDrawer() { document.getElementById('mobile-drawer').classList.remove('hidden'); }
+    function closeMobileDrawer() { document.getElementById('mobile-drawer').classList.add('hidden'); }
+
+    /* Search */
+    function initSearch() {
+      const input = document.getElementById('global-search-input');
+      const dd = document.getElementById('search-results-dropdown');
+      input.addEventListener('input', () => {
+        const q = input.value.trim().toLowerCase();
+        if (!q) { dd.classList.add('hidden'); return; }
+        const res = [];
+        STATE.newsModule.news.forEach(n => { if ((n.title + n.excerpt).toLowerCase().includes(q)) res.push({ t: 'ข่าว', l: n.title, fn: () => openNewsReader(n.id) }); });
+        STATE.newsModule.activities.forEach(a => { if ((a.title + a.desc).toLowerCase().includes(q)) res.push({ t: 'กิจกรรม', l: a.title, fn: () => openLightbox(a.title, a.imageUrl, a.desc) }); });
+        STATE.staff.teachers.forEach(s => { if ((s.name + s.dept).toLowerCase().includes(q)) res.push({ t: 'ครู', l: s.name, fn: () => navigatePublic('staff') }); });
+        STATE.docsModule.publicDocs.forEach(d => { if (d.title.toLowerCase().includes(q)) res.push({ t: 'เอกสาร', l: d.title, fn: () => navigatePublic('curriculum') }); });
+        dd.innerHTML = res.length ? res.slice(0, 8).map((r, i) => `<button type="button" data-i="${i}" class="w-full text-left px-3 py-2 rounded-xl hover:bg-soft flex items-center gap-2"><span class="px-1.5 py-0.5 rounded bg-soft text-primary text-[10px] font-heading font-semibold">${r.t}</span><span class="text-xs truncate">${esc(r.l)}</span></button>`).join('') : `<div class="p-3 text-center text-xs text-muted">ไม่พบข้อมูล</div>`;
+        dd.querySelectorAll('[data-i]').forEach(btn => btn.onclick = () => { res[Number(btn.dataset.i)].fn(); dd.classList.add('hidden'); input.value = ''; });
+        dd.classList.remove('hidden');
+      });
+      document.addEventListener('click', e => { if (!input.contains(e.target) && !dd.contains(e.target)) dd.classList.add('hidden'); });
+    }
+
+    /* School Song Player (Web Audio fallback) */
+    function toggleSchoolSong() {
+      const box = document.getElementById('school-song-player');
+      const pI = document.getElementById('song-icon-play');
+      const sI = document.getElementById('song-icon-pause');
+      const st = document.getElementById('song-status-label');
+      if (songPlaying) {
+        clearInterval(songTimer); songPlaying = false; box.classList.remove('playing');
+        pI.classList.remove('hidden'); sI.classList.add('hidden'); st.textContent = 'หยุดชั่วคราว'; return;
+      }
+      try {
+        if (!songCtx) songCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [261.6, 329.6, 392.0, 523.2, 392.0, 329.6];
+        let step = 0;
+        const beep = () => {
+          const osc = songCtx.createOscillator(), g = songCtx.createGain();
+          osc.type = 'triangle'; osc.frequency.value = notes[step++ % notes.length];
+          g.gain.setValueAtTime(0.05 * songVolume, songCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, songCtx.currentTime + 0.35);
+          osc.connect(g); g.connect(songCtx.destination); osc.start(); osc.stop(songCtx.currentTime + 0.36);
+        };
+        beep(); songTimer = setInterval(beep, 460);
+        songPlaying = true; box.classList.add('playing');
+        pI.classList.add('hidden'); sI.classList.remove('hidden'); st.textContent = 'กำลังเล่น...';
+      } catch (e) {}
+    }
+    function updateSongVolume(v) { songVolume = Number(v); }
+
+    /* PDPA Card */
+    function initPdpa() {
+      if (!localStorage.getItem('bhsp_pdpa_accepted')) {
+        document.getElementById('pdpa-card').classList.remove('hidden');
+      }
+    }
+    function acceptPdpa() {
+      localStorage.setItem('bhsp_pdpa_accepted', '1');
+      document.getElementById('pdpa-card').classList.add('hidden');
+    }
+
+    /* Optional Intro & Popup */
+    function checkOverlaysOnLoad() {
+      if (STATE.design.intro.enabled) {
+        const el = document.getElementById('intro-overlay');
+        el.innerHTML = `<img src="${esc(STATE.design.intro.imageUrl)}" class="max-w-md w-full rounded-2xl shadow-lg mb-4"/><div class="mb-5 hybrid-preview">${sanitizeHtml(STATE.design.intro.html)}</div><button type="button" onclick="document.getElementById('intro-overlay').classList.add('hidden')" class="px-6 py-2.5 rounded-full bg-[#A62C2B] text-white font-heading font-semibold shadow">เข้าสู่เว็บไซต์</button>`;
+        el.classList.remove('hidden');
+      }
+      const today = new Date().toISOString().slice(0, 10);
+      if (STATE.design.popup.enabled && localStorage.getItem('bhsp_popup_dismiss') !== today) {
+        previewHomePopup();
+      }
+    }
+    function previewHomePopup() {
+      document.getElementById('home-popup-title').textContent = STATE.design.popup.title;
+      document.getElementById('home-popup-body').innerHTML = `<img src="${esc(STATE.design.popup.imageUrl)}" class="w-full h-44 object-cover rounded-xl mb-3"/><div class="hybrid-preview text-sm">${sanitizeHtml(STATE.design.popup.html)}</div>`;
+      const m = document.getElementById('home-popup-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeHomePopup(savePref) {
+      if (savePref && document.getElementById('popup-dismiss-today').checked) {
+        localStorage.setItem('bhsp_popup_dismiss', new Date().toISOString().slice(0, 10));
+      }
+      const m = document.getElementById('home-popup-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    /* -------------------------------------------------------------------------
+       H. COMPLAINT CENTER LOGIC (Live Syncs to Admin Module 7)
+       ------------------------------------------------------------------------- */
+    function setComplaintType(type) {
+      currentComplaintType = type;
+      const c = document.getElementById('c-tab-corruption');
+      const g = document.getElementById('c-tab-general');
+      const badge = document.getElementById('c-type-badge');
+      if (type === 'corruption') {
+        c.className = 'p-4 rounded-2xl border-2 border-[#A62C2B] bg-[#FDF4F4] text-left transition flex items-start gap-3';
+        g.className = 'p-4 rounded-2xl border-2 border-card bg-white hover:border-[#A62C2B]/40 text-left transition flex items-start gap-3';
+        badge.textContent = 'ประเภท: ร้องเรียนทุจริต';
+      } else {
+        g.className = 'p-4 rounded-2xl border-2 border-[#A62C2B] bg-[#FDF4F4] text-left transition flex items-start gap-3';
+        c.className = 'p-4 rounded-2xl border-2 border-card bg-white hover:border-[#A62C2B]/40 text-left transition flex items-start gap-3';
+        badge.textContent = 'ประเภท: ร้องเรียนทั่วไป';
+      }
+    }
+
+    function submitComplaint(e) {
+      e.preventDefault();
+      const anon = document.getElementById('c-anon').checked;
+      const code = 'BHSP-2569-' + String(Math.floor(1000 + Math.random() * 9000));
+      const record = {
+        id: code,
+        date: new Date().toLocaleString('th-TH'),
+        anonymous: anon,
+        name: anon ? 'ไม่ระบุตัวตน' : (document.getElementById('c-name').value.trim() || 'ไม่ระบุ'),
+        phone: anon ? '-' : (document.getElementById('c-phone').value.trim() || '-'),
+        email: anon ? '-' : (document.getElementById('c-email').value.trim() || '-'),
+        subject: document.getElementById('c-subject').value.trim(),
+        details: document.getElementById('c-details').value.trim(),
+        status: 'รอตรวจสอบ',
+        internalNote: ''
+      };
+      if (currentComplaintType === 'corruption') STATE.comm.complaintsCorruption.unshift(record);
+      else STATE.comm.complaintsGeneral.unshift(record);
+      saveState();
+      document.getElementById('complaint-form').reset();
+      document.getElementById('c-id-fields').classList.remove('hidden');
+      document.getElementById('c-counter').textContent = '0 / 2,000 ตัวอักษร';
+
+      openGlobalModal('บันทึกเรื่องร้องเรียนสำเร็จ', `
+        <div class="text-center py-3">
+          <div class="text-xs text-muted mb-1">หมายเลขอ้างอิงการรับเรื่องของคุณ</div>
+          <div class="text-2xl font-heading font-bold text-[#A62C2B] tracking-wider mb-3">${code}</div>
+          <p class="text-xs text-muted mb-4">เรื่องของคุณถูกส่งเข้าสู่ระบบผู้ดูแล (หมวด 7: ระบบติดต่อสื่อสาร) เรียบร้อยแล้ว</p>
+          <button type="button" onclick="closeGlobalModal();navigatePublic('home');" class="px-5 py-2 rounded-xl bg-[#A62C2B] text-white text-xs font-heading font-semibold">กลับหน้าเว็บไซต์หลัก</button>
+        </div>
+      `);
+    }
+
+    /* -------------------------------------------------------------------------
+       I. ADMIN LOGIN, RANDOMIZED CAPTCHA & OAUTH MODALS
+       ------------------------------------------------------------------------- */
+    function generateCaptcha() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+      captchaText = Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+      const canvas = document.getElementById('captcha-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#F8F9FA';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < 6; i++) {
+        ctx.strokeStyle = `rgba(166,44,43,${0.12 + Math.random() * 0.18})`;
+        ctx.beginPath();
+        ctx.moveTo(Math.random() * canvas.width, Math.random() * canvas.height);
+        ctx.lineTo(Math.random() * canvas.width, Math.random() * canvas.height);
+        ctx.stroke();
+      }
+      for (let i = 0; i < 35; i++) {
+        ctx.fillStyle = 'rgba(31,36,40,0.18)';
+        ctx.fillRect(Math.random() * canvas.width, Math.random() * canvas.height, 2, 2);
+      }
+      ctx.font = 'bold 23px Prompt, sans-serif';
+      for (let i = 0; i < captchaText.length; i++) {
+        ctx.save();
+        ctx.translate(22 + i * 26, 32);
+        ctx.rotate((Math.random() - 0.5) * 0.42);
+        ctx.fillStyle = i % 2 === 0 ? '#A62C2B' : '#1F2428';
+        ctx.fillText(captchaText[i], 0, 0);
+        ctx.restore();
+      }
+    }
+
+    function togglePasswordVisibility(id, btn) {
+      const inp = document.getElementById(id);
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('login-username').value.trim();
+      const p = document.getElementById('login-password').value;
+      const c = document.getElementById('login-captcha-input').value.trim();
+      if (c.toLowerCase() !== captchaText.toLowerCase()) {
+        showToast('รหัสยืนยันความปลอดภัยไม่ถูกต้อง กรุณาลองใหม่', 'error');
+        generateCaptcha();
+        document.getElementById('login-captcha-input').value = '';
+        return;
+      }
+      if (u === STATE.auth.username && p === STATE.auth.password) {
+        adminLoggedInUser = u;
+        document.getElementById('admin-user-badge').textContent = u;
+        showToast('เข้าสู่ระบบผู้ดูแลสำเร็จ');
+        currentAdminMod = 'dashboard'; currentAdminSub = '';
+        showShell('admin');
+      } else {
+        showToast('ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง', 'error');
+        generateCaptcha();
+      }
+    }
+
+    function openOAuthModal(provider) {
+      const isGoogle = provider === 'google';
+      openGlobalModal(isGoogle ? 'เข้าสู่ระบบด้วย Google' : 'เข้าสู่ระบบด้วย Microsoft', `
+        <p class="text-sm text-main mb-3">
+          ปุ่มนี้เตรียมพร้อมสำหรับการเชื่อมต่อ <strong>${isGoogle ? 'Firebase GoogleAuthProvider' : "Microsoft Entra ID / OAuthProvider('microsoft.com')"}</strong> เมื่อติดตั้งระบบหลังบ้าน (Backend) ค่ะ
+        </p>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeGlobalModal()" class="px-4 py-2 rounded-xl border border-gray-200 text-xs font-heading">ปิด</button>
+          <button type="button" onclick="demoOAuthLogin('${provider}')" class="px-4 py-2 rounded-xl bg-[#A62C2B] text-white text-xs font-heading font-semibold">
+            เข้าสู่ระบบทดลอง (${isGoogle ? 'Demo Google Account' : 'Demo Microsoft Account'})
+          </button>
+        </div>
+      `);
+    }
+
+    function demoOAuthLogin(provider) {
+      closeGlobalModal();
+      adminLoggedInUser = provider === 'google' ? 'Google Admin (Demo)' : 'Microsoft Admin (Demo)';
+      document.getElementById('admin-user-badge').textContent = adminLoggedInUser;
+      showToast('เข้าสู่ระบบทดลองสำเร็จ');
+      currentAdminMod = 'dashboard'; currentAdminSub = '';
+      showShell('admin');
+    }
+
+    function adminLogout() {
+      adminLoggedInUser = null;
+      showToast('ออกจากระบบแล้ว');
+      navigatePublic('home');
+    }
+
+    /* -------------------------------------------------------------------------
+       J. 10-MODULE ADMIN CMS NAVIGATION TREE
+       ------------------------------------------------------------------------- */
+    const ADMIN_MODULES = [
+      { id: 'dashboard', label: 'ภาพรวมระบบ (Dashboard)', subs: [] },
+      { id: 'm1', label: '1. ตั้งค่าระบบหลัก', subs: ['ข้อมูลสถานศึกษา'] },
+      { id: 'm2', label: '2. ออกแบบเว็บไซต์', subs: ['กำหนดโทนสีไว้อาลัย', 'รูปแบบเว็บไซต์', 'กำหนดขนาดเว็บไซต์', 'โทนสีเว็บไซต์', 'ตกแต่งเว็บไซต์', 'หน้า Intro ก่อนเข้าเว็บ', 'ตำแหน่งแสดงของข้อมูล', 'ภาพสไลด์หน้าแรก', 'ตัวหนังสือวิ่ง', 'เพลงโรงเรียน', 'แผนที่โรงเรียน', 'Popup หน้าแรก'] },
+      { id: 'm3', label: '3. ระบบเมนูและเนื้อหา', subs: ['เมนูด้านบน', 'เมนูหลัก-เมนูย่อย', 'ข้อมูลอาคารสถานที่', 'เนื้อหาแทรกบล็อก', 'หมวดหมู่แบนเนอร์', 'กำหนดลิงก์แสดงหน้าเว็บของ ITA', 'ITA ปีต่างๆ', 'การประเมินคุณภาพภายนอก'] },
+      { id: 'm4', label: '4. ระบบบุคลากร', subs: ['ทำเนียบผู้บริหาร', 'ทำเนียบบุคลากร', 'คณะกรรมการสถานศึกษา', 'คณะกรรมการนักเรียน', 'ข้อมูลศิษย์เก่า'] },
+      { id: 'm5', label: '5. ระบบข่าวสารและกิจกรรม', subs: ['หมวดหมู่ข่าวสาร', 'ข่าวประชาสัมพันธ์', 'จดหมายข่าว', 'วิดีโอ', 'กิจกรรมนักเรียน', 'ปฏิทินโรงเรียน'] },
+      { id: 'm6', label: '6. ระบบเอกสารผลงาน', subs: ['ผลงานครู', 'ผลงานนักเรียน', 'หมวดหมู่เอกสาร', 'เอกสารดาวน์โหลด', 'หมวดหมู่เอกสารภายใน', 'ข้อมูลเอกสารภายใน', 'กำหนดรหัสผ่านสำหรับดาวน์โหลดเอกสาร'] },
+      { id: 'm7', label: '7. ระบบติดต่อสื่อสาร', subs: ['ข้อมูลติดต่อโรงเรียน', 'ข้อมูลร้องเรียนทุจริต', 'ข้อมูลร้องเรียนทั่วไป', 'แบบสำรวจความคิดเห็น', 'ตั้งค่าเว็บบล็อก/สมุดเยี่ยม', 'สมุดเยี่ยมชม', 'เว็บบอร์ด', 'สมาชิกเว็บบอร์ด'] },
+      { id: 'm8', label: '8. ระบบออกเกรด', subs: ['ผู้ใช้งานระบบออกเกรด', 'ล็อกอินเข้าระบบเกรด', 'คู่มือการใช้งาน'] },
+      { id: 'm9', label: '9. ระบบรับสมัครนักเรียน', subs: ['ผู้ใช้งานระบบรับสมัครนักเรียนออนไลน์', 'หน้าระบบรับสมัคร', 'คู่มือการใช้งาน'] },
+      { id: 'm10', label: '10. ระบบผู้ใช้งาน', subs: ['เปลี่ยนชื่อผู้ใช้/รหัสผ่าน', 'ออกจากระบบ'] }
+    ];
+
+    function toggleAdminSidebar(open) {
+      document.getElementById('admin-sidebar').classList.toggle('-translate-x-full', !open);
+      document.getElementById('admin-sidebar-backdrop').classList.toggle('hidden', !open);
+    }
+
+    function selectAdminRoute(modId, subName = '') {
+      if (modId === 'm10' && subName === 'ออกจากระบบ') { adminLogout(); return; }
+      currentAdminMod = modId;
+      currentAdminSub = subName;
+      toggleAdminSidebar(false);
+      renderAdminSidebar();
+      renderAdminContent();
+    }
+
+    function renderAdminSidebar() {
+      document.getElementById('admin-nav-tree').innerHTML = ADMIN_MODULES.map(m => {
+        const activeMod = currentAdminMod === m.id;
+        return `
+          <div>
+            <button type="button" onclick="selectAdminRoute('${m.id}', '${m.subs[0] || ''}')" class="admin-mod-btn ${activeMod && !m.subs.length ? 'active' : ''}">
+              <span class="truncate">${m.label}</span>
+              ${m.subs.length ? `<span class="text-[10px]">${activeMod ? '▾' : '▸'}</span>` : ''}
+            </button>
+            ${activeMod && m.subs.length ? `
+              <div class="mt-0.5 space-y-0.5">
+                ${m.subs.map(s => `<button type="button" onclick="selectAdminRoute('${m.id}','${s}')" class="admin-sub-btn ${currentAdminSub === s ? 'active' : ''}">${s}</button>`).join('')}
+              </div>` : ''}
+          </div>`;
+      }).join('');
+    }
+
+    /* -------------------------------------------------------------------------
+       K. REUSABLE HYBRID EDITOR & IMAGE-TO-LINK UPLOADER COMPONENTS
+       ------------------------------------------------------------------------- */
+    function renderImageUploaderHtml(inputId, currentUrl, label = 'รูปภาพ (URL หรืออัปโหลดแปลงเป็นลิงก์)') {
+      return `
+        <div>
+          <label class="block font-heading text-xs font-semibold text-gray-700 mb-1">${label}</label>
+          <div class="flex flex-wrap gap-2 items-center">
+            <input id="${inputId}" type="text" value="${esc(currentUrl || '')}" placeholder="วาง URL รูปภาพ หรือกดอัปโหลดด้านขวา"
+              oninput="document.getElementById('${inputId}-prev').src=this.value||''"
+              class="flex-1 min-w-[180px] px-3 py-2 text-xs rounded-xl border border-gray-200 focus:outline-none focus:border-[#A62C2B]" />
+            <label class="cursor-pointer px-3 py-2 rounded-xl bg-[#FDF4F4] border border-[#A62C2B]/25 text-[#A62C2B] hover:bg-[#A62C2B] hover:text-white text-xs font-heading font-semibold transition">
+              อัปโหลดรูป → แปลงเป็นลิงก์
+              <input type="file" accept="image/*" class="hidden" onchange="handleImgFileChange(this, '${inputId}')" />
+            </label>
+            <button type="button" onclick="document.getElementById('${inputId}').value='';document.getElementById('${inputId}-prev').src='';" class="px-2.5 py-2 rounded-xl border border-gray-200 text-xs text-gray-500 hover:bg-gray-50">ล้าง</button>
+          </div>
+          <img id="${inputId}-prev" src="${esc(currentUrl || '')}" class="mt-2 h-20 rounded-xl border border-gray-200 object-cover ${currentUrl ? '' : 'hidden'}" onload="this.classList.remove('hidden')" onerror="this.classList.add('hidden')" />
+        </div>`;
+    }
+
+    async function handleImgFileChange(fileInput, targetInputId) {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      try {
+        showToast('กำลังแปลงรูปภาพเป็นลิงก์...', 'info');
+        const link = await uploadImageAndGetUrl(file);
+        document.getElementById(targetInputId).value = link;
+        const prev = document.getElementById(targetInputId + '-prev');
+        prev.src = link; prev.classList.remove('hidden');
+        showToast('แปลงรูปเป็นลิงก์สำเร็จ (พร้อมบันทึก)');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function renderHybridEditorHtml(editorId, initialHtml) {
+      const safe = sanitizeHtml(initialHtml || '');
+      return `
+        <div class="border border-gray-200 rounded-2xl overflow-hidden bg-white">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-gray-50 border-b border-gray-200">
+            <div class="flex gap-1">
+              <button type="button" id="${editorId}-tab-rich" onclick="switchHybridTab('${editorId}','rich')" class="px-3 py-1 rounded-lg bg-[#A62C2B] text-white text-xs font-heading font-semibold">โหมดข้อความปกติ</button>
+              <button type="button" id="${editorId}-tab-html" onclick="switchHybridTab('${editorId}','html')" class="px-3 py-1 rounded-lg text-gray-600 hover:bg-gray-200 text-xs font-heading font-semibold">โหมดโค้ด HTML (&lt;/&gt;)</button>
+            </div>
+            <div class="flex flex-wrap gap-1" id="${editorId}-toolbar">
+              <button type="button" onclick="execHybridCmd('${editorId}','bold')" class="px-2 py-1 text-xs rounded border bg-white font-bold">B</button>
+              <button type="button" onclick="execHybridCmd('${editorId}','italic')" class="px-2 py-1 text-xs rounded border bg-white italic">I</button>
+              <button type="button" onclick="execHybridCmd('${editorId}','underline')" class="px-2 py-1 text-xs rounded border bg-white underline">U</button>
+              <button type="button" onclick="execHybridCmd('${editorId}','formatBlock','H3')" class="px-2 py-1 text-xs rounded border bg-white">H3</button>
+              <button type="button" onclick="execHybridCmd('${editorId}','insertUnorderedList')" class="px-2 py-1 text-xs rounded border bg-white">• List</button>
+              <button type="button" onclick="execHybridCmd('${editorId}','insertOrderedList')" class="px-2 py-1 text-xs rounded border bg-white">1. List</button>
+              <button type="button" onclick="execHybridCmd('${editorId}','removeFormat')" class="px-2 py-1 text-xs rounded border bg-white">ล้างรูปแบบ</button>
+            </div>
+          </div>
+          <div id="${editorId}-rich" contenteditable="true" oninput="syncHybridFromRich('${editorId}')"
+            class="hybrid-editor-area p-3 min-h-[120px] text-sm">${safe}</div>
+          <textarea id="${editorId}-html" oninput="syncHybridFromHtml('${editorId}')"
+            class="hidden w-full p-3 min-h-[120px] font-mono text-xs bg-[#FAFAFA] focus:outline-none">${esc(safe)}</textarea>
+          <div class="px-3 py-2 border-t border-gray-200 bg-[#FCFCFD]">
+            <div class="text-[11px] font-heading font-semibold text-gray-500 mb-1">ตัวอย่างแสดงผลจริง (Live Sanitized Preview)</div>
+            <div id="${editorId}-preview" class="hybrid-preview text-sm text-main">${safe}</div>
+          </div>
+        </div>`;
+    }
+
+    function switchHybridTab(id, mode) {
+      const rich = document.getElementById(id + '-rich');
+      const html = document.getElementById(id + '-html');
+      const tR = document.getElementById(id + '-tab-rich');
+      const tH = document.getElementById(id + '-tab-html');
+      if (mode === 'rich') {
+        rich.innerHTML = sanitizeHtml(html.value);
+        rich.classList.remove('hidden'); html.classList.add('hidden');
+        tR.className = 'px-3 py-1 rounded-lg bg-[#A62C2B] text-white text-xs font-heading font-semibold';
+        tH.className = 'px-3 py-1 rounded-lg text-gray-600 hover:bg-gray-200 text-xs font-heading font-semibold';
+      } else {
+        html.value = rich.innerHTML;
+        html.classList.remove('hidden'); rich.classList.add('hidden');
+        tH.className = 'px-3 py-1 rounded-lg bg-[#A62C2B] text-white text-xs font-heading font-semibold';
+        tR.className = 'px-3 py-1 rounded-lg text-gray-600 hover:bg-gray-200 text-xs font-heading font-semibold';
+      }
+    }
+    function execHybridCmd(id, cmd, val = null) {
+      document.getElementById(id + '-rich').focus();
+      document.execCommand(cmd, false, val);
+      syncHybridFromRich(id);
+    }
+    function syncHybridFromRich(id) {
+      const val = document.getElementById(id + '-rich').innerHTML;
+      document.getElementById(id + '-html').value = val;
+      document.getElementById(id + '-preview').innerHTML = sanitizeHtml(val);
+    }
+    function syncHybridFromHtml(id) {
+      const val = document.getElementById(id + '-html').value;
+      document.getElementById(id + '-preview').innerHTML = sanitizeHtml(val);
+    }
+    function getHybridValue(id) {
+      return sanitizeHtml(document.getElementById(id + '-html').value);
+    }
+
+    /* -------------------------------------------------------------------------
+       L. ADMIN CONTENT RENDERERS (ALL 10 MODULES)
+       ------------------------------------------------------------------------- */
+    function renderAdminContent() {
+      applyDesignTokens();
+      const mod = ADMIN_MODULES.find(m => m.id === currentAdminMod);
+      document.getElementById('admin-breadcrumb').textContent = mod ? (mod.label + (currentAdminSub ? ' / ' + currentAdminSub : '')) : 'Dashboard';
+      const body = document.getElementById('admin-main-body');
+
+      if (currentAdminMod === 'dashboard') {
+        const pendingCount = STATE.comm.complaintsCorruption.filter(c => c.status === 'รอตรวจสอบ').length + STATE.comm.complaintsGeneral.filter(c => c.status === 'รอตรวจสอบ').length;
+        const pollVotes = STATE.comm.poll.options.reduce((s, o) => s + (o.votes || 0), 0);
+        body.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+            <div class="bg-white p-5 rounded-2xl border border-gray-200"><div class="text-xs text-gray-500 font-heading">ข่าวทั้งหมด</div><div class="text-3xl font-heading font-bold text-[#A62C2B] mt-1">${STATE.newsModule.news.length}</div></div>
+            <div class="bg-white p-5 rounded-2xl border border-gray-200"><div class="text-xs text-gray-500 font-heading">กิจกรรมทั้งหมด</div><div class="text-3xl font-heading font-bold text-[#1F2428] mt-1">${STATE.newsModule.activities.length}</div></div>
+            <div class="bg-white p-5 rounded-2xl border border-gray-200"><div class="text-xs text-gray-500 font-heading">เรื่องร้องเรียนรอตรวจสอบ</div><div class="text-3xl font-heading font-bold text-[#A62C2B] mt-1">${pendingCount}</div></div>
+            <div class="bg-white p-5 rounded-2xl border border-gray-200"><div class="text-xs text-gray-500 font-heading">ผู้โหวตโพลทั้งหมด</div><div class="text-3xl font-heading font-bold text-[#C89B54] mt-1">${pollVotes}</div></div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-gray-200">
+              <div class="flex justify-between items-center mb-3"><h3 class="font-heading font-bold text-sm">เรื่องร้องเรียนล่าสุด</h3><button type="button" onclick="selectAdminRoute('m7','ข้อมูลร้องเรียนทุจริต')" class="text-xs text-[#A62C2B] font-heading">จัดการทั้งหมด →</button></div>
+              <div class="space-y-2">${[...STATE.comm.complaintsCorruption, ...STATE.comm.complaintsGeneral].slice(0, 4).map(c => `<div class="p-3 rounded-xl bg-gray-50 text-xs flex justify-between gap-2"><span class="truncate"><strong>${esc(c.id)}</strong> ${esc(c.subject)}</span><span class="px-2 py-0.5 rounded-full bg-[#FDF4F4] text-[#A62C2B] font-heading shrink-0">${esc(c.status)}</span></div>`).join('')}</div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-gray-200">
+              <div class="flex justify-between items-center mb-3"><h3 class="font-heading font-bold text-sm">ทางลัดจัดการยอดนิยม</h3></div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="selectAdminRoute('m2','กำหนดโทนสีไว้อาลัย')" class="p-3 rounded-xl bg-[#FDF4F4] text-[#A62C2B] font-heading text-xs font-semibold text-left">โหมดไว้อาลัย / สีเว็บ</button>
+                <button type="button" onclick="selectAdminRoute('m5','ข่าวประชาสัมพันธ์')" class="p-3 rounded-xl bg-gray-50 hover:bg-[#FDF4F4] text-xs font-heading font-semibold text-left">เพิ่มข่าวประชาสัมพันธ์</button>
+                <button type="button" onclick="selectAdminRoute('m1','ข้อมูลสถานศึกษา')" class="p-3 rounded-xl bg-gray-50 hover:bg-[#FDF4F4] text-xs font-heading font-semibold text-left">เปลี่ยนโลโก้ / ชื่อโรงเรียน</button>
+                <button type="button" onclick="selectAdminRoute('m4','ทำเนียบผู้บริหาร')" class="p-3 rounded-xl bg-gray-50 hover:bg-[#FDF4F4] text-xs font-heading font-semibold text-left">จัดการรูปผู้อำนวยการ</button>
+              </div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (currentAdminMod === 'm1') { body.innerHTML = renderAdminM1(); return; }
+      if (currentAdminMod === 'm2') { body.innerHTML = renderAdminM2(); return; }
+      if (currentAdminMod === 'm3') { body.innerHTML = renderAdminM3(); return; }
+      if (currentAdminMod === 'm4') { body.innerHTML = renderAdminM4(); return; }
+      if (currentAdminMod === 'm5') { body.innerHTML = renderAdminM5(); return; }
+      if (currentAdminMod === 'm6') { body.innerHTML = renderAdminM6(); return; }
+      if (currentAdminMod === 'm7') { body.innerHTML = renderAdminM7(); return; }
+      if (currentAdminMod === 'm8') { body.innerHTML = renderAdminM8(); return; }
+      if (currentAdminMod === 'm9') { body.innerHTML = renderAdminM9(); return; }
+      if (currentAdminMod === 'm10') { body.innerHTML = renderAdminM10(); return; }
+    }
+
+    /* MODULE 1: ข้อมูลสถานศึกษา */
+    function renderAdminM1() {
+      const s = STATE.school;
+      return `
+        <form onsubmit="saveAdminM1(event)" class="bg-white p-6 rounded-2xl border border-gray-200 space-y-4 max-w-4xl">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div><label class="block text-xs font-heading font-semibold mb-1">ชื่อโรงเรียน (ไทย)</label><input id="m1-nameTh" value="${esc(s.nameTh)}" class="w-full px-3 py-2 text-sm rounded-xl border border-gray-200"/></div>
+            <div><label class="block text-xs font-heading font-semibold mb-1">ชื่อโรงเรียน (อังกฤษ)</label><input id="m1-nameEn" value="${esc(s.nameEn)}" class="w-full px-3 py-2 text-sm rounded-xl border border-gray-200"/></div>
+            <div><label class="block text-xs font-heading font-semibold mb-1">สังกัด</label><input id="m1-aff" value="${esc(s.affiliation)}" class="w-full px-3 py-2 text-sm rounded-xl border border-gray-200"/></div>
+            <div><label class="block text-xs font-heading font-semibold mb-1">ภาคเรียนปัจจุบัน</label><input id="m1-term" value="${esc(s.term)}" class="w-full px-3 py-2 text-sm rounded-xl border border-gray-200"/></div>
+          </div>
+          ${renderImageUploaderHtml('m1-logo', s.logoUrl, 'โลโก้โรงเรียน (วางว่างไว้เพื่อใช้ตรา SVG ประจำโรงเรียน)')}
+          <div><label class="block text-xs font-heading font-semibold mb-1">คำขวัญโรงเรียน</label><input id="m1-motto" value="${esc(s.motto)}" class="w-full px-3 py-2 text-sm rounded-xl border border-gray-200"/></div>
+          <div><label class="block text-xs font-heading font-semibold mb-1">วิสัยทัศน์</label><textarea id="m1-vision" rows="2" class="w-full px-3 py-2 text-sm rounded-xl border border-gray-200">${esc(s.vision)}</textarea></div>
+          <div><label class="block text-xs font-heading font-semibold mb-1">ข้อความต้อนรับหน้าแรก (Hybrid Editor)</label>${renderHybridEditorHtml('m1-welcome', s.welcomeHtml)}</div>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#A62C2B] text-white text-xs font-heading font-semibold">บันทึกข้อมูลสถานศึกษา</button>
+        </form>`;
+    }
+    function saveAdminM1(e) {
+      e.preventDefault();
+      STATE.school.nameTh = document.getElementById('m1-nameTh').value.trim();
+      STATE.school.nameEn = document.getElementById('m1-nameEn').value.trim();
+      STATE.school.affiliation = document.getElementById('m1-aff').value.trim();
+      STATE.school.term = document.getElementById('m1-term').value.trim();
+      STATE.school.logoUrl = document.getElementById('m1-logo').value.trim();
+      STATE.school.motto = document.getElementById('m1-motto').value.trim();
+      STATE.school.vision = document.getElementById('m1-vision').value.trim();
+      STATE.school.welcomeHtml = getHybridValue('m1-welcome');
+      saveState(); renderLogoInto('admin-logo-box'); showToast('บันทึกข้อมูลสถานศึกษาเรียบร้อยแล้ว');
+    }
+
+    /* MODULE 2: ออกแบบเว็บไซต์ */
+    function renderAdminM2() {
+      const d = STATE.design;
+      const sub = currentAdminSub;
+      if (sub === 'กำหนดโทนสีไว้อาลัย') {
+        const opts = [
+          { v: 'normal', t: 'โหมดสีปกติ', desc: 'แสดงสีสันประจำโรงเรียนตามปกติเต็มรูปแบบ' },
+          { v: 'grayscale100', t: 'ขาว-ดำสนิท 100%', desc: 'ลดสีหน้าเว็บสาธารณะเป็นขาว-ดำทั้งหมด (แอดมินยังเป็นสีปกติ)' },
+          { v: 'muted80', t: 'ลดสีสุภาพ 80% + โบว์ไว้อาลัยมุมจอ', desc: 'ลดความสดสี 80% และแสดงโบว์ไว้อาลัยสีดำมุมขวาบน' }
+        ];
+        return `<div class="bg-white p-6 rounded-2xl border border-gray-200 max-w-3xl space-y-4">
+          <h3 class="font-heading font-bold text-base">กำหนดโทนสีไว้อาลัย (มีผลเฉพาะหน้าเว็บสาธารณะ)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            ${opts.map(o => `<button type="button" onclick="STATE.design.mourningMode='${o.v}';saveState();renderAdminContent();showToast('อัปเดตโหมดสีไว้อาลัยแล้ว');" class="p-4 rounded-2xl border-2 text-left transition ${d.mourningMode === o.v ? 'border-[#A62C2B] bg-[#FDF4F4]' : 'border-gray-200 hover:bg-gray-50'}"><div class="font-heading font-bold text-sm text-[#1F2428]">${o.t}</div><div class="text-xs text-gray-500 mt-1">${o.desc}</div></button>`).join('')}
+          </div>
+        </div>`;
+      }
+      if (sub === 'รูปแบบเว็บไซต์') {
+        return `<div class="bg-white p-6 rounded-2xl border border-gray-200 max-w-3xl space-y-4">
+          <h3 class="font-heading font-bold text-base">เลือกชุดฟอนต์หลักของเว็บไซต์</h3>
+          <select id="m2-font" onchange="STATE.design.fontPair=this.value;saveState();applyDesignTokens();showToast('เปลี่ยนฟอนต์แล้ว');" class="w-full px-3 py-2.5 text-sm rounded-xl border border-gray-200">
+            <option value="Prompt+Sarabun" ${d.fontPair === 'Prompt+Sarabun' ? 'selected' : ''}>Prompt (หัวข้อ) + Sarabun (เนื้อหา) — ค่าเริ่มต้น</option>
+            <option value="Kanit+Sarabun" ${d.fontPair === 'Kanit+Sarabun' ? 'selected' : ''}>Kanit (หัวข้อ) + Sarabun (เนื้อหา)</option>
+            <option value="NotoSansThai" ${d.fontPair === 'NotoSansThai' ? 'selected' : ''}>Noto Sans Thai (ทั้งระบบ)</option>
+          </select>
+        </div>`;
+      }
+      if (sub === 'กำหนดขนาดเว็บไซต์') {
+        return `<div class="bg-white p-6 rounded-2xl border border-gray-200 max-w-3xl space-y-3">
+          <h3 class="font-heading font-bold text-base">กำหนดขนาดความกว้างหน้าเว็บไซต์</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            ${[['100%', 'เต็มจอ 100% (แนะนำ)'], ['1160px', '1160px (ต้นฉบับ)'], ['1280px', '1280px'], ['1440px', '1440px']].map(([val, lbl]) =>
+              `<button type="button" onclick="STATE.design.siteWidth='${val}';saveState();applyDesignTokens();renderAdminContent();showToast('เปลี่ยนความกว้างเป็น ${val}');" class="p-3 rounded-xl border-2 text-xs font-heading font-semibold ${d.siteWidth === val ? 'border-[#A62C2B] bg-[#FDF4F4] text-[#A62C2B]' : 'border-gray-200'}">${lbl}</button>`
+            ).join('')}
+          </div>
+        </div>`;
+      }
+      if (sub === 'โทนสีเว็บไซต์') {
+        return `<div class="bg-white p-6 rounded-2xl border border-gray-200 max-w-3xl space-y-4">
+          <h3 class="font-heading font-bold text-base">กำหนดโทนสีเว็บไซต์ (Dynamic CSS Variables)</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+            ${[['primary', 'สีหลัก'], ['primaryDark', 'สีเข้ม'], ['accent', 'สีทองเน้น'], ['softTint', 'พื้นอ่อน'], ['canvas', 'พื้นหลังเว็บ']].map(([k, lbl]) => `
+              <div><label class="block text-xs font-heading font-semibold mb-1">${lbl}</label><input type="color" value="${d[k]}" onchange="STATE.design.${k}=this.value;saveState();applyDesignTokens();showToast('เปลี่ยนสี ${lbl} แล้ว');" class="w-full h-10 rounded-lg border border-gray-200 cursor-pointer"/></div>`).join('')}
+          </div>
+          <button type="button" onclick="STATE.design.primary='#A62C2B';STATE.design.primaryDark='#7A1C1B';STATE.design.accent='#C89B54';STATE.design.softTint='#FDF4F4';STATE.design.canvas='#F6F7F9';saveState();renderAdminContent();showToast('รีเซ็ตกลับสีแดงประจำโรงเรียนแล้ว');" class="px-4 py-2 rounded-xl border border-gray-200 text-xs font-heading font-semibold">รีเซ็ตสีค่าเริ่มต้น (#A62C2B)</button>
+        </div>`;
+      }
+      if (sub === 'ตกแต่งเว็บไซต์') {
+        return `<div class="bg-white p-6 rounded-2xl border border-gray-200 max-w-2xl space-y-3">
+          ${[['showTopbar', 'แสดงแถบ Topbar ด้านบนสุด'], ['showTicker', 'แสดงแถบตัวหนังสือวิ่ง'], ['showSong', 'แสดงเครื่องเล่นเพลงโรงเรียน']].map(([k, l]) => `
+            <label class="flex items-center justify-between p-3 rounded-xl bg-gray-50 cursor-pointer">
+              <span class="text-sm font-heading">${l}</span>
+              <input type="checkbox" ${d[k] ? 'checked' : ''} onchange="STATE.design.${k}=this.checked;saveState();showToast('อัปเดตการแสดงผลแล้ว');" class="w-4 h-4 accent-[#A62C2B]"/>
+            </label>`).join('')}
+        </div>`;
+      }
+      if (sub === 'ตำแหน่งแสดงของข้อมูล') {
+        return `<div class="bg-white p-6 rounded-2xl border border-gray-200 max-w-2xl space-y-3">
+          <h3 class="font-heading font-bold text-base">ตำแหน่งการ์ดผู้อำนวยการโรงเรียน</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" onclick="STATE.design.directorPosition='right-top';saveState();renderAdminContent();showToast('ตั้งค่าเป็นบนสุดคอลัมน์ขวาแล้ว');" class="p-4 rounded-xl border-2 text-left ${d.directorPosition === 'right-top' ? 'border-[#A62C2B] bg-[#FDF4F4]' : 'border-gray-200'}"><div class="font-heading font-bold text-sm">บนสุดคอลัมน์ขวา (ทุกหน้า)</div><div class="text-xs text-gray-500 mt-1">แสดงรูป ผอ. เหนือข้อมูลติดต่อทุกหน้า</div></button>
+            <button type="button" onclick="STATE.design.directorPosition='center-home';saveState();renderAdminContent();showToast('ตั้งค่าเป็นกลางหน้าแรกแล้ว');" class="p-4 rounded-xl border-2 text-left ${d.directorPosition === 'center-home' ? 'border-[#A62C2B] bg-[#FDF4F4]' : 'border-gray-200'}"><div class="font-heading font-bold text-sm">กลางหน้าแรกใต้ภาพสไลด์</div><div class="text-xs text-gray-500 mt-1">แสดงเฉพาะหน้าแรกใต้ Hero Slider</div></button>
+          </div>
+        </div>`;
+      }
+      if (sub === 'ตัวหนังสือวิ่ง') {
+        return `<div class="bg-white p-6 rounded-2xl border border-gray-200 max-w-3xl space-y-3">
+          <h3 class="font-heading font-bold text-base">จัดการข้อความตัวหนังสือวิ่ง</h3>
+          <div class="flex gap-2"><input id="new-ticker-txt" placeholder="เพิ่มข้อความประกาศใหม่..." class="flex-1 px-3 py-2 text-sm rounded-xl border"/><button type="button" onclick="if(document.getElementById('new-ticker-txt').value.trim()){STATE.design.ticker.push(document.getElementById('new-ticker-txt').value.trim());saveState();renderAdminContent();showToast('เพิ่มประกาศวิ่งแล้ว');}" class="px-4 py-2 rounded-xl bg-[#A62C2B] text-white text-xs font-heading font-semibold">เพิ่ม</button></div>
+          <div class="space-y-2">${d.ticker.map((t, i) => `<div class="p-3 rounded-xl bg-gray-50 flex justify-between items-center text-xs"><span>${esc(t)}</span><button type="button" onclick="STATE.design.ticker.splice(${i},1);saveState();renderAdminContent();" class="text-red-600 font-heading">ลบ</button></div>`).join('')}</div>
+        </div>`;
+      }
+      if (sub === 'หน้า Intro ก่อนเข้าเว็บ' || sub === 'Popup หน้าแรก') {
+        const isIntro = sub === 'หน้า Intro ก่อนเข้าเว็บ';
+        const obj = isIntro ? d.intro : d.popup;
+        return `<form onsubmit="event.preventDefault();const o=STATE.design.${isIntro ? 'intro' : 'popup'};o.enabled=document.getElementById('ov-en').checked;${isIntro ? '' : "o.title=document.getElementById('ov-title').value;"};o.imageUrl=document.getElementById('ov-img').value;o.html=getHybridValue('ov-html');saveState();showToast('บันทึกเรียบร้อยแล้ว');" class="bg-white p-6 rounded-2xl border border-gray-200 max-w-3xl space-y-4">
+          <label class="flex items-center gap-2 font-heading text-sm"><input id="ov-en" type="checkbox" ${obj.enabled ? 'checked' : ''} class="accent-[#A62C2B]"/> เปิดใช้งาน ${sub}</label>
+          ${isIntro ? '' : `<div><label class="block text-xs font-heading font-semibold mb-1">หัวข้อ Popup</label><input id="ov-title" value="${esc(obj.title)}" class="w-full px-3 py-2 text-sm rounded-xl border"/></div>`}
+          ${renderImageUploaderHtml('ov-img', obj.imageUrl)}
+          ${renderHybridEditorHtml('ov-html', obj.html)}
+          <div class="flex gap-2"><button type="submit" class="px-5 py-2 rounded-xl bg-[#A62C2B] text-white text-xs font-heading font-semibold">บันทึก</button><button type="button" onclick="${isIntro ? "navigatePublic('home');document.getElementById('intro-overlay').innerHTML='<img src=\\''+STATE.design.intro.imageUrl+'\\' class=\\'max-w-md rounded-2xl mb-4\\'/><button onclick=\\'this.parentElement.classList.add(\"hidden\")\\' class=\\'px-6 py-2 rounded-full bg-[#A62C2B] text-white\\'>เข้าสู่เว็บไซต์</button>';document.getElementById('intro-overlay').classList.remove('hidden');" : "navigatePublic('home');previewHomePopup();"}" class="px-4 py-2 rounded-xl border text-xs font-heading">ดูตัวอย่าง</button></div>
+        </form>`;
+      }
+      if (sub === 'เพลงโรงเรียน') {
+        return `<div class="bg-white p-6 rounded-2xl border border-gray-200 max-w-2xl space-y-3">
+          <label class="block text-xs font-heading font-semibold">ชื่อเพลงโรงเรียน</label><input value="${esc(d.songTitle)}" onchange="STATE.design.songTitle=this.value;saveState();showToast('บันทึกชื่อเพลงแล้ว');" class="w-full px-3 py-2 text-sm rounded-xl border"/>
+          <label class="block text-xs font-heading font-semibold">ลิงก์ไฟล์ MP3 (เว้นว่างเพื่อใช้ทำนอง Web Audio)</label><input value="${esc(d.songUrl)}" onchange="STATE.design.songUrl=this.value;saveState();showToast('บันทึกลิงก์แล้ว');" class="w-full px-3 py-2 text-sm rounded-xl border"/>
+        </div>`;
+      }
+      if (sub === 'แผนที่โรงเรียน') {
+        return `<div class="bg-white p-6 rounded-2xl border border-gray-200 max-w-2xl space-y-3">
+          <label class="block text-xs font-heading font-semibold">พิกัด (Latitude, Longitude)</label><input value="${esc(d.mapCoords)}" onchange="STATE.design.mapCoords=this.value;saveState();showToast('บันทึกพิกัดแล้ว');" class="w-full px-3 py-2 text-sm rounded-xl border"/>
+        </div>`;
+      }
+      // ภาพสไลด์หน้าแรก
+      return `<div class="bg-white p-6 rounded-2xl border border-gray-200 max-w-4xl space-y-4">
+        <div class="flex justify-between items-center"><h3 class="font-heading font-bold text-base">ภาพสไลด์หน้าแรก</h3><button type="button" onclick="STATE.design.heroSlides.push({id:'s'+Date.now(),title:'สไลด์ใหม่',subtitle:'คำบรรยายสไลด์',ctaText:'ดูเพิ่มเติม',ctaRoute:'about',imageUrl:makeSvgDataUrl('สไลด์ใหม่')});saveState();renderAdminContent();" class="px-3 py-1.5 rounded-xl bg-[#A62C2B] text-white text-xs font-heading">+ เพิ่มสไลด์</button></div>
+        <div class="space-y-3">${d.heroSlides.map((s, i) => `<div class="p-3 rounded-xl bg-gray-50 flex flex-wrap justify-between items-center gap-2"><div class="text-xs"><strong>${i + 1}. ${esc(s.title)}</strong><div class="text-gray-500">${esc(s.subtitle)}</div></div><button type="button" onclick="STATE.design.heroSlides.splice(${i},1);saveState();renderAdminContent();" class="text-xs text-red-600 font-heading">ลบ</button></div>`).join('')}</div>
+      </div>`;
+    }
+
+    /* MODULE 3: ระบบเมนูและเนื้อหา */
+    function renderAdminM3() {
+      return `<div class="bg-white p-6 rounded-2xl border border-gray-200 max-w-4xl space-y-4">
+        <h3 class="font-heading font-bold text-base">${currentAdminSub}</h3>
+        <div class="text-xs text-gray-500">จัดการเมนูหลัก อาคารสถานที่ แบนเนอร์ และ ITA (บันทึกอัตโนมัติใน localStorage)</div>
+        ${currentAdminSub === 'เมนูด้านบน' ? STATE.content.topMenus.map((m, i) => `<div class="flex gap-2 items-center"><input value="${esc(m.label)}" onchange="STATE.content.topMenus[${i}].label=this.value;saveState();showToast('อัปเดตเมนูแล้ว');" class="px-3 py-2 text-xs rounded-xl border flex-1"/><span class="text-xs text-gray-400">#${m.route}</span></div>`).join('') :
+          currentAdminSub === 'เนื้อหาแทรกบล็อก' ? `<div class="space-y-3">${STATE.content.customBlocks.map((b, i) => `<div class="p-3 rounded-xl bg-gray-50 flex justify-between text-xs"><span><strong>[${b.position}]</strong> ${esc(b.title)}</span><button type="button" onclick="STATE.content.customBlocks.splice(${i},1);saveState();renderAdminContent();" class="text-red-600">ลบ</button></div>`).join('')}</div>` :
+          currentAdminSub === 'ITA ปีต่างๆ' ? `<div class="space-y-2">${STATE.content.itaYears.map(x => `<div class="p-3 rounded-xl bg-gray-50 text-xs"><strong>ITA ${esc(x.year)}:</strong> ${esc(x.title)}</div>`).join('')}</div>` :
+          `<div class="p-4 rounded-xl bg-[#FDF4F4] text-xs text-[#A62C2B]">รายการข้อมูลหมวด “${currentAdminSub}” พร้อมสำหรับการเพิ่ม/แก้ไขในระบบหลังบ้าน</div>`}
+      </div>`;
+    }
+
+    /* MODULE 4: ระบบบุคลากร */
+    function renderAdminM4() {
+      if (currentAdminSub === 'ทำเนียบผู้บริหาร') {
+        return `<div class="bg-white p-6 rounded-2xl border border-gray-200 max-w-4xl space-y-4">
+          <h3 class="font-heading font-bold text-base">ทำเนียบผู้บริหาร (เลือกแสดงเด่นบนหน้าเว็บไซต์)</h3>
+          ${STATE.staff.executives.map((e, i) => `
+            <div class="p-4 rounded-xl border border-gray-200 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input value="${esc(e.name)}" onchange="STATE.staff.executives[${i}].name=this.value;saveState();" class="px-3 py-2 text-sm rounded-xl border" placeholder="ชื่อผู้อำนวยการ"/>
+                <input value="${esc(e.role)}" onchange="STATE.staff.executives[${i}].role=this.value;saveState();" class="px-3 py-2 text-sm rounded-xl border" placeholder="ตำแหน่ง"/>
+              </div>
+              <input value="${esc(e.motto)}" onchange="STATE.staff.executives[${i}].motto=this.value;saveState();" class="w-full px-3 py-2 text-sm rounded-xl border" placeholder="สาร/คติพจน์"/>
+              ${renderImageUploaderHtml('exec-img-' + i, e.photoUrl, 'รูปภาพผู้บริหาร')}
+              <button type="button" onclick="STATE.staff.executives[${i}].photoUrl=document.getElementById('exec-img-${i}').value;saveState();showToast('บันทึกข้อมูลผู้อำนวยการแล้ว');" class="px-4 py-2 rounded-xl bg-[#A62C2B] text-white text-xs font-heading font-semibold">บันทึกการเปลี่ยนแปลง</button>
+            </div>`).join('')}
+        </div>`;
+      }
+      return `<div class="bg-white p-6 rounded-2xl border border-gray-200 max-w-4xl space-y-3">
+        <h3 class="font-heading font-bold text-base">${currentAdminSub}</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          ${STATE.staff.teachers.map(t => `<div class="p-3 rounded-xl bg-gray-50 flex items-center gap-3 text-xs"><img src="${esc(t.photoUrl)}" class="w-10 h-10 rounded-lg object-cover"/><div><strong>${esc(t.name)}</strong><div class="text-gray-500">${esc(t.role)} • ${esc(t.dept)}</div></div></div>`).join('')}
+        </div>
+      </div>`;
+    }
+
+    /* MODULE 5: ข่าวสารและกิจกรรม */
+    function renderAdminM5() {
+      if (currentAdminSub === 'ข่าวประชาสัมพันธ์') {
+        return `<div class="bg-white p-6 rounded-2xl border border-gray-200 max-w-4xl space-y-5">
+          <form onsubmit="addAdminNews(event)" class="p-4 rounded-2xl bg-gray-50 border border-gray-200 space-y-3">
+            <h3 class="font-heading font-bold text-sm text-[#A62C2B]">+ เพิ่มข่าวประชาสัมพันธ์ใหม่</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="nw-title" required placeholder="หัวข้อข่าว" class="px-3 py-2 text-sm rounded-xl border bg-white"/>
+              <select id="nw-cat" class="px-3 py-2 text-sm rounded-xl border bg-white">${STATE.newsModule.categories.map(c => `<option>${esc(c)}</option>`).join('')}</select>
+            </div>
+            ${renderImageUploaderHtml('nw-img', '', 'รูปภาพประกอบข่าว')}
+            ${renderHybridEditorHtml('nw-html', '<p>พิมพ์รายละเอียดข่าวที่นี่...</p>')}
+            <button type="submit" class="px-5 py-2 rounded-xl bg-[#A62C2B] text-white text-xs font-heading font-semibold">เผยแพร่ข่าว</button>
+          </form>
+          <div class="space-y-2">
+            ${STATE.newsModule.news.map((n, i) => `<div class="p-3 rounded-xl border flex justify-between items-center gap-2 text-xs"><div><strong>${esc(n.title)}</strong> <span class="text-gray-400">(${esc(n.category)} • ${esc(n.date)})</span></div><button type="button" onclick="confirmActionModal('ลบข่าว','ต้องการลบข่าวนี้ใช่หรือไม่?',()=>{STATE.newsModule.news.splice(${i},1);saveState();renderAdminContent();})" class="text-red-600 font-heading">ลบ</button></div>`).join('')}
+          </div>
+        </div>`;
+      }
+      return `<div class="bg-white p-6 rounded-2xl border border-gray-200 max-w-4xl space-y-3"><h3 class="font-heading font-bold text-base">${currentAdminSub}</h3><div class="text-xs text-gray-500">จำนวนรายการกิจกรรม: ${STATE.newsModule.activities.length} รายการ • ปฏิทิน: ${STATE.newsModule.calendar.length} รายการ</div></div>`;
+    }
+    function addAdminNews(e) {
+      e.preventDefault();
+      const title = document.getElementById('nw-title').value.trim();
+      const cat = document.getElementById('nw-cat').value;
+      const img = document.getElementById('nw-img').value.trim() || makeSvgDataUrl(title.slice(0, 20));
+      const html = getHybridValue('nw-html');
+      STATE.newsModule.news.unshift({ id: 'n' + Date.now(), category: cat, date: new Date().toLocaleDateString('th-TH'), title, excerpt: html.replace(/<[^>]+>/g, '').slice(0, 100), html, imageUrl: img });
+      saveState(); renderAdminContent(); showToast('เพิ่มข่าวประชาสัมพันธ์เรียบร้อยแล้ว');
+    }
+
+    /* MODULE 6: ระบบเอกสารผลงาน */
+    function renderAdminM6() {
+      if (currentAdminSub === 'กำหนดรหัสผ่านสำหรับดาวน์โหลดเอกสาร') {
+        return `<div class="bg-white p-6 rounded-2xl border border-gray-200 max-w-md space-y-3">
+          <h3 class="font-heading font-bold text-base">รหัสผ่านเอกสารภายใน</h3>
+          <input id="m6-pw" value="${esc(STATE.docsModule.internalPassword)}" class="w-full px-3 py-2 text-sm rounded-xl border"/>
+          <button type="button" onclick="STATE.docsModule.internalPassword=document.getElementById('m6-pw').value;saveState();showToast('บันทึกรหัสผ่านเอกสารภายในแล้ว');" class="px-4 py-2 rounded-xl bg-[#A62C2B] text-white text-xs font-heading font-semibold">บันทึกรหัสผ่าน</button>
+        </div>`;
+      }
+      return `<div class="bg-white p-6 rounded-2xl border border-gray-200 max-w-4xl space-y-2"><h3 class="font-heading font-bold text-base">${currentAdminSub}</h3>${STATE.docsModule.publicDocs.map(d => `<div class="p-3 rounded-xl bg-gray-50 text-xs">${esc(d.title)} (${esc(d.category)})</div>`).join('')}</div>`;
+    }
+
+    /* MODULE 7: ระบบติดต่อสื่อสาร (Complaints Live Synced) */
+    function renderAdminM7() {
+      if (currentAdminSub === 'ข้อมูลร้องเรียนทุจริต' || currentAdminSub === 'ข้อมูลร้องเรียนทั่วไป') {
+        const key = currentAdminSub === 'ข้อมูลร้องเรียนทุจริต' ? 'complaintsCorruption' : 'complaintsGeneral';
+        const list = STATE.comm[key];
+        return `<div class="bg-white p-6 rounded-2xl border border-gray-200 space-y-3">
+          <h3 class="font-heading font-bold text-base">${currentAdminSub} (${list.length} เรื่อง)</h3>
+          <div class="space-y-3">
+            ${list.map((c, i) => `
+              <div class="p-4 rounded-xl border border-gray-200 bg-gray-50 space-y-2 text-xs">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                  <div><strong class="text-[#A62C2B]">${esc(c.id)}</strong> • <strong>${esc(c.subject)}</strong></div>
+                  <div class="flex items-center gap-2">
+                    <select onchange="STATE.comm.${key}[${i}].status=this.value;saveState();showToast('อัปเดตสถานะแล้ว');" class="px-2 py-1 rounded-lg border bg-white text-xs font-heading">
+                      ${['รอตรวจสอบ', 'กำลังดำเนินการ', 'เสร็จสิ้น'].map(st => `<option ${c.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                    </select>
+                    <button type="button" onclick="confirmActionModal('ลบเรื่องร้องเรียน','ยืนยันการลบรายการ ${esc(c.id)}?',()=>{STATE.comm.${key}.splice(${i},1);saveState();renderAdminContent();})" class="text-red-600 font-heading">ลบ</button>
+                  </div>
+                </div>
+                <p class="text-gray-700">${esc(c.details)}</p>
+                <div class="text-gray-500">ผู้แจ้ง: ${esc(c.name)} | โทร: ${esc(c.phone)} | วันที่: ${esc(c.date)}</div>
+              </div>`).join('')}
+          </div>
+        </div>`;
+      }
+      return `<div class="bg-white p-6 rounded-2xl border border-gray-200 max-w-3xl space-y-3"><h3 class="font-heading font-bold text-base">${currentAdminSub}</h3><div class="text-xs text-gray-500">สมุดเยี่ยมชม: ${STATE.comm.guestbook.length} ข้อความ • กระทู้เว็บบอร์ด: ${STATE.comm.webboard.length} กระทู้</div></div>`;
+    }
+
+    /* MODULE 8 & 9: ระบบออกเกรด / รับสมัคร */
+    function renderAdminM8() {
+      return `<div class="bg-white p-6 rounded-2xl border border-gray-200 max-w-3xl space-y-3"><h3 class="font-heading font-bold text-base">ระบบออกเกรด / ${currentAdminSub}</h3><label class="block text-xs font-heading font-semibold">URL ปลายทางระบบเกรด</label><input value="${esc(STATE.gradeSystem.url)}" onchange="STATE.gradeSystem.url=this.value;saveState();showToast('บันทึกแล้ว');" class="w-full px-3 py-2 text-sm rounded-xl border"/>${renderHybridEditorHtml('m8-guide', STATE.gradeSystem.guideHtml)}<button type="button" onclick="STATE.gradeSystem.guideHtml=getHybridValue('m8-guide');saveState();showToast('บันทึกคู่มือแล้ว');" class="px-4 py-2 rounded-xl bg-[#A62C2B] text-white text-xs font-heading font-semibold">บันทึกคู่มือ</button></div>`;
+    }
+    function renderAdminM9() {
+      return `<div class="bg-white p-6 rounded-2xl border border-gray-200 max-w-3xl space-y-3"><h3 class="font-heading font-bold text-base">ระบบรับสมัครนักเรียน / ${currentAdminSub}</h3><label class="flex items-center gap-2 text-sm font-heading"><input type="checkbox" ${STATE.admissionSystem.isOpen ? 'checked' : ''} onchange="STATE.admissionSystem.isOpen=this.checked;saveState();" class="accent-[#A62C2B]"/> เปิดรับสมัครนักเรียนออนไลน์ ปีการศึกษา ${esc(STATE.admissionSystem.year)}</label>${renderHybridEditorHtml('m9-guide', STATE.admissionSystem.guideHtml)}<button type="button" onclick="STATE.admissionSystem.guideHtml=getHybridValue('m9-guide');saveState();showToast('บันทึกคู่มือแล้ว');" class="px-4 py-2 rounded-xl bg-[#A62C2B] text-white text-xs font-heading font-semibold">บันทึกคู่มือ</button></div>`;
+    }
+
+    /* MODULE 10: ระบบผู้ใช้งาน */
+    function renderAdminM10() {
+      return `<div class="bg-white p-6 rounded-2xl border border-gray-200 max-w-xl space-y-4">
+        <h3 class="font-heading font-bold text-base">เปลี่ยนชื่อผู้ใช้ / รหัสผ่านผู้ดูแลระบบ</h3>
+        <div><label class="block text-xs font-heading font-semibold mb-1">ชื่อผู้ใช้งาน</label><input id="m10-user" value="${esc(STATE.auth.username)}" class="w-full px-3 py-2 text-sm rounded-xl border"/></div>
+        <div><label class="block text-xs font-heading font-semibold mb-1">รหัสผ่านใหม่</label><input id="m10-pass" type="password" value="${esc(STATE.auth.password)}" class="w-full px-3 py-2 text-sm rounded-xl border"/></div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="STATE.auth.username=document.getElementById('m10-user').value.trim();STATE.auth.password=document.getElementById('m10-pass').value;saveState();showToast('อัปเดตบัญชีผู้ดูแลแล้ว');" class="px-4 py-2 rounded-xl bg-[#A62C2B] text-white text-xs font-heading font-semibold">บันทึกบัญชี</button>
+          <button type="button" onclick="confirmActionModal('รีเซ็ตข้อมูลทั้งหมด','ต้องการล้างการแก้ไขและกลับไปใช้ข้อมูลตัวอย่างเริ่มต้นทั้งหมดใช่หรือไม่?',()=>{localStorage.removeItem(STORAGE_KEY);STATE=getDefaultState();saveState();renderAdminContent();showToast('รีเซ็ตข้อมูลตัวอย่างแล้ว');})" class="px-4 py-2 rounded-xl border border-red-200 text-red-700 text-xs font-heading font-semibold">รีเซ็ตข้อมูลตัวอย่างทั้งหมด</button>
+        </div>
+      </div>`;
+    }
+
+    /* -------------------------------------------------------------------------
+       M. BOOTSTRAP APPLICATION
+       ------------------------------------------------------------------------- */
+    window.addEventListener('DOMContentLoaded', () => {
+      initSearch();
+      initPdpa();
+      renderPublicShell();
+      renderPublicCenter();
+      checkOverlaysOnLoad();
+    });
+  </script>
+</body>
+</html>
