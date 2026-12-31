@@ -76,8 +76,9 @@ function mapCmsToPublicState(cms, base) {
     st.design = {
       ...st.design,
       mourningMode: d.mourningMode || 'normal',
-      fontPair: d.fontPreset === 'kanit-sarabun' ? 'Kanit+Sarabun' : d.fontPreset === 'noto-sans-thai' ? 'NotoSansThai' : 'Prompt+Sarabun',
+      fontPair: d.fontPreset || 'prompt-sarabun',
       siteWidth: d.siteWidth === 'full' ? '100%' : (d.siteWidth || '100%'),
+      maintenance: d.maintenance || { enabled: false, title: 'เว็บไซต์อยู่ระหว่างการปรับปรุงระบบ', message: '', expectedTime: '' },
       primary: c.primary || '#A62C2B',
       primaryDark: c.primaryDark || '#7A1C1B',
       accent: c.accent || '#C89B54',
