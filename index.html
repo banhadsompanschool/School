@@ -252,8 +252,12 @@
       </svg>
     </div>
 
+        <!-- เส้นประดับบนสุดของเว็บ (เปิด/ปิดจากแอดมิน หมวด 2.5) -->
+    <div id="pub-top-accent-bar" class="h-1 w-full" style="background: linear-gradient(90deg, var(--primary-dark), var(--primary), var(--accent));"></div>
+
     <!-- TOPBAR (No mourning/color toggle on public site) -->
     <div id="public-topbar" class="bg-primary-dark text-white/90 text-[11px] sm:text-xs py-1.5 border-b border-white/10">
+      
       <div class="site-container flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 truncate">
           <span class="w-1.5 h-1.5 rounded-full bg-accent shrink-0"></span>
@@ -271,8 +275,8 @@
       </div>
     </div>
 
-    <!-- STICKY HEADER -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-card shadow-sm">
+        <!-- STICKY HEADER -->
+    <header id="pub-main-header" class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-card shadow-sm transition-colors">
       <div class="site-container">
         <div class="flex items-center justify-between h-[70px] gap-2.5">
           <!-- Left: Drawer btn + Logo -->
@@ -293,15 +297,15 @@
           <!-- Center: Concise Horizontal Top Menu (5 items from Admin) -->
           <nav id="pub-top-nav" class="hidden xl:flex items-center gap-0.5" aria-label="เมนูหลักแนวนอน"></nav>
 
-          <!-- Right: Live Search + Login Button -->
+         <!-- Right: Live Search + Language Switcher -->
           <div class="flex items-center gap-2 shrink-0">
-            <div class="relative hidden sm:block w-48 md:w-56 xl:w-60">
+            <div id="pub-search-wrap" class="relative hidden sm:block w-48 md:w-56 xl:w-60">
               <svg class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
               <input id="global-search-input" type="search" autocomplete="off" placeholder="ค้นหาข่าว, กิจกรรม, ครู..."
                 class="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm bg-[#F6F7F9] border border-card rounded-xl focus:outline-none focus:bg-white focus:border-primary transition font-body" />
               <div id="search-results-dropdown" class="hidden absolute right-0 mt-2 w-80 max-h-[65vh] overflow-y-auto bg-white border border-card rounded-2xl shadow-xl z-50 p-2"></div>
             </div>
-            <div class="inline-flex items-center rounded-xl border border-card bg-[#F6F7F9] p-0.5 font-heading text-xs font-semibold shrink-0" role="group" aria-label="เปลี่ยนภาษา">
+            <div id="pub-lang-wrap" class="inline-flex items-center rounded-xl border border-card bg-[#F6F7F9] p-0.5 font-heading text-xs font-semibold shrink-0" role="group" aria-label="เปลี่ยนภาษา">
               <button type="button" id="lang-btn-th" onclick="setSiteLanguage('th')" class="px-2.5 py-1.5 rounded-lg bg-primary text-white transition">TH</button>
               <button type="button" id="lang-btn-en" onclick="setSiteLanguage('en')" class="px-2.5 py-1.5 rounded-lg text-muted hover:text-primary transition">EN</button>
             </div>
@@ -330,9 +334,9 @@
     <main class="flex-1 py-4 sm:py-5">
       <div class="site-container">
         <div class="layout-3col">
-          <!-- LEFT SIDEBAR -->
+                    <!-- LEFT SIDEBAR -->
           <aside class="hidden lg:flex flex-col gap-4 sticky-col" aria-label="เมนูด้านซ้าย">
-            <div class="school-card p-3">
+            <div id="pub-left-menu-card" class="school-card p-3">
               <div class="flex items-center justify-between px-2 pb-2 mb-2 border-b border-card">
                 <h2 class="font-heading font-semibold text-sm text-primary flex items-center gap-2">
                   <span class="w-1.5 h-4 rounded-full bg-accent inline-block"></span>
@@ -343,7 +347,7 @@
               <nav id="pub-left-nav" class="flex flex-col gap-0.5"></nav>
             </div>
 
-            <div class="school-card p-3">
+            <div id="pub-left-quick-card" class="school-card p-3">
               <div class="px-2 pb-2 mb-2 border-b border-card">
                 <h2 class="font-heading font-semibold text-sm text-main flex items-center gap-2">
                   <span class="w-1.5 h-4 rounded-full bg-primary inline-block"></span>
@@ -371,8 +375,8 @@
             <!-- Contact Card -->
             <div id="pub-right-contact" class="school-card p-4"></div>
 
-            <!-- Social Channels Card -->
-            <div class="school-card p-4">
+                        <!-- Social Channels Card -->
+            <div id="pub-right-social" class="school-card p-4">
               <h3 class="font-heading font-semibold text-sm text-main flex items-center gap-2 pb-2 mb-3 border-b border-card">
                 <span class="w-1.5 h-4 rounded-full bg-accent inline-block"></span>
                 ช่องทางโซเชียล
@@ -381,7 +385,7 @@
             </div>
 
             <!-- Prominent Quick Complaint Button -->
-            <button type="button" onclick="openComplaintView()"
+            <button id="pub-right-complaint" type="button" onclick="openComplaintView()"
               class="w-full text-left rounded-2xl p-4 text-white shadow-md hover:shadow-lg transition transform hover:-translate-y-0.5 relative overflow-hidden group"
               style="background: linear-gradient(135deg, var(--primary), var(--primary-dark));">
               <div class="absolute -right-4 -bottom-4 w-20 h-20 rounded-full bg-white/10 group-hover:scale-125 transition"></div>
@@ -1381,10 +1385,50 @@
       document.getElementById('pub-school-en').textContent = s.nameEn;
       document.getElementById('footer-school-name').textContent = s.nameTh;
 
+      document.getElementById('pub-top-accent-bar')?.classList.toggle('hidden', d.topAccentBar === false);
       document.getElementById('public-topbar').classList.toggle('hidden', !d.showTopbar);
       document.getElementById('public-ticker-bar').classList.toggle('hidden', !d.showTicker);
       document.getElementById('school-song-player').classList.toggle('hidden', !d.showSong);
+      document.getElementById('pub-search-wrap')?.classList.toggle('hidden', d.showSearch === false);
+      document.getElementById('pub-lang-wrap')?.classList.toggle('hidden', d.showLangSwitch === false);
       document.getElementById('song-title-label').textContent = d.songTitle || 'เพลงโรงเรียน';
+
+      // รูปแบบสี Header (ขาวคลีน vs แดงประจำโรงเรียน)
+      const hdr = document.getElementById('pub-main-header');
+      if (hdr) {
+        const isPrimaryHdr = d.headerStyle === 'primary';
+        hdr.style.backgroundColor = isPrimaryHdr ? 'var(--primary)' : '';
+        hdr.classList.toggle('text-white', isPrimaryHdr);
+        const sName = document.getElementById('pub-school-name');
+        const sEn = document.getElementById('pub-school-en');
+        if (sName) sName.style.color = isPrimaryHdr ? '#FFFFFF' : '';
+        if (sEn) sEn.style.color = isPrimaryHdr ? 'rgba(255,255,255,0.82)' : '';
+      }
+
+      // จัดลำดับและซ่อน/แสดงกล่องในคอลัมน์ซ้ายและขวาตามตัวเลขจากแอดมิน
+      const applyColOrder = (list, mapIds) => {
+        if (!Array.isArray(list)) return;
+        list.forEach((item, idx) => {
+          const el = document.getElementById(mapIds[item.id]);
+          if (!el) return;
+          el.style.order = String(item.order || idx + 1);
+          const forceHide = item.id === 'complaintBtn' && d.showComplaintBtn === false;
+          el.classList.toggle('hidden', !item.enabled || forceHide);
+        });
+      };
+      applyColOrder(d.layout?.leftOrder, {
+        mainMenu: 'pub-left-menu-card',
+        quickLinks: 'pub-left-quick-card',
+        leftBlocks: 'pub-left-blocks'
+      });
+      applyColOrder(d.layout?.rightOrder, {
+        director: 'pub-right-director',
+        calendar: 'pub-right-calendar',
+        contact: 'pub-right-contact',
+        social: 'pub-right-social',
+        complaintBtn: 'pub-right-complaint',
+        rightBlocks: 'pub-right-blocks'
+      });
 
       const tickerItems = Array.isArray(d.ticker) ? d.ticker : (Array.isArray(d.ticker?.items) ? d.ticker.items : []);
       document.getElementById('pub-ticker-track').innerHTML = tickerItems.map(t => `<span>• ${esc(t)}</span>`).join('');
@@ -1660,7 +1704,7 @@
       }
     }
 
-    function renderHomeView() {
+        function renderHomeView() {
       const news = STATE.newsModule.news.slice(0, 3);
       const acts = STATE.newsModule.activities.slice(0, 3);
       const pollTotal = STATE.comm.poll.options.reduce((s, o) => s + Number(o.votes || 0), 0) || 1;
@@ -1670,70 +1714,62 @@
         .map(b => `<div class="school-card p-6">${b.hideTitle ? '' : `<h3 class="font-heading font-bold text-base text-primary mb-2">${esc(b.title)}</h3>`}<div class="text-sm hybrid-preview">${sanitizeHtml(b.html)}</div></div>`)
         .join('');
 
-      return `
-        <!-- Hero Slider (การ์ดมุมมนพอดีคอลัมน์กลาง เลื่อนวนทุก 5 วิ ไม่กระพริบ) -->
-        <div id="hero-slider-box">${buildHeroSliderHtml()}</div>
-
-        ${dirCenter}
-        ${centerBlocksHtml}
-
-                <!-- Welcome & Vision (กระชับสะอาดตา พับ/กางอ่านฉบับเต็มได้) -->
-        <div class="school-card p-5 sm:p-6 border-l-4 border-l-primary relative overflow-hidden">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-            <h2 class="font-heading font-bold text-base text-primary flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-accent inline-block"></span>
-              ${tUI('welcomeTitle')}
-            </h2>
-            <button type="button" onclick="navigatePublic('about')" class="text-xs font-heading font-semibold text-muted hover:text-primary transition">ข้อมูลโรงเรียนทั้งหมด →</button>
-          </div>
-          <div id="home-vision-body" class="text-sm text-main leading-relaxed hybrid-preview line-clamp-3 transition-all">${sanitizeHtml(STATE.school.welcomeHtml || STATE.school.vision)}</div>
-          <div class="mt-3 pt-3 border-t border-card flex flex-wrap items-center justify-between gap-2">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-soft text-primary text-xs font-heading font-medium">
-              คำขวัญ: “${esc(STATE.school.motto)}”
-            </span>
-            <button type="button" id="home-vision-toggle" onclick="toggleHomeVision()" class="text-xs font-heading font-semibold text-primary hover:underline">อ่านฉบับเต็ม ↓</button>
-          </div>
-        </div>
-        
-        <!-- Latest News -->
-        <div class="school-card p-5">
-          <div class="flex items-center justify-between pb-3 mb-4 border-b border-card">
-            <h2 class="font-heading font-bold text-base text-main flex items-center gap-2"><span class="w-1.5 h-5 rounded-full bg-primary inline-block"></span>ข่าวประชาสัมพันธ์ล่าสุด</h2>
-            <button type="button" onclick="navigatePublic('news')" class="text-xs font-heading font-semibold text-primary hover:underline">ดูทั้งหมด →</button>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            ${news.map(n => `
-              <article onclick="openNewsReader('${n.id}')" class="cursor-pointer rounded-xl border border-card overflow-hidden school-card-hover bg-white flex flex-col justify-between">
-                <div>
-                  <img src="${esc(n.imageUrl)}" alt="${esc(n.title)}" class="w-full h-36 object-cover bg-soft" />
-                  <div class="p-3.5">
-                    <div class="flex justify-between text-[11px] mb-1.5"><span class="text-primary font-heading font-semibold">${esc(n.category)}</span><span class="text-muted">${esc(n.date)}</span></div>
-                    <h3 class="font-heading font-semibold text-sm text-main line-clamp-2">${esc(n.title)}</h3>
+      const sectionsMap = {
+        hero: `<div id="hero-slider-box">${buildHeroSliderHtml()}</div>`,
+        directorCenter: dirCenter,
+        centerBlocks: centerBlocksHtml,
+        vision: `
+          <div class="school-card p-5 sm:p-6 border-l-4 border-l-primary relative overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <h2 class="font-heading font-bold text-base text-primary flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-accent inline-block"></span>
+                ${tUI('welcomeTitle')}
+              </h2>
+              <button type="button" onclick="navigatePublic('about')" class="text-xs font-heading font-semibold text-muted hover:text-primary transition">ข้อมูลโรงเรียนทั้งหมด →</button>
+            </div>
+            <div id="home-vision-body" class="text-sm text-main leading-relaxed hybrid-preview line-clamp-3 transition-all">${sanitizeHtml(STATE.school.welcomeHtml || STATE.school.vision)}</div>
+            <div class="mt-3 pt-3 border-t border-card flex flex-wrap items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-soft text-primary text-xs font-heading font-medium">คำขวัญ: “${esc(STATE.school.motto)}”</span>
+              <button type="button" id="home-vision-toggle" onclick="toggleHomeVision()" class="text-xs font-heading font-semibold text-primary hover:underline">อ่านฉบับเต็ม ↓</button>
+            </div>
+          </div>`,
+        news: `
+          <div class="school-card p-5">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-card">
+              <h2 class="font-heading font-bold text-base text-main flex items-center gap-2"><span class="w-1.5 h-5 rounded-full bg-primary inline-block"></span>${tUI('latestNews')}</h2>
+              <button type="button" onclick="navigatePublic('news')" class="text-xs font-heading font-semibold text-primary hover:underline">${tUI('viewAll')}</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${news.map(n => `
+                <article onclick="openNewsReader('${n.id}')" class="cursor-pointer rounded-xl border border-card overflow-hidden school-card-hover bg-white flex flex-col justify-between">
+                  <div>
+                    <img src="${esc(n.imageUrl)}" alt="${esc(n.title)}" class="w-full h-36 object-cover bg-soft" />
+                    <div class="p-3.5">
+                      <div class="flex justify-between text-[11px] mb-1.5"><span class="text-primary font-heading font-semibold">${esc(n.category)}</span><span class="text-muted">${esc(n.date)}</span></div>
+                      <h3 class="font-heading font-semibold text-sm text-main line-clamp-2">${esc(n.title)}</h3>
+                    </div>
                   </div>
-                </div>
-                <div class="px-3.5 pb-3 text-xs font-heading font-semibold text-primary">อ่านเพิ่มเติม →</div>
-              </article>`).join('')}
-          </div>
-        </div>
-
-        <!-- Activities Grid -->
-        <div class="school-card p-5">
-          <div class="flex items-center justify-between pb-3 mb-4 border-b border-card">
-            <h2 class="font-heading font-bold text-base text-main flex items-center gap-2"><span class="w-1.5 h-5 rounded-full bg-accent inline-block"></span>ภาพกิจกรรมนักเรียน</h2>
-            <button type="button" onclick="navigatePublic('activities')" class="text-xs font-heading font-semibold text-primary hover:underline">ดูทั้งหมด →</button>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            ${acts.map(a => `
-              <div onclick="openLightbox('${esc(a.title)}','${esc(a.imageUrl)}','${esc(a.desc)}')" class="cursor-pointer rounded-xl overflow-hidden border border-card school-card-hover">
-                <img src="${esc(a.imageUrl)}" alt="${esc(a.title)}" class="w-full h-32 object-cover bg-soft" />
-                <div class="p-3"><div class="text-[11px] text-primary font-heading font-medium">${esc(a.album)}</div><h3 class="font-heading font-semibold text-xs sm:text-sm text-main truncate">${esc(a.title)}</h3></div>
-              </div>`).join('')}
-          </div>
-        </div>
-
-              <!-- Poll -->
+                  <div class="px-3.5 pb-3 text-xs font-heading font-semibold text-primary">${tUI('readMore')}</div>
+                </article>`).join('')}
+            </div>
+          </div>`,
+        activities: `
+          <div class="school-card p-5">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-card">
+              <h2 class="font-heading font-bold text-base text-main flex items-center gap-2"><span class="w-1.5 h-5 rounded-full bg-accent inline-block"></span>${tUI('latestAct')}</h2>
+              <button type="button" onclick="navigatePublic('activities')" class="text-xs font-heading font-semibold text-primary hover:underline">${tUI('viewAll')}</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              ${acts.map(a => `
+                <div onclick="openLightbox('${esc(a.title)}','${esc(a.imageUrl)}','${esc(a.desc)}')" class="cursor-pointer rounded-xl overflow-hidden border border-card school-card-hover">
+                  <img src="${esc(a.imageUrl)}" alt="${esc(a.title)}" class="w-full h-32 object-cover bg-soft" />
+                  <div class="p-3"><div class="text-[11px] text-primary font-heading font-medium">${esc(a.album)}</div><h3 class="font-heading font-semibold text-xs sm:text-sm text-main truncate">${esc(a.title)}</h3></div>
+                </div>`).join('')}
+            </div>
+          </div>`,
+        poll: `
           <div class="school-card p-5 sm:p-6">
-            <h3 class="font-heading font-bold text-sm text-main mb-2">แบบสำรวจความคิดเห็น</h3>
+            <h3 class="font-heading font-bold text-sm text-main mb-2">${tUI('poll')}</h3>
             <p class="text-xs text-muted mb-3">${esc(STATE.comm.poll.question)}</p>
             <div class="space-y-2">
               ${STATE.comm.poll.options.map(o => {
@@ -1744,17 +1780,31 @@
                 </div>`;
               }).join('')}
             </div>
-          </div>
-        </div>
+          </div>`,
+        complaintCta: `
+          <div class="rounded-2xl p-5 bg-soft border border-primary/25 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-heading font-bold text-sm text-primary">ศูนย์รับเรื่องร้องเรียนทุจริตและร้องทุกข์ทั่วไป</h3>
+              <p class="text-xs text-muted mt-0.5">ปกปิดข้อมูลผู้แจ้งเป็นความลับ สามารถส่งแบบไม่ระบุตัวตนได้</p>
+            </div>
+            <button type="button" onclick="openComplaintView()" class="px-4 py-2 rounded-xl bg-primary text-white text-xs font-heading font-semibold shrink-0">แจ้งเรื่องร้องเรียน</button>
+          </div>`
+      };
 
-        <!-- Quick Complaint CTA -->
-        <div class="rounded-2xl p-5 bg-soft border border-primary/25 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <div>
-            <h3 class="font-heading font-bold text-sm text-primary">ศูนย์รับเรื่องร้องเรียนทุจริตและร้องทุกข์ทั่วไป</h3>
-            <p class="text-xs text-muted mt-0.5">ปกปิดข้อมูลผู้แจ้งเป็นความลับ สามารถส่งแบบไม่ระบุตัวตนได้</p>
-          </div>
-          <button type="button" onclick="openComplaintView()" class="px-4 py-2 rounded-xl bg-primary text-white text-xs font-heading font-semibold shrink-0">แจ้งเรื่องร้องเรียน</button>
-        </div>`;
+      const defaultCenterOrder = [
+        { id: 'hero', enabled: true }, { id: 'directorCenter', enabled: true },
+        { id: 'centerBlocks', enabled: true }, { id: 'vision', enabled: true },
+        { id: 'news', enabled: true }, { id: 'activities', enabled: true },
+        { id: 'poll', enabled: true }, { id: 'complaintCta', enabled: true }
+      ];
+      const orderList = Array.isArray(STATE.design.layout?.centerOrder) && STATE.design.layout.centerOrder.length
+        ? [...STATE.design.layout.centerOrder].sort((a, b) => (a.order || 0) - (b.order || 0))
+        : defaultCenterOrder;
+
+      return orderList
+        .filter(item => item.enabled !== false && sectionsMap[item.id])
+        .map(item => sectionsMap[item.id])
+        .join('');
     }
 
     function votePoll(optId) {
@@ -2879,7 +2929,7 @@
     }
 
 
-    window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', () => {
       initSearch();
       initPdpa();
       renderPublicShell();
@@ -2887,6 +2937,18 @@
       checkOverlaysOnLoad();
       syncPublicFromFirebase();
       window.addEventListener('bhsp-fb-ready', syncPublicFromFirebase);
+
+      // รับสัญญาณอัปเดตทันทีเมื่อแอดมินกดบันทึกหรือกดปุ่ม "อัปเดตหน้าเว็บทันที"
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === 'bhsp_force_sync_ts') syncPublicFromFirebase();
+      });
+      if (typeof BroadcastChannel !== 'undefined') {
+        const syncCh = new BroadcastChannel('bhsp_live_sync');
+        syncCh.onmessage = () => syncPublicFromFirebase();
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') syncPublicFromFirebase();
+      });
     });
   </script>
 </body>
