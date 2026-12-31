@@ -770,6 +770,7 @@
   </div>
 
   <div id="toast-stack" class="fixed top-4 right-4 z-[120] flex flex-col gap-2 pointer-events-none"></div>
+  <script type="module" src="firebase-config.js"></script>
 
   <!-- =========================================================================
        6. APPLICATION JAVASCRIPT
@@ -1199,7 +1200,7 @@
       }
     }
 
-    function openLoginView() { showShell('login'); window.scrollTo(0, 0); }
+    function openLoginView() { window.location.href = 'admin.html'; }
     function openComplaintView() { showShell('complaint'); window.scrollTo(0, 0); }
 
     function navigatePublic(route) {
@@ -1731,25 +1732,30 @@
       }
     }
 
-    function submitComplaint(e) {
+        async function submitComplaint(e) {
       e.preventDefault();
       const anon = document.getElementById('c-anon').checked;
       const code = 'BHSP-2569-' + String(Math.floor(1000 + Math.random() * 9000));
-      const record = {
-        id: code,
-        date: new Date().toLocaleString('th-TH'),
+      const phone = document.getElementById('c-phone').value.trim();
+      const email = document.getElementById('c-email').value.trim();
+      const payload = {
+        refCode: code,
+        createdAt: new Date().toISOString().replace('T', ' ').slice(0, 16),
         anonymous: anon,
-        name: anon ? 'ไม่ระบุตัวตน' : (document.getElementById('c-name').value.trim() || 'ไม่ระบุ'),
-        phone: anon ? '-' : (document.getElementById('c-phone').value.trim() || '-'),
-        email: anon ? '-' : (document.getElementById('c-email').value.trim() || '-'),
+        reporterName: anon ? 'ไม่ระบุตัวตน' : (document.getElementById('c-name').value.trim() || 'ไม่ระบุ'),
+        reporterContact: anon ? '-' : ([phone, email].filter(Boolean).join(' / ') || '-'),
         subject: document.getElementById('c-subject').value.trim(),
-        details: document.getElementById('c-details').value.trim(),
-        status: 'รอตรวจสอบ',
-        internalNote: ''
+        detail: document.getElementById('c-details').value.trim()
       };
-      if (currentComplaintType === 'corruption') STATE.comm.complaintsCorruption.unshift(record);
-      else STATE.comm.complaintsGeneral.unshift(record);
-      saveState();
+      try {
+        if (window.BHSP_FB) {
+          await window.BHSP_FB.submitComplaint(currentComplaintType, payload);
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('ส่งเรื่องไม่สำเร็จ: ' + err.message, 'error');
+        return;
+      }
       document.getElementById('complaint-form').reset();
       document.getElementById('c-id-fields').classList.remove('hidden');
       document.getElementById('c-counter').textContent = '0 / 2,000 ตัวอักษร';
@@ -2318,9 +2324,19 @@
     /* -------------------------------------------------------------------------
        M. BOOTSTRAP APPLICATION
        ------------------------------------------------------------------------- */
-    window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', async () => {
       initSearch();
       initPdpa();
+      try {
+        if (window.BHSP_FB) {
+          const remoteCms = await window.BHSP_FB.loadPublicCms();
+          if (remoteCms) {
+            STATE = window.BHSP_FB.mapCmsToPublicState(remoteCms, getDefaultState());
+          }
+        }
+      } catch (err) {
+        console.warn('โหลดข้อมูลจาก Firestore ไม่สำเร็จ ใช้ค่าเริ่มต้นชั่วคราว:', err);
+      }
       renderPublicShell();
       renderPublicCenter();
       checkOverlaysOnLoad();
