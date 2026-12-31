@@ -1736,7 +1736,23 @@
             ctx.drawImage(img, 0, 0, w, h);
             const mime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
             const dataUrl = canvas.toDataURL(mime, 0.82);
-            resolve(dataUrl);
+            const base64 = dataUrl.split(',')[1];
+
+            // วาง URL เว็บแอปของ Apps Script ที่ได้จากขั้นที่ 2.1
+            const IMAGE_UPLOAD_API = 'https://script.google.com/macros/s/AKfycbxYFhz-VUMNTti7-RBIS1JjxJaF8wn_c49dj6ZTOfvT7y-MVpKJPv7Hv-y3DHmvsdyXpg/exec';
+            const UPLOAD_SECRET = 'Bhsp2569';
+
+            fetch(IMAGE_UPLOAD_API, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ secret: UPLOAD_SECRET, mimeType: mime, base64 })
+            })
+              .then((res) => res.json())
+              .then((json) => {
+                if (!json.ok || !json.url) throw new Error(json.error || 'อัปโหลดรูปไม่สำเร็จ');
+                resolve(json.url);
+              })
+              .catch(reject);
           };
           img.src = ev.target.result;
         };
