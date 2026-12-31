@@ -92,45 +92,37 @@
       box-shadow: 0 0 0 3px rgba(166, 44, 43, 0.12);
     }
 
-    /* Sidebar Navigation */
+        /* Sidebar Navigation (กางเมนูครบทั้ง 10 หมวดลงมายาวเหมือนระบบเดิม) */
     .sidebar-group-btn {
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0.625rem 0.875rem;
-      border-radius: 0.625rem;
-      font-size: 0.875rem;
-      font-weight: 500;
-      color: #374151;
-      transition: background-color 0.15s ease, color 0.15s ease;
-      cursor: pointer;
-    }
-    .sidebar-group-btn:hover {
-      background-color: var(--soft-tint);
-      color: var(--primary);
-    }
-    .sidebar-group-btn.group-open {
-      color: var(--primary);
-      background-color: #FEF7F7;
+      padding: 0.48rem 0.75rem;
+      margin-top: 0.65rem;
+      border-radius: 0.55rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #FFFFFF;
+      background: linear-gradient(90deg, var(--primary-dark) 0%, var(--primary) 100%);
+      cursor: default;
+      pointer-events: none;
     }
     .sidebar-group-btn .chevron-icon {
-      transition: transform 0.2s ease;
+      display: none;
     }
-    .sidebar-group-btn.group-open .chevron-icon {
-      transform: rotate(180deg);
+    #badge-complaints-total {
+      background-color: #FFFFFF;
+      color: var(--primary);
     }
 
     .sidebar-submenu {
-      display: none;
-      padding-left: 0.75rem;
-      margin-top: 0.2rem;
+      display: block !important;
+      padding-left: 0.45rem;
+      margin-top: 0.25rem;
       margin-bottom: 0.35rem;
-      border-left: 2px solid #F3E1E1;
-      margin-left: 1.15rem;
-    }
-    .sidebar-submenu.open {
-      display: block;
+      border-left: 2px solid #F3D8D8;
+      margin-left: 0.75rem;
     }
 
     .sidebar-sub-link {
@@ -139,22 +131,23 @@
       align-items: center;
       justify-content: space-between;
       text-align: left;
-      padding: 0.48rem 0.75rem;
+      padding: 0.42rem 0.65rem;
       border-radius: 0.5rem;
-      font-size: 0.84rem;
-      color: #4B5563;
+      font-size: 0.83rem;
+      color: #374151;
       transition: all 0.15s ease;
       margin-bottom: 2px;
       cursor: pointer;
     }
     .sidebar-sub-link:hover {
-      background-color: #F9FAFB;
+      background-color: var(--soft-tint);
       color: var(--primary);
     }
     .sidebar-sub-link.active {
-      background-color: var(--primary);
-      color: #FFFFFF;
-      font-weight: 500;
+      background-color: var(--soft-tint);
+      color: var(--primary);
+      font-weight: 600;
+      box-shadow: inset 3px 0 0 var(--primary);
     }
 
     /* Card มาตรฐาน */
@@ -863,7 +856,7 @@
         <div class="flex items-center justify-between">
           <span class="flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            โหมดจำลอง (LocalStorage)
+            เชื่อมต่อฐานข้อมูล Firebase
           </span>
           <span class="font-mono text-[10px] text-gray-400">v1.0</span>
         </div>
