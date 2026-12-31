@@ -370,8 +370,8 @@
           <!-- ฟอร์มชื่อผู้ใช้งาน + รหัสผ่าน + รหัสยืนยันสุ่ม (CAPTCHA) -->
           <form id="login-form" class="space-y-4" autocomplete="off">
             <div>
-              <label for="login-username" class="block text-sm font-medium text-gray-700 mb-1.5 font-heading">ชื่อผู้ใช้งาน</label>
-              <input type="text" id="login-username" class="admin-input" placeholder="กรอกชื่อผู้ใช้งานผู้ดูแลระบบ" required>
+              <label for="login-username" class="block text-sm font-medium text-gray-700 mb-1.5 font-heading">ชื่อผู้ใช้งาน (อีเมลผู้ดูแลระบบ)</label>
+              <input type="email" id="login-username" class="admin-input" placeholder="admin@banhadsompan.ac.th" required>
             </div>
 
             <div>
@@ -798,7 +798,8 @@
   <!-- Toast แจ้งเตือนมุมขวาล่าง -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- ========== จบส่วนที่ 1/4 — นำส่วนที่ 2/4 มาวางต่อจากบรรทัดนี้ ========== -->
+    <!-- ========== จบส่วนที่ 1/4 — นำส่วนที่ 2/4 มาวางต่อจากบรรทัดนี้ ========== -->
+  <script type="module" src="firebase-config.js"></script>
   <script>
     /* =========================================================
        PART 2/4: CORE DATA, AUTH/CAPTCHA, HYBRID EDITOR & IMAGE-TO-LINK
@@ -1225,15 +1226,18 @@
       return cmsData;
     }
 
-    function saveCmsData(silent = false) {
+        async function saveCmsData(silent = false) {
       try {
         localStorage.setItem(CMS_STORAGE_KEY, JSON.stringify(cmsData));
+        if (window.BHSP_FB) {
+          await window.BHSP_FB.saveAdminCms(cmsData);
+        }
         updateBadgesAndHeader();
         applySchoolLogos();
-        if (!silent) showToast('บันทึกข้อมูลเรียบร้อยแล้ว', 'success');
+        if (!silent) showToast('บันทึกข้อมูลลงฐานข้อมูลเรียบร้อยแล้ว', 'success');
       } catch (e) {
         console.error(e);
-        showToast('พื้นที่จัดเก็บ localStorage เต็ม กรุณาใช้ลิงก์รูปภาพภายนอกหรือลดขนาดรูป', 'error');
+        showToast('บันทึกข้อมูลไม่สำเร็จ: ' + (e.message || 'ตรวจสอบสิทธิ์แอดมินหรือขนาดข้อมูลไม่เกิน 1 MB'), 'error');
       }
     }
 
@@ -1453,9 +1457,9 @@
         });
       };
     }
-
     function logoutAdmin() {
-      confirmAction('ต้องการออกจากระบบจัดการเว็บไซต์โรงเรียนบ้านหาดส้มแป้นใช่หรือไม่?', () => {
+      confirmAction('ต้องการออกจากระบบจัดการเว็บไซต์โรงเรียนบ้านหาดส้มแป้นใช่หรือไม่?', async () => {
+        if (window.BHSP_FB) await window.BHSP_FB.signOutAdmin();
         sessionStorage.removeItem(AUTH_SESSION_KEY);
         document.getElementById('admin-app').classList.add('hidden');
         document.getElementById('login-screen').classList.remove('hidden');
@@ -1488,8 +1492,8 @@
         eyeClosed.classList.toggle('hidden', !isPassword);
       });
 
-      // ส่งฟอร์มล็อกอินปกติ
-      document.getElementById('login-form').addEventListener('submit', (e) => {
+      // ส่งฟอร์มล็อกอินด้วย Firebase Authentication + ตรวจ CAPTCHA
+      document.getElementById('login-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         hideLoginError();
         const u = document.getElementById('login-username').value.trim();
@@ -1503,24 +1507,30 @@
           return;
         }
 
-        if (u !== cmsData.auth.username || p !== cmsData.auth.password) {
-          showLoginError('ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง');
+        try {
+          await window.BHSP_FB.signInEmail(u, p);
+          // onAuthChange ใน DOMContentLoaded จะโหลดข้อมูลและเปิดหน้า Dashboard ให้อัตโนมัติ
+        } catch (err) {
+          showLoginError(err.message || 'อีเมลหรือรหัสผ่านไม่ถูกต้อง หรือยังไม่ได้รับสิทธิ์แอดมิน');
           document.getElementById('login-captcha-input').value = '';
           generateCaptcha();
-          return;
         }
-
-        completeLoginSession({
-          username: u,
-          displayName: cmsData.auth.displayName || 'ผู้ดูแลระบบ',
-          providerLabel: 'บัญชีผู้ดูแลระบบ',
-          loggedInAt: new Date().toISOString()
-        });
       });
 
-      // ปุ่มล็อกอิน Google & Microsoft (วางโครงสร้างไว้ล่วงหน้า)
-      document.getElementById('btn-login-google').addEventListener('click', () => openOAuthPreviewModal('google'));
-      document.getElementById('btn-login-microsoft').addEventListener('click', () => openOAuthPreviewModal('microsoft'));
+      // ปุ่มล็อกอิน Google จริง (ผ่าน Firebase GoogleAuthProvider)
+      document.getElementById('btn-login-google').addEventListener('click', async () => {
+        hideLoginError();
+        try {
+          await window.BHSP_FB.signInGoogle();
+        } catch (err) {
+          showLoginError(err.message || 'เข้าสู่ระบบด้วย Google ไม่สำเร็จ');
+        }
+      });
+
+      // ปุ่ม Microsoft (พักไว้ทำทีหลังตามแผน)
+      document.getElementById('btn-login-microsoft').addEventListener('click', () => {
+        showToast('การเข้าสู่ระบบด้วย Microsoft อยู่ระหว่างรอเชื่อม Entra ID ในขั้นตอนถัดไป', 'info');
+      });
     }
 
     /* =========================================================
@@ -4403,9 +4413,15 @@
         renderComplaintsPage(container, key, title, badgeLabel);
       };
 
-      window._delComplaint = (k, id) => confirmAction('ยืนยันการลบข้อมูลเรื่องร้องเรียนนี้ใช่หรือไม่?', () => {
+      window._delComplaint = (k, id) => confirmAction('ยืนยันการลบข้อมูลเรื่องร้องเรียนนี้ใช่หรือไม่?', async () => {
+        const target = cmsData.communication[k].find((x) => x.id === id);
+        if (window.BHSP_FB && target?.docId) {
+          await window.BHSP_FB.deleteComplaint(k, target.docId);
+        }
         cmsData.communication[k] = cmsData.communication[k].filter((x) => x.id !== id);
-        saveCmsData(); renderComplaintsPage(container, key, title, badgeLabel);
+        updateBadgesAndHeader();
+        showToast('ลบเรื่องร้องเรียนออกจากฐานข้อมูลแล้ว', 'success');
+        renderComplaintsPage(container, key, title, badgeLabel);
       });
 
       window._inspectComplaint = (k, id) => {
@@ -4448,10 +4464,16 @@
           `,
           footerHtml: `<button type="button" onclick="closeModal()" class="btn-outline px-4 py-2 rounded-xl text-sm">ปิด</button><button type="button" id="cp-save" class="btn-primary px-5 py-2 rounded-xl text-sm">บันทึกสถานะ</button>`
         });
-        document.getElementById('cp-save').onclick = () => {
+                document.getElementById('cp-save').onclick = async () => {
           it.status = document.getElementById('cp-status').value;
           it.adminNote = document.getElementById('cp-note').value.trim();
-          closeModal(); saveCmsData(); renderComplaintsPage(container, key, title, badgeLabel);
+          if (window.BHSP_FB && it.docId) {
+            await window.BHSP_FB.updateComplaint(k, it.docId, it.status, it.adminNote);
+          }
+          closeModal();
+          updateBadgesAndHeader();
+          showToast('อัปเดตสถานะเรื่องร้องเรียนเรียบร้อยแล้ว', 'success');
+          renderComplaintsPage(container, key, title, badgeLabel);
         };
       };
     }
@@ -5044,19 +5066,38 @@
         if (e.key === 'Escape') closeModal();
       });
 
-      // ตรวจสอบสถานะการเข้าสู่ระบบในแท็บปัจจุบัน
-      try {
-        const savedSession = sessionStorage.getItem(AUTH_SESSION_KEY);
-        if (savedSession) {
-          const sessionObj = JSON.parse(savedSession);
-          document.getElementById('login-screen').classList.add('hidden');
-          document.getElementById('admin-app').classList.remove('hidden');
-          updateLoggedInUserDisplay(sessionObj);
-          updateBadgesAndHeader();
-          navigateAdmin('dashboard');
-        }
-      } catch (e) {
-        sessionStorage.removeItem(AUTH_SESSION_KEY);
+            // ตรวจสอบสถานะการล็อกอินและสิทธิ์ admin: true จาก Firebase Authentication
+      if (window.BHSP_FB) {
+        window.BHSP_FB.onAuthChange(async (user, isAdmin) => {
+          if (user && isAdmin) {
+            try {
+              const remote = await window.BHSP_FB.loadAdminAllData();
+              if (remote.publicData) {
+                cmsData = deepMerge(DEFAULT_CMS_DATA, remote.publicData);
+              }
+              if (remote.internalData) {
+                cmsData.documents.internalDocs = remote.internalData.internalDocs || [];
+                cmsData.documents.internalDocPassword = remote.internalData.internalDocPassword || cmsData.documents.internalDocPassword;
+              }
+              cmsData.communication.complaintsCorruption = remote.complaintsCorruption || [];
+              cmsData.communication.complaintsGeneral = remote.complaintsGeneral || [];
+              applySchoolLogos();
+            } catch (err) {
+              console.error('โหลดข้อมูลจาก Firestore ไม่สำเร็จ:', err);
+              showToast('โหลดข้อมูลจากฐานข้อมูลไม่สำเร็จ', 'error');
+            }
+
+            completeLoginSession({
+              username: user.email,
+              displayName: user.displayName || cmsData.auth.displayName || 'ผู้ดูแลระบบ',
+              providerLabel: user.providerData?.[0]?.providerId === 'google.com' ? 'Google Auth' : 'Firebase Auth',
+              loggedInAt: new Date().toISOString()
+            });
+          } else {
+            document.getElementById('admin-app').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+          }
+        });
       }
     });
   </script>
