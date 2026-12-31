@@ -645,14 +645,24 @@
 
       <!-- รายการเมนู 10 หมวด -->
       <nav class="flex-1 overflow-y-auto p-3 space-y-1">
-        <!-- ภาพรวมระบบ -->
-        <button type="button" data-page="dashboard" class="sidebar-sub-link !px-3.5 !py-2.5 !mb-2 font-heading font-medium">
+                <!-- ภาพรวมระบบ -->
+        <button type="button" data-page="dashboard" class="sidebar-sub-link !px-3.5 !py-2.5 !mb-1 font-heading font-medium">
           <span class="flex items-center gap-2.5">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
               <rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>
             </svg>
             ภาพรวมระบบ (Dashboard)
+          </span>
+        </button>
+
+        <!-- คู่มือการใช้งาน (แยกเป็นหน้าเฉพาะขนาดใหญ่) -->
+        <button type="button" data-page="admin-manual" class="sidebar-sub-link !px-3.5 !py-2.5 !mb-2 font-heading font-medium">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+            </svg>
+            คู่มือการใช้งานระบบ
           </span>
         </button>
 
@@ -885,6 +895,15 @@
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
             โหมดสีปกติ
           </span>
+
+                    <!-- ปุ่มสั่งอัปเดตหน้าเว็บจริงทันที -->
+          <button type="button" id="btn-force-sync" onclick="forceSyncPublicSite()" title="สั่งอัปเดตข้อมูลไปยังหน้าเว็บทันที"
+            class="btn-primary px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 shadow-xs">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            <span class="hidden md:inline">อัปเดตหน้าเว็บทันที</span>
+          </button>
 
           <!-- ปุ่มเปิดดูหน้าเว็บสาธารณะ -->
           <a href="index.html" target="_blank"
@@ -1367,12 +1386,39 @@
       return cmsData;
     }
 
-        async function saveCmsData(silent = false) {
+            function broadcastPublicRefresh() {
+      const ts = String(Date.now());
       try {
+        localStorage.setItem('bhsp_force_sync_ts', ts);
+        if (typeof BroadcastChannel !== 'undefined') {
+          const ch = new BroadcastChannel('bhsp_live_sync');
+          ch.postMessage({ type: 'REFRESH_PUBLIC', ts });
+          ch.close();
+        }
+      } catch (e) {}
+    }
+
+    async function forceSyncPublicSite() {
+      const btn = document.getElementById('btn-force-sync');
+      if (btn) btn.disabled = true;
+      try {
+        cmsData.design.lastSyncAt = Date.now();
+        await saveCmsData(true);
+        broadcastPublicRefresh();
+        showToast('ส่งสัญญาณอัปเดตหน้าเว็บไซต์เรียบร้อยแล้ว (แท็บที่เปิดอยู่จะรีโหลดข้อมูลทันที)', 'success');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function saveCmsData(silent = false) {
+      try {
+        cmsData.design.lastSyncAt = Date.now();
         localStorage.setItem(CMS_STORAGE_KEY, JSON.stringify(cmsData));
-                if (window.BHSP_FB) {
+        if (window.BHSP_FB) {
           await window.BHSP_FB.saveAdminCms(cmsData);
         }
+        broadcastPublicRefresh();
         if (!silent) {
           const logs = JSON.parse(localStorage.getItem('bhsp_cms_save_logs_v1') || '[]');
           logs.unshift({
@@ -1384,7 +1430,7 @@
         }
         updateBadgesAndHeader();
         applySchoolLogos();
-        if (!silent) showToast('บันทึกข้อมูลลงฐานข้อมูลเรียบร้อยแล้ว', 'success');
+        if (!silent) showToast('บันทึกและอัปเดตหน้าเว็บเรียบร้อยแล้ว', 'success');
       } catch (e) {
         console.error(e);
         showToast('บันทึกข้อมูลไม่สำเร็จ: ' + (e.message || 'ตรวจสอบสิทธิ์แอดมินหรือขนาดข้อมูลไม่เกิน 1 MB'), 'error');
@@ -2103,6 +2149,7 @@
        ========================================================= */
     const PAGE_META = {
       'dashboard': { group: 'ระบบหลังบ้าน', groupId: null, title: 'ภาพรวมระบบ (Dashboard)' },
+      'admin-manual': { group: 'คู่มือและแนวทาง', groupId: null, title: 'คู่มือการใช้งานระบบแอดมิน' },
       'm1-school-info': { group: '1. ตั้งค่าระบบหลัก', groupId: 'g1', title: 'ข้อมูลสถานศึกษา' },
       'm2-mourning': { group: '2. ออกแบบเว็บไซต์', groupId: 'g2', title: 'กำหนดโทนสีไว้อาลัย' },
       'm2-style': { group: '2. ออกแบบเว็บไซต์', groupId: 'g2', title: 'รูปแบบเว็บไซต์' },
@@ -2306,7 +2353,7 @@
     /* =========================================================
        หน้าภาพรวมระบบ (DASHBOARD)
        ========================================================= */
-        PAGE_RENDERERS['dashboard'] = (container) => {
+            PAGE_RENDERERS['dashboard'] = (container) => {
       const newsCount = cmsData.newsModule.news.length;
       const actCount = cmsData.newsModule.activities.length;
       const staffCount = cmsData.personnel.executives.length + cmsData.personnel.staff.length;
@@ -2324,26 +2371,26 @@
       const fontLabel = (typeof FONT_MAP !== 'undefined' && FONT_MAP[cmsData.design.fontPreset]?.label) || cmsData.design.fontPreset;
 
       const quickModules = [
-        { title: 'ข้อมูลสถานศึกษา', sub: 'ชื่อ, โลโก้, วิสัยทัศน์', page: 'm1-school-info' },
+        { title: 'ข้อมูลสถานศึกษา', sub: 'ชื่อ, โลโก้, ประวัติ', page: 'm1-school-info' },
         { title: 'โทนสีไว้อาลัย', sub: modeText, page: 'm2-mourning' },
         { title: 'รูปแบบฟอนต์', sub: '8 ชุดฟอนต์ไทย', page: 'm2-style' },
         { title: 'ตกแต่ง / ปิดปรับปรุง', sub: maintOn ? 'กำลังปิดปรับปรุง' : 'เปิดเว็บปกติ', page: 'm2-decor' },
+        { title: 'ตำแหน่ง ซ้าย-กลาง-ขวา', sub: 'จัดลำดับด้วยตัวเลข', page: 'm2-layout' },
         { title: 'ภาพสไลด์หน้าแรก', sub: `${cmsData.design.slides.length} ภาพ`, page: 'm2-slides' },
         { title: 'ตัวหนังสือวิ่ง', sub: `${cmsData.design.ticker.items.length} ข้อความ`, page: 'm2-ticker' },
         { title: 'เมนูหลัก-เมนูย่อย', sub: `${cmsData.content.mainMenus.length} รายการ`, page: 'm3-main-menu' },
         { title: 'อาคารสถานที่', sub: `${cmsData.content.buildings.length} อาคาร`, page: 'm3-buildings' },
         { title: 'เนื้อหาแทรกบล็อก', sub: `${cmsData.content.customBlocks.length} บล็อก`, page: 'm3-blocks' },
-        { title: 'ITA ปีต่างๆ', sub: `${cmsData.content.itaYears.length} ปี`, page: 'm3-ita-years' },
         { title: 'ทำเนียบผู้บริหาร', sub: `${cmsData.personnel.executives.length} ท่าน`, page: 'm4-executives' },
         { title: 'ทำเนียบบุคลากร', sub: `${cmsData.personnel.staff.length} ท่าน`, page: 'm4-staff' },
         { title: 'ข่าวประชาสัมพันธ์', sub: `${newsCount} ข่าว`, page: 'm5-news' },
         { title: 'กิจกรรมนักเรียน', sub: `${actCount} กิจกรรม`, page: 'm5-activities' },
+        { title: 'ปฏิทินโรงเรียน', sub: `${cmsData.newsModule.calendar.length} รายการ`, page: 'm5-calendar' },
         { title: 'เอกสารดาวน์โหลด', sub: `${cmsData.documents.publicDocs.length} ไฟล์`, page: 'm6-docs' },
-        { title: 'รหัสผ่านเอกสารภายใน', sub: cmsData.documents.internalDocPassword?.enabled ? 'เปิดล็อก' : 'ไม่ล็อก', page: 'm6-doc-pass' },
         { title: 'ร้องเรียนทุจริต', sub: `รอตรวจ ${pendingCorrupt}`, page: 'm7-complaint-corrupt' },
         { title: 'ร้องเรียนทั่วไป', sub: `รอตรวจ ${pendingGeneral}`, page: 'm7-complaint-general' },
         { title: 'แบบสำรวจ (Poll)', sub: `${totalVotes} โหวต`, page: 'm7-poll' },
-        { title: 'เปลี่ยนรหัส / สำรอง JSON', sub: 'หมวด 10', page: 'm10-account' }
+        { title: 'สำรองข้อมูล / บัญชี', sub: 'หมวด 10', page: 'm10-account' }
       ];
 
       container.innerHTML = `
@@ -2363,7 +2410,7 @@
             <div class="flex flex-wrap gap-2 shrink-0">
               <button type="button" onclick="navigateAdmin('m5-news')" class="btn-primary px-4 py-2 rounded-xl text-xs sm:text-sm font-medium">+ เพิ่มข่าว</button>
               <button type="button" onclick="navigateAdmin('m3-blocks')" class="btn-outline px-4 py-2 rounded-xl text-xs sm:text-sm font-medium">+ แทรกบล็อก</button>
-              <button type="button" onclick="document.getElementById('dash-guide-section').scrollIntoView({ behavior: 'smooth' })" class="btn-outline px-4 py-2 rounded-xl text-xs sm:text-sm font-medium">คู่มือส่งต่อ</button>
+              <button type="button" onclick="navigateAdmin('admin-manual')" class="btn-outline px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-[#A62C2B] border-[#F3D8D8]">เปิดคู่มือการใช้งาน</button>
             </div>
           </div>
 
@@ -2372,7 +2419,7 @@
             <div class="cms-card p-4 sm:p-5">
               <div class="text-xs text-gray-500 font-heading">ข่าว / กิจกรรม</div>
               <div class="text-2xl sm:text-3xl font-bold text-gray-900 mt-1 font-heading">${newsCount} <span class="text-sm font-normal text-gray-400">/ ${actCount}</span></div>
-              <button type="button" onclick="navigateAdmin('m5-news')" class="text-xs text-[#A62C2B] hover:underline mt-1.5 font-heading">ไปที่หมวด 5 →</button>
+              <button type="button" onclick="navigateAdmin('m5-news')" class="text-xs text-[#A62C2B] hover:underline mt-1.5 font-heading">จัดการข่าวและกิจกรรม →</button>
             </div>
             <div class="cms-card p-4 sm:p-5">
               <div class="text-xs text-gray-500 font-heading">ร้องเรียนรอตรวจสอบ</div>
@@ -2382,20 +2429,35 @@
             <div class="cms-card p-4 sm:p-5">
               <div class="text-xs text-gray-500 font-heading">ผู้บริหารและบุคลากร</div>
               <div class="text-2xl sm:text-3xl font-bold text-gray-900 mt-1 font-heading">${staffCount}</div>
-              <button type="button" onclick="navigateAdmin('m4-staff')" class="text-xs text-[#A62C2B] hover:underline mt-1.5 font-heading">ไปที่หมวด 4 →</button>
+              <button type="button" onclick="navigateAdmin('m4-staff')" class="text-xs text-[#A62C2B] hover:underline mt-1.5 font-heading">จัดการบุคลากร →</button>
             </div>
             <div class="cms-card p-4 sm:p-5">
               <div class="text-xs text-gray-500 font-heading">คะแนนแบบสำรวจ</div>
               <div class="text-2xl sm:text-3xl font-bold text-gray-900 mt-1 font-heading">${totalVotes}</div>
-              <button type="button" onclick="navigateAdmin('m7-poll')" class="text-xs text-[#A62C2B] hover:underline mt-1.5 font-heading">ไปที่หมวด 7 →</button>
+              <button type="button" onclick="navigateAdmin('m7-poll')" class="text-xs text-[#A62C2B] hover:underline mt-1.5 font-heading">จัดการแบบสำรวจ →</button>
+            </div>
+          </div>
+
+          <!-- แก้ไขประวัติความเป็นมาของโรงเรียนโดยตรงจากหน้าภาพรวม -->
+          <div class="cms-card p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
+              <div>
+                <h4 class="font-bold text-gray-900 text-base">ประวัติความเป็นมาและข้อมูลภาพรวมสถานศึกษา</h4>
+                <p class="text-xs text-gray-500 mt-0.5">แก้ไขประวัติโรงเรียนได้จากหน้านี้โดยตรง (ข้อมูลเชื่อมต่อกับหมวด 1 และหน้า "เกี่ยวกับโรงเรียน" อัตโนมัติ)</p>
+              </div>
+              <button type="button" onclick="navigateAdmin('m1-school-info')" class="btn-outline px-3 py-1.5 rounded-lg text-xs font-medium">แก้ชื่อ / โลโก้ / วิสัยทัศน์ →</button>
+            </div>
+            ${renderHybridEditorHtml('he-dash-history', cmsData.school.aboutHtml || '', 'ประวัติความเป็นมาโรงเรียนบ้านหาดส้มแป้น')}
+            <div class="flex justify-end">
+              <button type="button" id="btn-dash-save-history" class="btn-primary px-5 py-2 rounded-xl text-xs sm:text-sm font-medium">บันทึกประวัติความเป็นมา</button>
             </div>
           </div>
 
           <!-- ตัวเชื่อมโยงทุกหมวดสำคัญ (20 ทางลัด) -->
           <div class="cms-card p-5">
             <div class="flex items-center justify-between mb-3">
-              <h4 class="font-bold text-gray-900 text-sm sm:text-base">ตัวเชื่อมโยงหมวดสำคัญทั้งหมด (กดเข้าได้ทันที)</h4>
-              <span class="text-xs text-gray-400">คลิกเพื่อไปหน้านั้น</span>
+              <h4 class="font-bold text-gray-900 text-sm sm:text-base">ตัวเชื่อมโยงหมวดสำคัญทั้งหมด</h4>
+              <span class="text-xs text-gray-400">คลิกเพื่อเข้าจัดการได้ทันที</span>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5">
               ${quickModules.map((q) => `
@@ -2435,7 +2497,7 @@
 
             <div class="cms-card p-5">
               <div class="flex items-center justify-between mb-3">
-                <h4 class="font-bold text-gray-900 text-sm sm:text-base">ประวัติการบันทึกข้อมูลล่าสุด (ในเครื่องนี้)</h4>
+                <h4 class="font-bold text-gray-900 text-sm sm:text-base">ประวัติการบันทึกข้อมูลล่าสุด</h4>
                 <button type="button" onclick="navigateAdmin('m10-account')" class="text-xs text-[#A62C2B] hover:underline font-heading">สำรอง JSON</button>
               </div>
               <div class="space-y-2">
@@ -2447,37 +2509,141 @@
                     </div>
                     <span class="text-[11px] text-gray-400 font-mono shrink-0">${escapeHtml(log.time)}</span>
                   </div>
-                `).join('') || '<p class="text-xs text-gray-400">ยังไม่มีประวัติการบันทึกในเครื่องนี้ (จะบันทึกอัตโนมัติเมื่อกดบันทึกหมวดต่าง ๆ)</p>'}
+                `).join('') || '<p class="text-xs text-gray-400">ยังไม่มีประวัติการบันทึกในเครื่องนี้</p>'}
               </div>
             </div>
           </div>
+        </div>
+      `;
 
-          <!-- คู่มือการใช้งานในตัว (สำหรับคนรับไม้ต่อ) -->
-          <div id="dash-guide-section" class="cms-card p-5 sm:p-6 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
-              <div>
-                <h4 class="font-bold text-gray-900 text-base">คู่มือการใช้งานระบบแอดมิน (สำหรับคนรับไม้ต่อ)</h4>
-                <p class="text-xs text-gray-500 mt-0.5">สรุปจุดแก้ไขข้อมูลแต่ละหน้าให้ตรงกัน ไม่ต้องจำโค้ด</p>
-              </div>
-              <button type="button" id="btn-copy-handover" class="btn-outline px-3.5 py-1.5 rounded-xl text-xs font-medium">คัดลอกโน้ตส่งต่อ</button>
+      initHybridEditor('he-dash-history');
+      document.getElementById('btn-dash-save-history').onclick = () => {
+        cmsData.school.aboutHtml = getHybridEditorValue('he-dash-history');
+        saveCmsData();
+      };
+    };
+
+    /* =========================================================
+       หน้าคู่มือการใช้งานระบบแอดมิน (แยกหน้าเฉพาะขนาดใหญ่)
+       ========================================================= */
+    PAGE_RENDERERS['admin-manual'] = (container) => {
+      container.innerHTML = `
+        <div class="space-y-6 max-w-5xl">
+          <!-- หัวเรื่องคู่มือ -->
+          <div class="cms-card p-6 sm:p-8 border-l-4 border-l-[#A62C2B] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-[#FDF4F4] text-[#A62C2B] text-xs font-heading font-semibold mb-2">คู่มือส่งต่อผู้ดูแลเว็บไซต์</span>
+              <h3 class="text-xl sm:text-2xl font-bold text-gray-900">คู่มือการใช้งานระบบหลังบ้าน ${escapeHtml(cmsData.school.nameTh)}</h3>
+              <p class="text-sm text-gray-600 mt-1">สรุปวิธีแก้ไขเนื้อหาทุกส่วนของเว็บไซต์แบบเข้าใจง่าย สำหรับคณะครูและผู้ดูแลระบบรุ่นถัดไป</p>
             </div>
+            <button type="button" id="btn-copy-handover" class="btn-primary px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium shrink-0">คัดลอกโน้ตสรุปส่งต่อ</button>
+          </div>
 
+          <!-- ขั้นตอนพื้นฐาน 3 ข้อ -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="cms-card p-5 space-y-2">
+              <div class="w-8 h-8 rounded-lg bg-[#A62C2B] text-white font-heading font-bold flex items-center justify-center text-sm">1</div>
+              <h4 class="font-bold text-gray-900 text-base">แก้เสร็จต้องกดปุ่มบันทึก</h4>
+              <p class="text-sm text-gray-600 leading-relaxed">ทุกครั้งที่แก้ไขข้อความหรือเพิ่มรายการ ให้กดปุ่มสีแดง <strong>บันทึก</strong> ท้ายฟอร์ม ระบบจะบันทึกขึ้น Firebase และอัปเดตหน้าเว็บให้เอง</p>
+            </div>
+            <div class="cms-card p-5 space-y-2">
+              <div class="w-8 h-8 rounded-lg bg-[#A62C2B] text-white font-heading font-bold flex items-center justify-center text-sm">2</div>
+              <h4 class="font-bold text-gray-900 text-base">อัปโหลดรูปผ่านปุ่มแปลงลิงก์</h4>
+              <p class="text-sm text-gray-600 leading-relaxed">ห้ามวางไฟล์ใหญ่เกิน 5 MB ให้กดปุ่ม <strong>อัปโหลด → แปลงเป็นลิงก์</strong> แล้วรอข้อความสีเขียวแจ้งสำเร็จก่อนกดบันทึก</p>
+            </div>
+            <div class="cms-card p-5 space-y-2">
+              <div class="w-8 h-8 rounded-lg bg-[#A62C2B] text-white font-heading font-bold flex items-center justify-center text-sm">3</div>
+              <h4 class="font-bold text-gray-900 text-base">กดปุ่มอัปเดตหน้าเว็บทันที</h4>
+              <p class="text-sm text-gray-600 leading-relaxed">หากเปิดดูหน้าเว็บจริงค้างไว้แล้วอยากให้เห็นการแก้ไขทันที สามารถกดปุ่ม <strong>อัปเดตหน้าเว็บทันที</strong> ที่มุมขวาบนได้เลย</p>
+            </div>
+          </div>
+
+          <!-- ตารางเทียบเมนูหน้าเว็บกับหมวดหลังบ้าน -->
+          <div class="cms-card p-6 space-y-4">
+            <h4 class="font-bold text-gray-900 text-lg border-b border-gray-100 pb-3">แผนผัง: อยากแก้ตรงไหนบนหน้าเว็บ ให้เข้าหมวดไหน?</h4>
             <div class="overflow-x-auto">
-              <table class="cms-table text-xs sm:text-sm">
+              <table class="cms-table text-sm">
                 <thead>
                   <tr>
-                    <th>ปุ่มเมนูบนหน้าเว็บ</th>
-                    <th>ต้องไปแก้ที่หมวดไหนในแอดมิน</th>
-                    <th>ข้อควรระวัง</th>
+                    <th>ส่วนบนหน้าเว็บไซต์</th>
+                    <th>เมนูที่ต้องเข้าในแอดมิน</th>
+                    <th>รายละเอียดและข้อควรระวัง</th>
+                    <th class="text-right">ทางลัด</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><td class="font-heading font-semibold">หน้าแรก (สไลด์ / วิสัยทัศน์)</td><td>หมวด 1 (ข้อมูลสถานศึกษา) + หมวด 2 (ภาพสไลด์หน้าแรก)</td><td>อัปโหลดรูปให้แปลงเป็นลิงก์ก่อนกดบันทึก</td></tr>
-                  <tr><td class="font-heading font-semibold">เกี่ยวกับโรงเรียน / อาคาร / ITA</td><td>หมวด 1 + หมวด 3 (ข้อมูลอาคารสถานที่ / ITA ปีต่างๆ)</td><td>เมนูหลัก-เมนูย่อยใช้จัดปุ่มนำทาง</td></tr>
-                  <tr><td class="font-heading font-semibold">ผู้บริหารและครู</td><td>หมวด 4 (ทำเนียบผู้บริหาร / บุคลากร)</td><td>กรอก "กลุ่มสาระฯ" ให้ตรงกันเพื่อจัดกลุ่มอัตโนมัติ</td></tr>
-                  <tr><td class="font-heading font-semibold">ข่าว / กิจกรรม / เอกสาร</td><td>หมวด 5 (ข่าวสาร/กิจกรรม) + หมวด 6 (เอกสารดาวน์โหลด)</td><td>เอกสารภายในตั้งรหัสผ่านได้ที่หมวด 6</td></tr>
-                  <tr><td class="font-heading font-semibold">บล็อกฝังโค้ด (E-Service / แผนที่)</td><td>หมวด 3 → เนื้อหาแทรกบล็อก</td><td>บล็อกที่มี &lt;style&gt; หรือ &lt;iframe&gt; ให้แก้ในแท็บ &lt;/&gt; โค้ด HTML</td></tr>
-                  <tr><td class="font-heading font-semibold">ปิดปรับปรุง / โหมดไว้อาลัย</td><td>หมวด 2 → ตกแต่งเว็บไซต์ / กำหนดโทนสีไว้อาลัย</td><td>เปิดปิดปรับปรุงแล้วหน้าเว็บสาธารณะจะขึ้นปิด แต่แอดมินยังเข้าได้</td></tr>
+                  <tr>
+                    <td class="font-heading font-semibold">ชื่อโรงเรียน โลโก้ คำขวัญ วิสัยทัศน์ เป้าประสงค์</td>
+                    <td>หมวด 1 → ข้อมูลสถานศึกษา</td>
+                    <td>โลโก้ที่อัปโหลดจะเปลี่ยนทั้งหน้าเว็บ หน้าแอดมิน และไอคอนบนแท็บเบราว์เซอร์</td>
+                    <td class="text-right"><button type="button" onclick="navigateAdmin('m1-school-info')" class="btn-outline px-3 py-1 rounded-lg text-xs">ไปที่หน้า</button></td>
+                  </tr>
+                  <tr>
+                    <td class="font-heading font-semibold">ประวัติความเป็นมาของโรงเรียน</td>
+                    <td>หน้าภาพรวม (Dashboard) หรือ หมวด 1</td>
+                    <td>แก้ที่ไหนก็ได้ ข้อมูลซิงก์ถึงกันอัตโนมัติ แสดงในหน้า "เกี่ยวกับโรงเรียน"</td>
+                    <td class="text-right"><button type="button" onclick="navigateAdmin('dashboard')" class="btn-outline px-3 py-1 rounded-lg text-xs">ไปที่หน้า</button></td>
+                  </tr>
+                  <tr>
+                    <td class="font-heading font-semibold">โหมดไว้อาลัย / ฟอนต์ / สี / ปิดปรับปรุงเว็บ</td>
+                    <td>หมวด 2 → ออกแบบเว็บไซต์</td>
+                    <td>โหมดไว้อาลัยและโหมดปิดปรับปรุงมีผลเฉพาะหน้าสาธารณะ แอดมินยังเข้าแก้ได้ปกติ</td>
+                    <td class="text-right"><button type="button" onclick="navigateAdmin('m2-decor')" class="btn-outline px-3 py-1 rounded-lg text-xs">ไปที่หน้า</button></td>
+                  </tr>
+                  <tr>
+                    <td class="font-heading font-semibold">จัดลำดับกล่อง ซ้าย / กลาง / ขวา</td>
+                    <td>หมวด 2 → ตำแหน่งแสดงของข้อมูล</td>
+                    <td>พิมพ์ตัวเลข 1, 2, 3... เพื่อจัดลำดับและเปิด/ปิดกล่องแต่ละฝั่งได้อิสระ</td>
+                    <td class="text-right"><button type="button" onclick="navigateAdmin('m2-layout')" class="btn-outline px-3 py-1 rounded-lg text-xs">ไปที่หน้า</button></td>
+                  </tr>
+                  <tr>
+                    <td class="font-heading font-semibold">ภาพสไลด์หน้าแรก &amp; ตัวหนังสือวิ่ง</td>
+                    <td>หมวด 2 → ภาพสไลด์หน้าแรก / ตัวหนังสือวิ่ง</td>
+                    <td>ภาพสไลด์จะเลื่อนวนอัตโนมัติทุก 5 วินาทีเมื่อมีตั้งแต่ 2 ภาพขึ้นไป</td>
+                    <td class="text-right"><button type="button" onclick="navigateAdmin('m2-slides')" class="btn-outline px-3 py-1 rounded-lg text-xs">ไปที่หน้า</button></td>
+                  </tr>
+                  <tr>
+                    <td class="font-heading font-semibold">บล็อกฝังโค้ด (E-Service / อีเมล / แผนที่)</td>
+                    <td>หมวด 3 → เนื้อหาแทรกบล็อก</td>
+                    <td>บล็อกที่มี &lt;style&gt; หรือ &lt;iframe&gt; ให้แก้ไขในแท็บ <strong>&lt;/&gt; โค้ด HTML</strong> เสมอ และติ๊กซ่อนชื่อบล็อกได้</td>
+                    <td class="text-right"><button type="button" onclick="navigateAdmin('m3-blocks')" class="btn-outline px-3 py-1 rounded-lg text-xs">ไปที่หน้า</button></td>
+                  </tr>
+                  <tr>
+                    <td class="font-heading font-semibold">อาคารสถานที่ &amp; ข้อมูล ITA</td>
+                    <td>หมวด 3 → อาคารสถานที่ / ITA ปีต่างๆ</td>
+                    <td>แสดงเป็นแท็บแยกชัดเจนในหน้า "เกี่ยวกับโรงเรียน"</td>
+                    <td class="text-right"><button type="button" onclick="navigateAdmin('m3-buildings')" class="btn-outline px-3 py-1 rounded-lg text-xs">ไปที่หน้า</button></td>
+                  </tr>
+                  <tr>
+                    <td class="font-heading font-semibold">ผู้บริหาร ครู และคณะกรรมการ</td>
+                    <td>หมวด 4 → ระบบบุคลากร</td>
+                    <td>ในทำเนียบบุคลากร ให้เลือก <strong>กลุ่มสาระการเรียนรู้</strong> ให้ตรงกัน ระบบจะจัดกลุ่มให้อัตโนมัติ</td>
+                    <td class="text-right"><button type="button" onclick="navigateAdmin('m4-staff')" class="btn-outline px-3 py-1 rounded-lg text-xs">ไปที่หน้า</button></td>
+                  </tr>
+                  <tr>
+                    <td class="font-heading font-semibold">ข่าวประชาสัมพันธ์ กิจกรรม วิดีโอ ปฏิทิน</td>
+                    <td>หมวด 5 → ระบบข่าวสารและกิจกรรม</td>
+                    <td>ปฏิทินโรงเรียนจะไปแสดงที่คอลัมน์ขวา เหนือกล่องข้อมูลติดต่อโรงเรียน</td>
+                    <td class="text-right"><button type="button" onclick="navigateAdmin('m5-news')" class="btn-outline px-3 py-1 rounded-lg text-xs">ไปที่หน้า</button></td>
+                  </tr>
+                  <tr>
+                    <td class="font-heading font-semibold">เอกสารสาธารณะ / เอกสารภายใน</td>
+                    <td>หมวด 6 → ระบบเอกสารผลงาน</td>
+                    <td>เอกสารภายในตั้งรหัสผ่านป้องกันได้ในเมนู "กำหนดรหัสผ่านดาวน์โหลดเอกสาร"</td>
+                    <td class="text-right"><button type="button" onclick="navigateAdmin('m6-docs')" class="btn-outline px-3 py-1 rounded-lg text-xs">ไปที่หน้า</button></td>
+                  </tr>
+                  <tr>
+                    <td class="font-heading font-semibold">เรื่องร้องเรียนทุจริต / ทั่วไป / โพล / สมุดเยี่ยม</td>
+                    <td>หมวด 7 → ระบบติดต่อสื่อสาร</td>
+                    <td>ข้อมูลผู้ร้องเรียนเป็นความลับ เห็นได้เฉพาะแอดมินที่ล็อกอินเท่านั้น</td>
+                    <td class="text-right"><button type="button" onclick="navigateAdmin('m7-complaint-corrupt')" class="btn-outline px-3 py-1 rounded-lg text-xs">ไปที่หน้า</button></td>
+                  </tr>
+                  <tr>
+                    <td class="font-heading font-semibold">สำรองข้อมูลทั้งหมด (JSON)</td>
+                    <td>หมวด 10 → เปลี่ยนชื่อผู้ใช้/รหัสผ่าน</td>
+                    <td>ควรกดดาวน์โหลดไฟล์สำรอง .json เก็บไว้เดือนละ 1 ครั้ง หรือก่อนแก้ไขข้อมูลจำนวนมาก</td>
+                    <td class="text-right"><button type="button" onclick="navigateAdmin('m10-account')" class="btn-outline px-3 py-1 rounded-lg text-xs">ไปที่หน้า</button></td>
+                  </tr>
                 </tbody>
               </table>
             </div>
@@ -2485,25 +2651,22 @@
         </div>
       `;
 
-      const copyBtn = document.getElementById('btn-copy-handover');
-      if (copyBtn) {
-        copyBtn.onclick = () => {
-          const note = [
-            `คู่มือแอดมิน ${cmsData.school.nameTh}`,
-            '- หน้าแรก/วิสัยทัศน์: หมวด 1 และ หมวด 2 (ภาพสไลด์หน้าแรก)',
-            '- อาคาร/ITA/บล็อกฝังโค้ด: หมวด 3 (บล็อกที่มี <style>/<iframe> แก้ในแท็บ </> โค้ด HTML)',
-            '- บุคลากร: หมวด 4 (ใส่กลุ่มสาระฯ ให้ตรงกัน)',
-            '- ข่าว/กิจกรรม: หมวด 5 | เอกสาร: หมวด 6 | ร้องเรียน/โพล: หมวด 7',
-            '- ปิดปรับปรุง/โหมดไว้อาลัย: หมวด 2 | สำรอง JSON: หมวด 10'
-          ].join('\n');
-          navigator.clipboard?.writeText(note).then(
-            () => showToast('คัดลอกโน้ตส่งต่อเรียบร้อยแล้ว', 'success'),
-            () => showToast('ไม่สามารถคัดลอกอัตโนมัติได้', 'info')
-          );
-        };
-      }
+      document.getElementById('btn-copy-handover').onclick = () => {
+        const note = [
+          `คู่มือแอดมินเว็บไซต์ ${cmsData.school.nameTh}`,
+          '1. ข้อมูลพื้นฐาน/โลโก้/วิสัยทัศน์/เป้าประสงค์: หมวด 1 (ประวัติแก้ในหน้า Dashboard หรือ หมวด 1 ได้เลย)',
+          '2. โหมดไว้อาลัย/ฟอนต์/สี/ปิดปรับปรุง/จัดลำดับ ซ้าย-กลาง-ขวา: หมวด 2',
+          '3. บล็อกฝังโค้ด (E-Service/อีเมล/แผนที่)/อาคาร/ITA: หมวด 3 (บล็อกที่มี <style>/<iframe> แก้ในแท็บ </> โค้ด HTML)',
+          '4. บุคลากร: หมวด 4 (ใส่กลุ่มสาระฯ ให้ตรงกันเพื่อจัดกลุ่มอัตโนมัติ)',
+          '5. ข่าว/กิจกรรม/วิดีโอ/ปฏิทิน: หมวด 5 | เอกสาร: หมวด 6 | ร้องเรียน/โพล/สมุดเยี่ยม: หมวด 7',
+          '6. สำรองข้อมูล JSON: หมวด 10'
+        ].join('\n');
+        navigator.clipboard?.writeText(note).then(
+          () => showToast('คัดลอกโน้ตส่งต่อเรียบร้อยแล้ว', 'success'),
+          () => showToast('ไม่สามารถคัดลอกอัตโนมัติได้', 'info')
+        );
+      };
     };
-
 
     /* ========== จบส่วนที่ 2/4 — นำส่วนที่ 3/4 มาวางต่อจากบรรทัดนี้ ========== */
     /* =========================================================
@@ -2630,58 +2793,64 @@
     /* ---------------------------------------------------------
        หมวด 2: ออกแบบเว็บไซต์ (ครบทั้ง 12 เมนูย่อย)
        --------------------------------------------------------- */
-    // 2.1 กำหนดโทนสีไว้อาลัย
+        // 2.1 กำหนดโทนสีไว้อาลัย (จัดกรอบกระชับอ่านง่าย)
     PAGE_RENDERERS['m2-mourning'] = (container) => {
       const current = cmsData.design.mourningMode;
       const options = [
         {
           id: 'normal',
+          badge: 'ปกติ',
           title: 'โหมดสีปกติ (Normal)',
-          desc: 'แสดงผลด้วยชุดสีประจำโรงเรียนตามที่ตั้งค่าไว้ในเมนู "โทนสีเว็บไซต์" เต็มสีสดใส',
+          desc: 'แสดงผลด้วยชุดสีประจำโรงเรียนเต็มสีตามที่ตั้งค่าไว้ในเมนู "โทนสีเว็บไซต์"',
           previewStyle: 'background: linear-gradient(135deg, #A62C2B 0%, #7A1C1B 65%, #C89B54 100%);',
           ribbon: false
         },
         {
           id: 'grayscale100',
-          title: 'โหมดไว้อาลัยแบบที่ 1: ขาว-ดำสนิท 100% ทั้งเว็บ',
-          desc: 'ปรับสีและรูปภาพบนหน้าเว็บสาธารณะทั้งหมดเป็นโทนขาว-ดำสนิท 100% (หน้าแอดมินยังคงแสดงสีปกติเพื่อความสะดวกในการทำงาน)',
+          badge: 'ขาว-ดำ 100%',
+          title: 'โหมดไว้อาลัย ขาว-ดำสนิท 100%',
+          desc: 'ปรับสีและรูปภาพบนหน้าเว็บสาธารณะทั้งหมดเป็นขาว-ดำสนิท (หน้าแอดมินยังแสดงสีปกติ)',
           previewStyle: 'background: linear-gradient(135deg, #2B2B2B 0%, #111111 70%, #666666 100%); filter: grayscale(100%);',
           ribbon: false
         },
         {
           id: 'muted80',
-          title: 'โหมดไว้อาลัยแบบที่ 2: ลดสีสุภาพ 80% + โบว์ไว้อาลัยมุมจอ',
-          desc: 'ลดความสดของสีลง 80% ให้ดูสุภาพเป็นธรรมชาติ พร้อมติดโบว์สีดำไว้อาลัยบริเวณมุมขวาบนของหน้าเว็บสาธารณะอัตโนมัติ',
+          badge: 'ลดสี 80% + โบว์',
+          title: 'โหมดไว้อาลัย ลดสี 80% + โบว์มุมจอ',
+          desc: 'ลดความสดของสีลง 80% ให้ดูสุภาพ พร้อมติดโบว์สีดำไว้อาลัยบริเวณมุมขวาบนหน้าเว็บ',
           previewStyle: 'background: linear-gradient(135deg, #A62C2B 0%, #7A1C1B 65%, #C89B54 100%); filter: grayscale(80%);',
           ribbon: true
         }
       ];
 
       container.innerHTML = `
-        <div class="cms-card p-5 sm:p-6 space-y-5">
-          <div>
-            <h3 class="text-base font-bold text-gray-900">กำหนดโทนสีไว้อาลัย (ควบคุมจากฝั่งแอดมินเท่านั้น)</h3>
-            <p class="text-sm text-gray-500 mt-1">ปุ่มสลับโหมดสีจะไม่แสดงบนหน้าเว็บสาธารณะ เมื่อกดบันทึก หน้าเว็บผู้เยี่ยมชมทุกคนจะเปลี่ยนโทนสีพร้อมกันทันที</p>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            ${options.map((o) => `
-              <label class="relative cursor-pointer rounded-2xl border-2 p-4 transition flex flex-col gap-3 ${current === o.id ? 'border-[#A62C2B] bg-[#FDF4F4]/60' : 'border-gray-200 hover:border-gray-300 bg-white'}">
-                <input type="radio" name="mourning-mode" value="${o.id}" ${current === o.id ? 'checked' : ''} class="sr-only">
-                <div class="h-24 rounded-xl relative overflow-hidden flex items-end p-3 text-white" style="${o.previewStyle}">
-                  <span class="text-xs font-heading font-semibold drop-shadow">ตัวอย่างแถบหัวเว็บ</span>
-                  ${o.ribbon ? `
-                    <div class="absolute top-2 right-2 bg-black/85 text-white text-[10px] px-2 py-0.5 rounded-full font-heading">โบว์ไว้อาลัยมุมจอ</div>
-                  ` : ''}
-                </div>
-                <div>
-                  <div class="font-heading font-semibold text-sm text-gray-900">${o.title}</div>
-                  <p class="text-xs text-gray-600 mt-1 leading-relaxed">${o.desc}</p>
-                </div>
-              </label>
-            `).join('')}
-          </div>
-          <div class="flex justify-end">
-            <button type="button" id="btn-save-mourning" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-medium">บันทึกโหมดสีไว้อาลัย</button>
+        <div class="max-w-4xl">
+          <div class="cms-card p-5 sm:p-6 space-y-5">
+            <div class="border-b border-gray-100 pb-3">
+              <h3 class="text-base font-bold text-gray-900">กำหนดโทนสีไว้อาลัย (ควบคุมจากแอดมินเท่านั้น)</h3>
+              <p class="text-xs sm:text-sm text-gray-500 mt-0.5">เลือกโหมดที่ต้องการแล้วกดบันทึก หน้าเว็บสาธารณะของผู้เยี่ยมชมทุกคนจะเปลี่ยนพร้อมกันทันที</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+              ${options.map((o) => `
+                <label class="relative cursor-pointer rounded-2xl border-2 p-3.5 transition flex flex-col gap-2.5 ${current === o.id ? 'border-[#A62C2B] bg-[#FDF4F4]/70 shadow-xs' : 'border-gray-200 hover:border-gray-300 bg-white'}">
+                  <input type="radio" name="mourning-mode" value="${o.id}" ${current === o.id ? 'checked' : ''} class="sr-only">
+                  <div class="h-20 rounded-xl relative overflow-hidden flex items-end p-2.5 text-white" style="${o.previewStyle}">
+                    <span class="text-[11px] font-heading font-semibold drop-shadow">${o.badge}</span>
+                    ${o.ribbon ? `<div class="absolute top-1.5 right-1.5 bg-black/85 text-white text-[10px] px-2 py-0.5 rounded-full font-heading">โบว์มุมจอ</div>` : ''}
+                  </div>
+                  <div class="flex-1">
+                    <div class="font-heading font-semibold text-sm text-gray-900 leading-snug">${o.title}</div>
+                    <p class="text-xs text-gray-600 mt-1 leading-relaxed">${o.desc}</p>
+                  </div>
+                  <div class="text-[11px] font-heading font-semibold ${current === o.id ? 'text-[#A62C2B]' : 'text-gray-400'}">
+                    ${current === o.id ? '● กำลังเลือกโหมดนี้' : '○ คลิกเพื่อเลือก'}
+                  </div>
+                </label>
+              `).join('')}
+            </div>
+            <div class="flex justify-end pt-1">
+              <button type="button" id="btn-save-mourning" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-medium">บันทึกโหมดสีไว้อาลัย</button>
+            </div>
           </div>
         </div>
       `;
@@ -2918,7 +3087,7 @@
       });
     };
 
-        // 2.5 ตกแต่งเว็บไซต์ + โหมดปิดปรับปรุงเว็บไซต์ชั่วคราว (Maintenance Mode)
+    // 2.5 ตกแต่งเว็บไซต์ + โหมดปิดปรับปรุงเว็บไซต์ชั่วคราว (พร้อม Preview)
     PAGE_RENDERERS['m2-decor'] = (container) => {
       const dec = cmsData.design.decor;
       const mt = cmsData.design.maintenance || {
@@ -2928,26 +3097,33 @@
         expectedTime: ''
       };
       const items = [
-        { key: 'showTopbar', title: 'แถบ Topbar ด้านบนสุด', desc: 'แสดงชื่อสังกัด เบอร์โทร และภาคเรียนปัจจุบัน' },
-        { key: 'showTicker', title: 'แถบตัวหนังสือวิ่ง (Announcement Ticker)', desc: 'แสดงแถบประกาศเลื่อนใต้ส่วนหัวเว็บ' },
-        { key: 'showSongPlayer', title: 'ปุ่มเครื่องเล่นเพลงโรงเรียน (มุมซ้ายล่าง)', desc: 'เครื่องเล่นขนาดจิ๋ว กดเล่น/หยุดได้เอง ไม่รบกวนผู้ใช้งาน' },
-        { key: 'showBackToTop', title: 'ปุ่มเลื่อนกลับด้านบนสุด (Back to Top)', desc: 'ปุ่มลัดเลื่อนขึ้นบนสุดเวลาอ่านเนื้อหายาว' },
-        { key: 'showPdpaBanner', title: 'การ์ดแจ้งเตือนคุกกี้และนโยบาย PDPA (มุมขวาล่าง)', desc: 'แจ้งผู้ใช้ตอนเปิดเว็บครั้งแรกพร้อมปุ่มรับทราบและลิงก์อ่าน PDPA' }
+        { key: 'topAccentBar', title: 'แถบเส้นสีแดง-ทองประดับบนสุดของเว็บไซต์', desc: 'เส้นเน้นความเรียบร้อยสไตล์ทางการบนขอบบนสุดของหน้าเว็บ', def: true },
+        { key: 'showTopbar', title: 'แถบ Topbar ด้านบนสุด', desc: 'แสดงชื่อสังกัด เบอร์โทร และภาคเรียนปัจจุบัน', def: true },
+        { key: 'showSearch', title: 'ช่องค้นหาบนแถบ Header', desc: 'อนุญาตให้ผู้เยี่ยมชมค้นหาข่าว กิจกรรม บุคลากร และเอกสาร', def: true },
+        { key: 'showLangSwitch', title: 'ปุ่มสลับภาษา (TH / EN) มุมขวาบน', desc: 'สลับภาษาเมนูและหัวข้อหลักบนหน้าเว็บไซต์', def: true },
+        { key: 'showTicker', title: 'แถบตัวหนังสือวิ่ง (Announcement Ticker)', desc: 'แสดงแถบประกาศเลื่อนใต้ส่วนหัวเว็บ', def: true },
+        { key: 'showComplaintBtn', title: 'ปุ่มร้องเรียนด่วนสีแดง (คอลัมน์ขวา)', desc: 'ปุ่มเด่นสำหรับเปิดศูนย์รับเรื่องร้องเรียนและแจ้งเบาะแส', def: true },
+        { key: 'showSongPlayer', title: 'ปุ่มเครื่องเล่นเพลงโรงเรียน (มุมซ้ายล่าง)', desc: 'เครื่องเล่นขนาดจิ๋ว กดเล่น/หยุดได้เอง ไม่รบกวนผู้ใช้งาน', def: true },
+        { key: 'showPdpaBanner', title: 'การ์ดแจ้งเตือนคุกกี้และนโยบาย PDPA (มุมขวาล่าง)', desc: 'แจ้งผู้ใช้ตอนเปิดเว็บครั้งแรกพร้อมปุ่มรับทราบและลิงก์อ่าน PDPA', def: true }
       ];
+
       container.innerHTML = `
-        <form id="form-m2-decor" class="space-y-5">
-          <!-- การ์ดควบคุมโหมดปิดปรับปรุงเว็บไซต์ชั่วคราว -->
+        <form id="form-m2-decor" class="space-y-5 max-w-4xl">
+          <!-- การ์ดควบคุมโหมดปิดปรับปรุงเว็บไซต์ชั่วคราว + ปุ่ม Preview -->
           <div class="cms-card p-5 sm:p-6 space-y-4 border-l-4 ${mt.enabled ? 'border-l-red-600 bg-red-50/30' : 'border-l-[#C89B54]'}">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-3">
               <div>
                 <h3 class="text-base font-bold text-gray-900">โหมดปิดปรับปรุงเว็บไซต์ชั่วคราว (Maintenance Mode)</h3>
-                <p class="text-xs text-gray-500 mt-0.5">เมื่อเปิดใช้งาน บุคคลทั่วไปเข้าหน้าเว็บจะเห็นหน้าแจ้งปิดปรับปรุง แต่แอดมินยังเข้าจัดการระบบใน admin.html ได้ตามปกติ</p>
+                <p class="text-xs text-gray-500 mt-0.5">เมื่อเปิดใช้งาน หน้าเว็บสาธารณะจะขึ้นหน้าแจ้งปิดปรับปรุง แต่แอดมินยังเข้าจัดการระบบได้ตามปกติ</p>
               </div>
-              <label class="switch-label gap-2">
-                <span class="text-xs font-heading font-semibold ${mt.enabled ? 'text-red-700' : 'text-gray-600'}">${mt.enabled ? 'กำลังปิดปรับปรุง' : 'เปิดเว็บปกติ'}</span>
-                <input type="checkbox" id="mt-enabled" class="switch-input" ${mt.enabled ? 'checked' : ''}>
-                <span class="switch-track"></span>
-              </label>
+              <div class="flex items-center gap-3">
+                <button type="button" id="btn-preview-maint" class="btn-outline px-3 py-1.5 rounded-lg text-xs font-medium">ดูตัวอย่างหน้าปิดปรับปรุง</button>
+                <label class="switch-label gap-2">
+                  <span class="text-xs font-heading font-semibold ${mt.enabled ? 'text-red-700' : 'text-gray-600'}">${mt.enabled ? 'กำลังปิดปรับปรุง' : 'เปิดเว็บปกติ'}</span>
+                  <input type="checkbox" id="mt-enabled" class="switch-input" ${mt.enabled ? 'checked' : ''}>
+                  <span class="switch-track"></span>
+                </label>
+              </div>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
@@ -2965,29 +3141,82 @@
             </div>
           </div>
 
-          <!-- การ์ดเปิด/ปิดองค์ประกอบตกแต่ง -->
+          <!-- สไตล์หัวเว็บไซต์ -->
+          <div class="cms-card p-5 sm:p-6 space-y-4">
+            <h3 class="text-base font-bold text-gray-900 border-b border-gray-100 pb-3">รูปแบบแถบหัวเว็บไซต์ (Header Style)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="p-3.5 rounded-xl border-2 cursor-pointer flex items-start gap-3 ${(dec.headerStyle || 'white') === 'white' ? 'border-[#A62C2B] bg-[#FDF4F4]/60' : 'border-gray-200'}">
+                <input type="radio" name="header-style" value="white" ${(dec.headerStyle || 'white') === 'white' ? 'checked' : ''} class="mt-1 accent-[#A62C2B]">
+                <div>
+                  <div class="font-heading font-semibold text-sm text-gray-900">พื้นขาวสะอาด (Clean White — แนะนำ)</div>
+                  <div class="text-xs text-gray-500 mt-0.5">โปร่ง สบายตา สไตล์ทันสมัย เข้ากับสีโลโก้โรงเรียน</div>
+                </div>
+              </label>
+              <label class="p-3.5 rounded-xl border-2 cursor-pointer flex items-start gap-3 ${dec.headerStyle === 'primary' ? 'border-[#A62C2B] bg-[#FDF4F4]/60' : 'border-gray-200'}">
+                <input type="radio" name="header-style" value="primary" ${dec.headerStyle === 'primary' ? 'checked' : ''} class="mt-1 accent-[#A62C2B]">
+                <div>
+                  <div class="font-heading font-semibold text-sm text-gray-900">แถบสีประจำโรงเรียน (Crimson Header)</div>
+                  <div class="text-xs text-gray-500 mt-0.5">หัวเว็บสีแดงเลือดหมูตัวหนังสือขาว เด่นเป็นเอกลักษณ์</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- เปิด/ปิดองค์ประกอบตกแต่ง -->
           <div class="cms-card p-5 sm:p-6 space-y-4">
             <h3 class="text-base font-bold text-gray-900 border-b border-gray-100 pb-3">เปิด/ปิดองค์ประกอบตกแต่งหน้าเว็บไซต์</h3>
             <div class="divide-y divide-gray-100">
-              ${items.map((it) => `
-                <div class="py-3.5 flex items-center justify-between gap-4">
-                  <div>
-                    <div class="font-heading text-sm font-semibold text-gray-900">${it.title}</div>
-                    <div class="text-xs text-gray-500 mt-0.5">${it.desc}</div>
+              ${items.map((it) => {
+                const checked = dec[it.key] === undefined ? it.def : Boolean(dec[it.key]);
+                return `
+                  <div class="py-3 flex items-center justify-between gap-4">
+                    <div>
+                      <div class="font-heading text-sm font-semibold text-gray-900">${it.title}</div>
+                      <div class="text-xs text-gray-500 mt-0.5">${it.desc}</div>
+                    </div>
+                    <label class="switch-label">
+                      <input type="checkbox" id="dec-${it.key}" class="switch-input" ${checked ? 'checked' : ''}>
+                      <span class="switch-track"></span>
+                    </label>
                   </div>
-                  <label class="switch-label">
-                    <input type="checkbox" id="dec-${it.key}" class="switch-input" ${dec[it.key] ? 'checked' : ''}>
-                    <span class="switch-track"></span>
-                  </label>
-                </div>
-              `).join('')}
+                `;
+              }).join('')}
             </div>
             <div class="flex justify-end pt-2">
-              <button type="submit" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-medium">บันทึกการตั้งค่าทั้งหมด</button>
+              <button type="submit" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-medium">บันทึกการตั้งค่าตกแต่งทั้งหมด</button>
             </div>
           </div>
         </form>
       `;
+
+      document.getElementById('btn-preview-maint').onclick = () => {
+        const title = document.getElementById('mt-title').value.trim() || 'เว็บไซต์อยู่ระหว่างการปรับปรุงระบบ';
+        const msg = document.getElementById('mt-msg').value.trim();
+        const time = document.getElementById('mt-time').value.trim();
+        const logo = (cmsData.school.logoUrl || '').trim();
+        openModal({
+          title: 'ตัวอย่างหน้าปิดปรับปรุงเว็บไซต์ (Preview)',
+          maxWidth: 'max-w-lg',
+          bodyHtml: `
+            <div class="rounded-2xl border border-gray-200 overflow-hidden bg-white text-center shadow-sm">
+              <div class="h-2 w-full" style="background: linear-gradient(90deg, #7A1C1B, #A62C2B, #C89B54);"></div>
+              <div class="p-6 space-y-3">
+                <div class="w-16 h-16 mx-auto rounded-full bg-[#FDF4F4] border border-[#F3D8D8] flex items-center justify-center overflow-hidden">
+                  ${logo ? `<img src="${escapeHtml(logo)}" class="w-12 h-12 object-contain">` : '<span class="font-heading font-bold text-[#A62C2B] text-sm">ห.ส.ป.</span>'}
+                </div>
+                <span class="inline-block px-3 py-1 rounded-full bg-[#FDF4F4] text-[#A62C2B] text-xs font-heading font-semibold">กำลังปรับปรุงระบบชั่วคราว</span>
+                <h3 class="font-heading font-bold text-xl text-gray-900">${escapeHtml(title)}</h3>
+                <p class="text-sm text-gray-600 leading-relaxed">${escapeHtml(msg)}</p>
+                ${time ? `<div class="inline-block px-4 py-1.5 rounded-xl bg-[#FDF4F4] text-[#A62C2B] text-xs font-heading font-semibold">${escapeHtml(time)}</div>` : ''}
+                <div class="pt-3 border-t border-gray-100 text-xs text-gray-400">
+                  ${escapeHtml(cmsData.school.nameTh)} • โทร: ${escapeHtml(cmsData.communication.contact.phone)}
+                </div>
+              </div>
+            </div>
+          `
+        });
+      };
+
       document.getElementById('form-m2-decor').addEventListener('submit', (e) => {
         e.preventDefault();
         cmsData.design.maintenance = {
@@ -2996,6 +3225,7 @@
           message: document.getElementById('mt-msg').value.trim(),
           expectedTime: document.getElementById('mt-time').value.trim()
         };
+        cmsData.design.decor.headerStyle = container.querySelector('input[name="header-style"]:checked')?.value || 'white';
         items.forEach((it) => { cmsData.design.decor[it.key] = document.getElementById(`dec-${it.key}`).checked; });
         saveCmsData();
         PAGE_RENDERERS['m2-decor'](container);
@@ -3077,73 +3307,159 @@
       });
     };
 
-    // 2.7 ตำแหน่งแสดงของข้อมูล (ย้ายการ์ด ผอ. + จัดลำดับบล็อกหน้าแรก)
-    PAGE_RENDERERS['m2-layout'] = (container) => {
+        // 2.7 ตำแหน่งแสดงของข้อมูล (แบ่ง 3 ส่วน ซ้าย / กลาง / ขวา จัดลำดับด้วยตัวเลข 1, 2, 3...)
+    const DEFAULT_LAYOUT_ORDERS = {
+      leftOrder: [
+        { id: 'mainMenu', label: 'เมนูหลัก (นำทาง)', order: 1, enabled: true },
+        { id: 'quickLinks', label: 'ลิงก์ด่วน (รับสมัคร / เกรด / อีเมล)', order: 2, enabled: true },
+        { id: 'leftBlocks', label: 'บล็อกเนื้อหาแทรก (คอลัมน์ซ้าย)', order: 3, enabled: true }
+      ],
+      centerOrder: [
+        { id: 'hero', label: 'ภาพสไลด์หน้าแรก (Hero Slider)', order: 1, enabled: true },
+        { id: 'directorCenter', label: 'การ์ดผู้อำนวยการ (กรณีตั้งไว้คอลัมน์กลาง)', order: 2, enabled: true },
+        { id: 'centerBlocks', label: 'บล็อกเนื้อหาแทรก (คอลัมน์กลาง)', order: 3, enabled: true },
+        { id: 'vision', label: 'ข้อความต้อนรับและวิสัยทัศน์', order: 4, enabled: true },
+        { id: 'news', label: 'ข่าวประชาสัมพันธ์ล่าสุด', order: 5, enabled: true },
+        { id: 'activities', label: 'ภาพกิจกรรมนักเรียน', order: 6, enabled: true },
+        { id: 'poll', label: 'แบบสำรวจความคิดเห็น (Poll)', order: 7, enabled: true },
+        { id: 'complaintCta', label: 'กล่องศูนย์รับเรื่องร้องเรียนท้ายหน้าแรก', order: 8, enabled: true }
+      ],
+      rightOrder: [
+        { id: 'director', label: 'การ์ดผู้อำนวยการสถานศึกษา', order: 1, enabled: true },
+        { id: 'calendar', label: 'ปฏิทินโรงเรียน', order: 2, enabled: true },
+        { id: 'contact', label: 'ข้อมูลติดต่อโรงเรียน', order: 3, enabled: true },
+        { id: 'social', label: 'ช่องทางโซเชียล', order: 4, enabled: true },
+        { id: 'complaintBtn', label: 'ปุ่มร้องเรียนด่วน', order: 5, enabled: true },
+        { id: 'rightBlocks', label: 'บล็อกเนื้อหาแทรก (คอลัมน์ขวา)', order: 6, enabled: true }
+      ]
+    };
+
+    function ensureLayoutOrders() {
       const lay = cmsData.design.layout;
+      ['leftOrder', 'centerOrder', 'rightOrder'].forEach((k) => {
+        if (!Array.isArray(lay[k]) || lay[k].length === 0) {
+          lay[k] = DEFAULT_LAYOUT_ORDERS[k].map((x) => ({ ...x }));
+        } else {
+          DEFAULT_LAYOUT_ORDERS[k].forEach((def) => {
+            if (!lay[k].some((x) => x.id === def.id)) {
+              lay[k].push({ ...def, order: lay[k].length + 1 });
+            }
+          });
+        }
+      });
+      return lay;
+    }
+
+    PAGE_RENDERERS['m2-layout'] = (container) => {
+      const lay = ensureLayoutOrders();
+
+      const renderZoneCard = (zoneKey, badge, title, subtitle) => {
+        const list = [...lay[zoneKey]].sort((a, b) => (a.order || 0) - (b.order || 0));
+        return `
+          <div class="cms-card p-5 sm:p-6 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md bg-[#FDF4F4] text-[#A62C2B] text-xs font-heading font-bold">${badge}</span>
+                  <h3 class="text-base font-bold text-gray-900">${title}</h3>
+                </div>
+                <p class="text-xs text-gray-500 mt-1">${subtitle}</p>
+              </div>
+              <span class="text-xs text-gray-400 font-heading">กรอกเลขลำดับ 1, 2, 3...</span>
+            </div>
+            <div class="space-y-2">
+              ${list.map((item, idx) => `
+                <div class="p-3 rounded-xl border border-gray-200 bg-gray-50/70 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <span class="text-[11px] text-gray-400 font-heading">ลำดับ</span>
+                      <input type="number" min="1" max="99" value="${idx + 1}"
+                        data-zone="${zoneKey}" data-id="${item.id}"
+                        class="w-16 px-2 py-1 text-center font-heading font-bold text-sm text-[#A62C2B] bg-white border border-gray-300 rounded-lg focus:outline-none focus:border-[#A62C2B]">
+                    </div>
+                    <span class="font-heading text-sm font-medium text-gray-800 truncate">${escapeHtml(item.label)}</span>
+                  </div>
+                  <label class="switch-label shrink-0">
+                    <input type="checkbox" class="switch-input" data-zone-en="${zoneKey}" data-id="${item.id}" ${item.enabled ? 'checked' : ''}>
+                    <span class="switch-track"></span>
+                  </label>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      };
+
       container.innerHTML = `
-        <div class="space-y-5">
-          <div class="cms-card p-5 sm:p-6 space-y-4">
-            <h3 class="text-base font-bold text-gray-900 border-b border-gray-100 pb-3">ตำแหน่งแสดงรูปและชื่อผู้อำนวยการโรงเรียน</h3>
+        <div class="space-y-5 max-w-4xl">
+          <!-- ตำแหน่งหลักของการ์ดผู้อำนวยการ -->
+          <div class="cms-card p-5 sm:p-6 space-y-3">
+            <h3 class="text-base font-bold text-gray-900 border-b border-gray-100 pb-2.5">ตำแหน่งการ์ดผู้อำนวยการโรงเรียน</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <label class="p-4 rounded-xl border-2 cursor-pointer flex items-start gap-3 ${lay.directorPosition === 'right-top' ? 'border-[#A62C2B] bg-[#FDF4F4]/60' : 'border-gray-200'}">
+              <label class="p-3.5 rounded-xl border-2 cursor-pointer flex items-start gap-3 ${lay.directorPosition === 'right-top' ? 'border-[#A62C2B] bg-[#FDF4F4]/60' : 'border-gray-200'}">
                 <input type="radio" name="dir-pos" value="right-top" ${lay.directorPosition === 'right-top' ? 'checked' : ''} class="mt-1 accent-[#A62C2B]">
                 <div>
-                  <div class="font-heading font-semibold text-sm text-gray-900">บนสุดของคอลัมน์ขวา (ค่าเริ่มต้น)</div>
-                  <div class="text-xs text-gray-600 mt-0.5">แสดงรูปและชื่อ ผอ. เหนือข้อมูลติดต่อ เห็นได้ทุกหน้าของเว็บไซต์</div>
+                  <div class="font-heading font-semibold text-sm text-gray-900">แสดงในคอลัมน์ขวา (ทุกหน้า)</div>
+                  <div class="text-xs text-gray-500 mt-0.5">ควบคุมลำดับขึ้น–ลงได้ในส่วน "ด้านล่าง: คอลัมน์ขวา"</div>
                 </div>
               </label>
-              <label class="p-4 rounded-xl border-2 cursor-pointer flex items-start gap-3 ${lay.directorPosition === 'center-hero' ? 'border-[#A62C2B] bg-[#FDF4F4]/60' : 'border-gray-200'}">
+              <label class="p-3.5 rounded-xl border-2 cursor-pointer flex items-start gap-3 ${lay.directorPosition === 'center-hero' ? 'border-[#A62C2B] bg-[#FDF4F4]/60' : 'border-gray-200'}">
                 <input type="radio" name="dir-pos" value="center-hero" ${lay.directorPosition === 'center-hero' ? 'checked' : ''} class="mt-1 accent-[#A62C2B]">
                 <div>
-                  <div class="font-heading font-semibold text-sm text-gray-900">ตรงกลางหน้าแรก (ใต้ภาพสไลด์ Hero)</div>
-                  <div class="text-xs text-gray-600 mt-0.5">แสดงเป็นการ์ดแนวนอนคู่กับสารจากผู้อำนวยการในหน้าแรก</div>
+                  <div class="font-heading font-semibold text-sm text-gray-900">แสดงในคอลัมน์กลาง (เฉพาะหน้าแรก)</div>
+                  <div class="text-xs text-gray-500 mt-0.5">ควบคุมลำดับขึ้น–ลงได้ในส่วน "ตรงกลาง: คอลัมน์กลาง"</div>
                 </div>
               </label>
             </div>
           </div>
 
-          <div class="cms-card p-5 sm:p-6 space-y-4">
-            <h3 class="text-base font-bold text-gray-900 border-b border-gray-100 pb-3">จัดลำดับและเปิด/ปิดส่วนแสดงผลตรงกลางหน้าแรก</h3>
-            <div class="space-y-2">
-              ${lay.homeSections.map((sec, idx) => `
-                <div class="p-3 rounded-xl border border-gray-200 bg-gray-50/70 flex items-center justify-between gap-3">
-                  <div class="flex items-center gap-3">
-                    <span class="w-6 h-6 rounded-full bg-white border border-gray-300 text-xs font-heading font-bold flex items-center justify-center text-gray-600">${idx + 1}</span>
-                    <span class="font-heading text-sm font-medium text-gray-800">${escapeHtml(sec.label)}</span>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <button type="button" onclick="window._moveHomeSec(${idx}, -1)" class="btn-outline px-2 py-1 rounded-lg text-xs" ${idx === 0 ? 'disabled' : ''}>ขึ้น</button>
-                    <button type="button" onclick="window._moveHomeSec(${idx}, 1)" class="btn-outline px-2 py-1 rounded-lg text-xs" ${idx === lay.homeSections.length - 1 ? 'disabled' : ''}>ลง</button>
-                    <label class="switch-label ml-1">
-                      <input type="checkbox" class="switch-input" ${sec.enabled ? 'checked' : ''} onchange="window._toggleHomeSec(${idx}, this.checked)">
-                      <span class="switch-track"></span>
-                    </label>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-            <div class="flex justify-end pt-2">
-              <button type="button" id="btn-save-layout" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-medium">บันทึกตำแหน่งแสดงผล</button>
-            </div>
+          <!-- 1. ด้านบน: คอลัมน์ซ้าย -->
+          ${renderZoneCard('leftOrder', 'ส่วนที่ 1 • ด้านซ้าย', 'คอลัมน์ซ้าย (Left Column)', 'จัดลำดับเมนูหลัก ลิงก์ด่วน และบล็อกฝั่งซ้าย')}
+
+          <!-- 2. ตรงกลาง: คอลัมน์กลาง -->
+          ${renderZoneCard('centerOrder', 'ส่วนที่ 2 • ด้านกลาง', 'คอลัมน์กลาง (Center Column — หน้าแรก)', 'จัดลำดับสไลด์ บล็อกกลาง วิสัยทัศน์ ข่าว กิจกรรม โพล และกล่องร้องเรียน')}
+
+          <!-- 3. ด้านล่าง: คอลัมน์ขวา -->
+          ${renderZoneCard('rightOrder', 'ส่วนที่ 3 • ด้านขวา', 'คอลัมน์ขวา (Right Column)', 'จัดลำดับการ์ด ผอ. ปฏิทิน ข้อมูลติดต่อ โซเชียล ปุ่มร้องเรียน และบล็อกฝั่งขวา')}
+
+          <!-- ปุ่มบันทึกและรีเซ็ต -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <button type="button" id="btn-reset-layout" class="btn-outline px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium">คืนค่าลำดับเริ่มต้น</button>
+            <button type="button" id="btn-save-layout" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-medium shadow-sm">จัดเรียงและบันทึกตำแหน่งทั้งหมด</button>
           </div>
         </div>
       `;
 
-      window._moveHomeSec = (idx, dir) => {
-        if (moveArrayItem(cmsData.design.layout.homeSections, idx, dir)) {
-          saveCmsData(true);
-          PAGE_RENDERERS['m2-layout'](container);
-        }
-      };
-      window._toggleHomeSec = (idx, checked) => {
-        cmsData.design.layout.homeSections[idx].enabled = checked;
-      };
-      document.getElementById('btn-save-layout').addEventListener('click', () => {
-        const pos = container.querySelector('input[name="dir-pos"]:checked')?.value || 'right-top';
-        cmsData.design.layout.directorPosition = pos;
+      document.getElementById('btn-reset-layout').onclick = () => {
+        cmsData.design.layout.directorPosition = 'right-top';
+        cmsData.design.layout.leftOrder = DEFAULT_LAYOUT_ORDERS.leftOrder.map((x) => ({ ...x }));
+        cmsData.design.layout.centerOrder = DEFAULT_LAYOUT_ORDERS.centerOrder.map((x) => ({ ...x }));
+        cmsData.design.layout.rightOrder = DEFAULT_LAYOUT_ORDERS.rightOrder.map((x) => ({ ...x }));
         saveCmsData();
         PAGE_RENDERERS['m2-layout'](container);
-      });
+      };
+
+      document.getElementById('btn-save-layout').onclick = () => {
+        cmsData.design.layout.directorPosition = container.querySelector('input[name="dir-pos"]:checked')?.value || 'right-top';
+
+        ['leftOrder', 'centerOrder', 'rightOrder'].forEach((zoneKey) => {
+          const updated = cmsData.design.layout[zoneKey].map((item) => {
+            const numInput = container.querySelector(`input[data-zone="${zoneKey}"][data-id="${item.id}"]`);
+            const enInput = container.querySelector(`input[data-zone-en="${zoneKey}"][data-id="${item.id}"]`);
+            return {
+              ...item,
+              order: Number(numInput?.value) || 99,
+              enabled: enInput ? enInput.checked : item.enabled
+            };
+          });
+          updated.sort((a, b) => a.order - b.order);
+          updated.forEach((it, idx) => { it.order = idx + 1; });
+          cmsData.design.layout[zoneKey] = updated;
+        });
+
+        saveCmsData();
+        PAGE_RENDERERS['m2-layout'](container);
+      };
     };
 
     // 2.8 ภาพสไลด์หน้าแรก
