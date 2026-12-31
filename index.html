@@ -209,6 +209,22 @@
     .hybrid-preview ol { list-style: decimal; padding-left: 1.5rem; }
     .hybrid-preview a:not([style]) { color: #A62C2B; text-decoration: underline; }
     .hybrid-preview img, .hybrid-preview svg { display: inline-block; vertical-align: middle; }
+
+    /* บังคับข้อความที่ก๊อปมาวางให้ใช้ฟอนต์หลักและขนาดเท่ากันทั้งเว็บอัตโนมัติ */
+    .hybrid-preview p:not([class]),
+    .hybrid-preview li:not([class]),
+    .hybrid-preview span:not([class]),
+    .hybrid-preview font,
+    .hybrid-preview .MsoNormal {
+      font-family: var(--font-body) !important;
+      font-size: 0.9375rem !important;
+      line-height: 1.75 !important;
+    }
+    .hybrid-preview h1:not([class]),
+    .hybrid-preview h2:not([class]),
+    .hybrid-preview h3:not([class]) {
+      font-family: var(--font-heading) !important;
+    }
   </style>
 </head>
 <body>
