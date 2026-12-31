@@ -97,7 +97,8 @@ function mapCmsToPublicState(cms, base) {
       popup: { enabled: !!d.popup?.enabled, title: d.popup?.title || '', imageUrl: d.popup?.imageUrl || '', html: d.popup?.contentHtml || '' },
       heroSlides: (d.slides || []).filter(s => s.active !== false).map(s => ({
         id: s.id, title: s.title, subtitle: s.subtitle, ctaText: 'ดูเพิ่มเติม',
-        ctaRoute: (s.linkUrl || 'about').replace('#', ''), imageUrl: s.imageUrl || ''
+        ctaRoute: (s.linkUrl || 'about').replace('#', ''), imageUrl: s.imageUrl || '',
+        placement: s.placement || 'top'
       })),
       ticker: d.ticker?.items || st.design.ticker
     };
