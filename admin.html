@@ -2162,8 +2162,25 @@
     // Registry เก็บฟังก์ชันเรนเดอร์ทุกหน้า (ส่วนที่ 3 และ 4 จะลงทะเบียนเข้ามาที่นี่)
     const PAGE_RENDERERS = {};
 
+        function setPageFavicon(url) {
+      let link = document.querySelector("link[rel~='icon']");
+      if (!link) {
+        link = document.createElement('link');
+        link.rel = 'icon';
+        document.head.appendChild(link);
+      }
+      if (url && url.trim()) {
+        link.href = url.trim();
+      } else {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#A62C2B" stroke="#C89B54" stroke-width="3"/><text x="32" y="40" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="700" fill="#FFF">หสป</text></svg>`;
+        link.href = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+      }
+    }
+
     function applySchoolLogos() {
       const url = (cmsData?.school?.logoUrl || '').trim();
+      setPageFavicon(url);
+      if (typeof applyAdminFont === 'function') applyAdminFont();
       [
         ['login-school-logo', 'login-school-logo-fallback'],
         ['sidebar-school-logo', 'sidebar-school-logo-fallback']
@@ -2519,12 +2536,12 @@
     /* ---------------------------------------------------------
        หมวด 1: ตั้งค่าระบบหลัก
        --------------------------------------------------------- */
-    PAGE_RENDERERS['m1-school-info'] = (container) => {
+        PAGE_RENDERERS['m1-school-info'] = (container) => {
       const s = cmsData.school;
       container.innerHTML = `
         <form id="form-m1-school" class="space-y-5">
           <div class="cms-card p-5 sm:p-6 space-y-4">
-            <h3 class="text-base font-bold text-gray-900 border-b border-gray-100 pb-3">ข้อมูลพื้นฐานสถานศึกษา</h3>
+            <h3 class="text-base font-bold text-gray-900 border-b border-gray-100 pb-3">ข้อมูลพื้นฐานและอัตลักษณ์สถานศึกษา</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1 font-heading">ชื่อโรงเรียน (ภาษาไทย)</label>
@@ -2547,18 +2564,35 @@
                 <input type="text" id="m1-motto" value="${escapeHtml(s.motto)}" class="admin-input">
               </div>
               <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1 font-heading">ปรัชญาโรงเรียน</label>
+                <input type="text" id="m1-philosophy" value="${escapeHtml(s.philosophy || '')}" class="admin-input" placeholder="เช่น นตฺถิ ปญฺญา สมา อาภา">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1 font-heading">อัตลักษณ์สถานศึกษา</label>
+                <input type="text" id="m1-identity" value="${escapeHtml(s.identity || '')}" class="admin-input" placeholder="เช่น ยิ้มง่าย ไหว้สวย รักษ์สิ่งแวดล้อม">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1 font-heading">เอกลักษณ์สถานศึกษา</label>
+                <input type="text" id="m1-uniqueness" value="${escapeHtml(s.uniqueness || '')}" class="admin-input" placeholder="เช่น สถานศึกษาพอเพียง คู่ชุมชน">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1 font-heading">สีประจำโรงเรียน</label>
+                <input type="text" id="m1-schoolColors" value="${escapeHtml(s.schoolColors || 'แดงเลือดหมู – ขาว')}" class="admin-input">
+              </div>
+              <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1 font-heading">ข้อความลิขสิทธิ์ท้ายเว็บ (Footer)</label>
                 <input type="text" id="m1-copyright" value="${escapeHtml(s.copyright)}" class="admin-input">
               </div>
             </div>
-            ${renderImageUploaderHtml('m1-logoUrl', s.logoUrl, 'โลโก้โรงเรียน (อัปโหลดเพื่อแปลงเป็นลิงก์ หรือวาง URL)')}
+            ${renderImageUploaderHtml('m1-logoUrl', s.logoUrl, 'โลโก้โรงเรียน (ใช้ทั้งหน้าเว็บ แอดมิน และไอคอนแท็บเบราว์เซอร์)')}
           </div>
 
           <div class="cms-card p-5 sm:p-6 space-y-5">
-            <h3 class="text-base font-bold text-gray-900 border-b border-gray-100 pb-3">วิสัยทัศน์ พันธกิจ และประวัติโรงเรียน</h3>
-            ${renderHybridEditorHtml('he-m1-vision', s.visionHtml, 'ข้อความต้อนรับและวิสัยทัศน์ (แสดงหน้าแรก)')}
+            <h3 class="text-base font-bold text-gray-900 border-b border-gray-100 pb-3">วิสัยทัศน์ พันธกิจ เป้าประสงค์ และประวัติความเป็นมา</h3>
+            ${renderHybridEditorHtml('he-m1-vision', s.visionHtml, 'ข้อความต้อนรับและวิสัยทัศน์ (แสดงหน้าแรกและหน้าเกี่ยวกับโรงเรียน)')}
             ${renderHybridEditorHtml('he-m1-mission', s.missionHtml, 'พันธกิจสถานศึกษา')}
-            ${renderHybridEditorHtml('he-m1-about', s.aboutHtml, 'ข้อมูลเกี่ยวกับโรงเรียน / ประวัติความเป็นมา')}
+            ${renderHybridEditorHtml('he-m1-goals', s.goalsHtml || '', 'เป้าประสงค์สถานศึกษา')}
+            ${renderHybridEditorHtml('he-m1-about', s.aboutHtml, 'ประวัติความเป็นมาของโรงเรียน (แสดงในหน้าเกี่ยวกับโรงเรียน)')}
             <div class="flex justify-end pt-2">
               <button type="submit" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-medium">บันทึกข้อมูลสถานศึกษา</button>
             </div>
@@ -2569,6 +2603,7 @@
       initImageUploader('m1-logoUrl');
       initHybridEditor('he-m1-vision');
       initHybridEditor('he-m1-mission');
+      initHybridEditor('he-m1-goals');
       initHybridEditor('he-m1-about');
 
       document.getElementById('form-m1-school').addEventListener('submit', (e) => {
@@ -2578,10 +2613,15 @@
         cmsData.school.affiliation = document.getElementById('m1-affiliation').value.trim();
         cmsData.school.termBadge = document.getElementById('m1-termBadge').value.trim();
         cmsData.school.motto = document.getElementById('m1-motto').value.trim();
+        cmsData.school.philosophy = document.getElementById('m1-philosophy').value.trim();
+        cmsData.school.identity = document.getElementById('m1-identity').value.trim();
+        cmsData.school.uniqueness = document.getElementById('m1-uniqueness').value.trim();
+        cmsData.school.schoolColors = document.getElementById('m1-schoolColors').value.trim();
         cmsData.school.copyright = document.getElementById('m1-copyright').value.trim();
         cmsData.school.logoUrl = document.getElementById('m1-logoUrl').value.trim();
         cmsData.school.visionHtml = getHybridEditorValue('he-m1-vision');
         cmsData.school.missionHtml = getHybridEditorValue('he-m1-mission');
+        cmsData.school.goalsHtml = getHybridEditorValue('he-m1-goals');
         cmsData.school.aboutHtml = getHybridEditorValue('he-m1-about');
         saveCmsData();
       });
