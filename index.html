@@ -1623,12 +1623,15 @@
         const clickAction = isExtLink
           ? `window.open('${esc(slide.ctaRoute)}','_blank','noopener')` : `openLightbox('${esc(slide.title)}','${esc(slide.imageUrl)}','${esc(slide.subtitle || '')}')`;
 
-        return `
+       return `
           <div onmouseenter="sliderPaused.${mode}=true" onmouseleave="sliderPaused.${mode}=false"
-            class="group relative rounded-2xl overflow-hidden shadow-md border border-card bg-white">
+            class="group relative rounded-2xl overflow-hidden shadow-md border border-card bg-black/5">
+            <img src="${esc(slide.imageUrl)}" alt="" aria-hidden="true"
+              class="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-55 pointer-events-none select-none" />
             <img src="${esc(slide.imageUrl)}" alt="${esc(slide.title)}" onclick="${clickAction}"
-              class="w-full max-h-[420px] object-contain bg-[#FAF7F7] mx-auto block cursor-pointer" />
-            ${arrowsHtml}${dotsHtml}
+              class="relative z-10 w-full max-h-[520px] object-contain mx-auto block cursor-pointer drop-shadow-md" />
+            ${arrowsHtml}
+            ${dotsHtml}
           </div>`;
       }
 
