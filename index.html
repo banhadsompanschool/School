@@ -310,9 +310,6 @@
       </div>
     </header>
 
-    <!-- FULL-WIDTH TOP BANNER SLIDER (แสดงเต็มจอเฉพาะหน้าแรก เหมือนเว็บเดิม) -->
-    <div id="pub-top-banner-slider" class="hidden w-full bg-white border-b border-card"></div>
-
     <!-- ANNOUNCEMENT TICKER -->
     <div id="public-ticker-bar" class="bg-white border-b border-card">
       
@@ -1532,9 +1529,73 @@
       }
     }
 
+        let heroPaused = false;
+
+    function buildHeroSliderHtml() {
+      const slides = STATE.design.heroSlides || [];
+      const idx = currentHeroIdx % Math.max(1, slides.length);
+      const slide = slides[idx] || { title: STATE.school.nameTh, subtitle: STATE.school.motto, ctaText: 'ดูข้อมูล', ctaRoute: 'about', imageUrl: '' };
+      const hasPhoto = slide.imageUrl && !slide.imageUrl.startsWith('data:image/svg+xml');
+      const hasMulti = slides.length > 1;
+
+      const arrowsHtml = hasMulti ? `
+        <button type="button" onclick="event.stopPropagation();goToHeroSlide(${idx - 1})" aria-label="ภาพก่อนหน้า"
+          class="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/40 hover:bg-black/65 text-white flex items-center justify-center transition opacity-85 sm:opacity-0 sm:group-hover:opacity-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <button type="button" onclick="event.stopPropagation();goToHeroSlide(${idx + 1})" aria-label="ภาพถัดไป"
+          class="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/40 hover:bg-black/65 text-white flex items-center justify-center transition opacity-85 sm:opacity-0 sm:group-hover:opacity-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>` : '';
+
+      const dotsHtml = hasMulti ? `
+        <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/40 backdrop-blur-xs">
+          ${slides.map((_, i) => `<button type="button" onclick="event.stopPropagation();goToHeroSlide(${i})" aria-label="สไลด์ที่ ${i + 1}" class="h-2 rounded-full transition-all ${i === idx ? 'w-6 bg-white' : 'w-2 bg-white/50 hover:bg-white/80'}"></button>`).join('')}
+        </div>` : '';
+
+      if (hasPhoto) {
+        const isExtLink = /^https?:\/\//i.test(slide.ctaRoute || '');
+        const clickAction = isExtLink
+          ? `window.open('${esc(slide.ctaRoute)}','_blank','noopener')`
+          : `openLightbox('${esc(slide.title)}','${esc(slide.imageUrl)}','${esc(slide.subtitle || '')}')`;
+
+        return `
+          <div onmouseenter="heroPaused=true" onmouseleave="heroPaused=false"
+            class="group relative rounded-2xl overflow-hidden shadow-md border border-card bg-white">
+            <img src="${esc(slide.imageUrl)}" alt="${esc(slide.title)}" onclick="${clickAction}"
+              class="w-full max-h-[420px] object-contain bg-[#FAF7F7] mx-auto block cursor-pointer" />
+            ${arrowsHtml}
+            ${dotsHtml}
+          </div>`;
+      }
+
+      return `
+        <div onmouseenter="heroPaused=true" onmouseleave="heroPaused=false"
+          class="group relative rounded-2xl overflow-hidden shadow-md text-white min-h-[250px] flex flex-col justify-between p-6 sm:p-8"
+          style="background: linear-gradient(135deg, var(--primary), var(--primary-dark));">
+          <div class="relative z-10">
+            <span class="inline-flex px-3 py-0.5 rounded-full bg-white/15 text-[#F3DFB9] text-xs font-heading mb-3">${esc(currentLang === 'en' ? STATE.school.nameEn : STATE.school.nameTh)}</span>
+            <h1 class="font-heading font-bold text-xl sm:text-2xl xl:text-3xl leading-snug max-w-2xl">${esc(slide.title)}</h1>
+            <p class="text-sm text-white/90 mt-2 max-w-xl">${esc(slide.subtitle)}</p>
+          </div>
+          <div class="relative z-10 flex flex-wrap items-center justify-between gap-3 mt-6">
+            <button type="button" onclick="navigatePublic('${esc(slide.ctaRoute || 'about')}')" class="px-4 py-2 rounded-xl bg-white text-primary font-heading text-xs sm:text-sm font-semibold hover:bg-soft transition">${esc(slide.ctaText || 'ดูเพิ่มเติม')}</button>
+          </div>
+          ${arrowsHtml}
+          ${dotsHtml}
+        </div>`;
+    }
+
+    function goToHeroSlide(idx) {
+      const total = (STATE.design.heroSlides || []).length;
+      if (!total) return;
+      currentHeroIdx = (idx + total) % total;
+      const box = document.getElementById('hero-slider-box');
+      if (box) box.innerHTML = buildHeroSliderHtml();
+    }
+
     function renderPublicCenter() {
       clearInterval(heroInterval);
-      renderTopBannerSlider();
       const container = document.getElementById('pub-center-content');
       let html = '';
       switch (currentPublicRoute) {
@@ -1548,11 +1609,9 @@
         default: html = renderHomeView(); break;
       }
       container.innerHTML = `<div class="view-enter flex flex-col gap-6">${html}</div>`;
-      if (currentPublicRoute === 'home') {
+      if (currentPublicRoute === 'home' && (STATE.design.heroSlides || []).length > 1) {
         heroInterval = setInterval(() => {
-          if (currentPublicRoute !== 'home') return;
-          if (getSlidesByMode('top').length > 1 && !sliderPaused.top) goToSlide('top', slideIdx.top + 1);
-          if (getSlidesByMode('center').length > 1 && !sliderPaused.center) goToSlide('center', slideIdx.center + 1);
+          if (currentPublicRoute === 'home' && !heroPaused) goToHeroSlide(currentHeroIdx + 1);
         }, 5000);
       }
     }
@@ -1566,15 +1625,13 @@
         .filter(b => b.position === 'center')
         .map(b => `<div class="school-card p-6"><h3 class="font-heading font-bold text-base text-primary mb-2">${esc(b.title)}</h3><div class="text-sm hybrid-preview">${sanitizeHtml(b.html)}</div></div>`)
         .join('');
-      const centerSlides = getSlidesByMode('center');
-      const centerSliderHtml = centerSlides.length > 0
-        ? `<div id="hero-slider-box">${buildSliderBoxHtml(centerSlides, slideIdx.center, 'center')}</div>`
-        : '';
 
       return `
+        <!-- Hero Slider (การ์ดมุมมนพอดีคอลัมน์กลาง เลื่อนวนทุก 5 วิ ไม่กระพริบ) -->
+        <div id="hero-slider-box">${buildHeroSliderHtml()}</div>
+
         ${dirCenter}
         ${centerBlocksHtml}
-        ${centerSliderHtml}
 
         <!-- Welcome & Vision -->
         <div class="school-card p-5">
