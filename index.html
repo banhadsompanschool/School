@@ -357,8 +357,11 @@
               <div id="pub-quick-links" class="flex flex-col gap-2"></div>
             </div>
 
-            <!-- Dynamic Left Custom HTML Blocks -->
+          <!-- Dynamic Left Custom HTML Blocks -->
             <div id="pub-left-blocks" class="flex flex-col gap-4"></div>
+
+            <!-- Site Statistics & Last Updated Card -->
+            <div id="pub-left-stats" class="school-card p-4"></div>
           </aside>
 
           <!-- CENTER COLUMN -->
@@ -422,6 +425,7 @@
             </div>
             <p class="text-xs text-white/80 leading-relaxed mb-2">สถานศึกษาขั้นพื้นฐาน สังกัดสำนักงานเขตพื้นที่การศึกษาประถมศึกษาชุมพรเขต 1</p>
             <p class="text-xs text-white/65">© 2569 โรงเรียนบ้านหาดส้มแป้น สงวนลิขสิทธิ์</p>
+            <p id="footer-last-updated" class="text-[11px] text-[#F3DFB9]/90 mt-1.5 font-heading"></p>
           </div>
           <div>
             <h4 class="font-heading font-semibold text-sm text-[#F3DFB9] mb-3">ลิงก์สำคัญและนโยบาย</h4>
@@ -1508,6 +1512,39 @@
         <a href="${esc(soc.youtube || '#')}" target="_blank" rel="noopener" class="py-2 rounded-xl bg-[#F6F7F9] hover:bg-soft text-center text-xs font-heading font-medium text-main hover:text-primary border border-card">YouTube</a>
         <button type="button" onclick="navigatePublic('contact')" class="py-2 rounded-xl bg-[#F6F7F9] hover:bg-soft text-center text-xs font-heading font-medium text-main hover:text-primary border border-card">แผนที่</button>`;
 
+            // อัปเดตการ์ดสถิติผู้เข้าชม + วันที่แก้ไขล่าสุด (คอลัมน์ซ้ายและท้ายเว็บ)
+      const visitInfo = getVisitStats();
+      const updatedTs = STATE.design.lastSyncAt || STATE.stats?.lastUpdated || 0;
+      const updatedLabel = updatedTs
+        ? new Date(updatedTs).toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' น.'
+        : 'อัปเดตล่าสุดวันนี้';
+
+      const statsBox = document.getElementById('pub-left-stats');
+      if (statsBox) {
+        statsBox.innerHTML = `
+          <h3 class="font-heading font-semibold text-sm text-main flex items-center gap-2 pb-2 mb-2.5 border-b border-card">
+            <span class="w-1.5 h-4 rounded-full bg-accent inline-block"></span>
+            สถิติเว็บไซต์
+          </h3>
+          <div class="grid grid-cols-2 gap-2 text-center mb-2.5">
+            <div class="p-2 rounded-xl bg-soft border border-primary/10">
+              <div class="text-[10px] text-muted font-heading">เข้าชมทั้งหมด</div>
+              <div class="font-heading font-bold text-sm text-primary mt-0.5">${visitInfo.total.toLocaleString()}</div>
+            </div>
+            <div class="p-2 rounded-xl bg-[#F6F7F9] border border-card">
+              <div class="text-[10px] text-muted font-heading">เข้าชมวันนี้</div>
+              <div class="font-heading font-bold text-sm text-main mt-0.5">${visitInfo.today.toLocaleString()}</div>
+            </div>
+          </div>
+          <div class="text-[11px] text-muted leading-snug pt-2 border-t border-card">
+            <span class="font-heading font-semibold text-main">แก้ไขล่าสุด:</span><br>${esc(updatedLabel)}
+          </div>`;
+      }
+      const footerUpd = document.getElementById('footer-last-updated');
+      if (footerUpd) {
+        footerUpd.textContent = `อัปเดตข้อมูลล่าสุด: ${updatedLabel} • ผู้เข้าชม ${visitInfo.total.toLocaleString()} ครั้ง`;
+      }
+
       const bTh = document.getElementById('lang-btn-th');
       const bEn = document.getElementById('lang-btn-en');
       if (bTh && bEn) {
@@ -1704,7 +1741,141 @@
       }
     }
 
-        function renderHomeView() {
+        function getVisitStats() {
+      const todayKey = new Date().toISOString().slice(0, 10);
+      const base = Number(STATE.stats?.baseVisits) || 0;
+      let stored = { localTotal: 0, todayDate: todayKey, todayCount: 0 };
+      try {
+        const raw = localStorage.getItem('bhsp_visit_counter_v1');
+        if (raw) stored = { ...stored, ...JSON.parse(raw) };
+      } catch (e) {}
+      if (!sessionStorage.getItem('bhsp_visit_counted')) {
+        sessionStorage.setItem('bhsp_visit_counted', '1');
+        stored.localTotal = (Number(stored.localTotal) || 0) + 1;
+        if (stored.todayDate === todayKey) {
+          stored.todayCount = (Number(stored.todayCount) || 0) + 1;
+        } else {
+          stored.todayDate = todayKey;
+          stored.todayCount = 1;
+        }
+        try { localStorage.setItem('bhsp_visit_counter_v1', JSON.stringify(stored)); } catch (e) {}
+      }
+      return {
+        total: base + (Number(stored.localTotal) || 1),
+        today: stored.todayDate === todayKey ? (Number(stored.todayCount) || 1) : 1
+      };
+    }
+
+    function getYtId(url) {
+      if (!url) return '';
+      const m = String(url).match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : '';
+    }
+
+    function openVideoModal(title, url, desc = '') {
+      const ytId = getYtId(url);
+      const playerHtml = ytId
+        ? `<div class="aspect-video w-full rounded-xl overflow-hidden bg-black mb-3"><iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1" class="w-full h-full border-0" allow="autoplay; fullscreen" allowfullscreen></iframe></div>`
+        : `<div class="p-6 rounded-xl bg-[#F6F7F9] text-center mb-3"><a href="${esc(url)}" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-primary text-white text-xs font-heading font-semibold">เปิดรับชมวิดีโอภายนอก ↗</a></div>`;
+      openGlobalModal(title, `${playerHtml}${desc ? `<p class="text-sm text-muted leading-relaxed">${esc(desc)}</p>` : ''}`);
+    }
+
+    function openActivityModal(id) {
+      const a = (STATE.newsModule.activities || []).find(x => x.id === id);
+      if (!a) return;
+      const gallery = (a.galleryUrls || []).filter(Boolean);
+      const galleryHtml = gallery.length
+        ? `<div class="mt-4 pt-3 border-t border-card">
+             <div class="font-heading font-semibold text-xs text-primary mb-2">ภาพบรรยากาศเพิ่มเติม (${gallery.length} ภาพ)</div>
+             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+               ${gallery.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener" class="block rounded-xl overflow-hidden border border-card"><img src="${esc(u)}" class="w-full h-24 object-cover hover:scale-105 transition" /></a>`).join('')}
+             </div>
+           </div>`
+        : '';
+      openGlobalModal(a.title, `
+        <img src="${esc(a.imageUrl || makeSvgDataUrl(a.title))}" class="w-full max-h-72 object-cover rounded-xl mb-3 bg-soft" />
+        <div class="text-xs text-primary font-heading font-semibold mb-2">${esc(a.album \vert{}\vert{} 'กิจกรรมนักเรียน')} • ${esc(a.date)}</div>
+        <div class="hybrid-preview text-sm leading-relaxed">${sanitizeHtml(a.html || `<p>${esc(a.desc || '')}</p>`)}</div>
+        ${galleryHtml}
+      `);
+    }
+
+    let activeHomePrTab = 'news';
+    function setHomePrTab(tab) {
+      activeHomePrTab = tab;
+      const box = document.getElementById('home-pr-body');
+      if (box) box.innerHTML = buildHomePrTabBody();
+      document.querySelectorAll('[data-home-pr-tab]').forEach(btn => {
+        const on = btn.getAttribute('data-home-pr-tab') === tab;
+        btn.className = on
+          ? 'px-3 py-1.5 rounded-lg text-xs font-heading font-semibold bg-primary text-white shadow-xs transition'
+          : 'px-3 py-1.5 rounded-lg text-xs font-heading font-semibold bg-[#F6F7F9] text-muted hover:bg-soft hover:text-primary transition';
+      });
+    }
+
+    function buildHomePrTabBody() {
+      if (activeHomePrTab === 'newsletters') {
+        const list = (STATE.newsModule.newsletters || []).slice(0, 3);
+        return list.length ? `<div class="grid grid-cols-1 md:grid-cols-3 gap-4">${list.map(nl => `
+          <div class="rounded-xl border border-card overflow-hidden bg-white school-card-hover flex flex-col justify-between">
+            <div>
+              <img src="${esc(nl.imageUrl || makeSvgDataUrl(nl.issue || 'จดหมายข่าว'))}" class="w-full h-36 object-cover bg-soft" />
+              <div class="p-3.5">
+                <div class="text-[11px] font-heading font-semibold text-primary mb-1">${esc(nl.issue)} ${nl.date ? '• ' + esc(nl.date) : ''}</div>
+                <h3 class="font-heading font-semibold text-sm text-main line-clamp-2">${esc(nl.title)}</h3>
+              </div>
+            </div>
+            <div class="px-3.5 pb-3">
+              <a href="${esc(nl.url || '#')}" target="_blank" rel="noopener" class="text-xs font-heading font-semibold text-primary hover:underline">เปิดอ่านฉบับนี้ →</a>
+            </div>
+          </div>`).join('')}</div>` : '<p class="text-xs text-muted text-center py-6">ยังไม่มีจดหมายข่าว</p>';
+      }
+      if (activeHomePrTab === 'videos') {
+        const list = (STATE.newsModule.videos || []).slice(0, 3);
+        return list.length ? `<div class="grid grid-cols-1 md:grid-cols-3 gap-4">${list.map(v => {
+          const ytId = getYtId(v.url);
+          const thumb = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : makeSvgDataUrl('วิดีโอโรงเรียน');
+          return `
+            <div onclick="openVideoModal('${esc(v.title)}','${esc(v.url)}','${esc(v.description || '')}')" class="cursor-pointer rounded-xl border border-card overflow-hidden bg-white school-card-hover group">
+              <div class="relative h-36 bg-black overflow-hidden">
+                <img src="${esc(thumb)}" class="w-full h-full object-cover opacity-90 group-hover:scale-105 transition" />
+                <div class="absolute inset-0 flex items-center justify-center">
+                  <span class="w-11 h-11 rounded-full bg-primary/90 text-white flex items-center justify-center shadow-lg">▶</span>
+                </div>
+              </div>
+              <div class="p-3.5">
+                <div class="text-[11px] text-muted mb-1">${esc(v.date || 'วิดีโอเผยแพร่')}</div>
+                <h3 class="font-heading font-semibold text-sm text-main line-clamp-2">${esc(v.title)}</h3>
+              </div>
+            </div>`;
+        }).join('')}</div>` : '<p class="text-xs text-muted text-center py-6">ยังไม่มีวิดีโอเผยแพร่</p>';
+      }
+      if (activeHomePrTab === 'activities') {
+        const list = (STATE.newsModule.activities || []).slice(0, 3);
+        return list.length ? `<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">${list.map(a => ` <div onclick="openActivityModal('${esc(a.id)}')" class="cursor-pointer rounded-xl overflow-hidden border border-card school-card-hover bg-white"> <img src="${esc(a.imageUrl \vert{}\vert{} makeSvgDataUrl(a.title))}" class="w-full h-36 object-cover bg-soft" /> <div class="p-3.5"> <div class="text-[11px] text-primary font-heading font-semibold mb-1">${esc(a.date)} ${(a.galleryUrls?.length) ? `• +${a.galleryUrls.length} ภาพ` : ''}</div>
+              <h3 class="font-heading font-semibold text-sm text-main line-clamp-2">${esc(a.title)}</h3>
+            </div>
+          </div>`).join('')}</div>` : '<p class="text-xs text-muted text-center py-6">ยังไม่มีภาพกิจกรรม</p>';
+      }
+      // ค่าเริ่มต้น: ข่าวประชาสัมพันธ์ (เรียงข่าวปักหมุดขึ้นก่อน)
+      const list = [...(STATE.newsModule.news || [])].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)).slice(0, 3);
+      return list.length ? `<div class="grid grid-cols-1 md:grid-cols-3 gap-4">${list.map(n => `
+        <article onclick="openNewsReader('${esc(n.id)}')" class="cursor-pointer rounded-xl border border-card overflow-hidden school-card-hover bg-white flex flex-col justify-between">
+          <div>
+            <img src="${esc(n.imageUrl || makeSvgDataUrl(n.category || 'ข่าว'))}" alt="${esc(n.title)}" class="w-full h-36 object-cover bg-soft" />
+            <div class="p-3.5">
+              <div class="flex justify-between text-[11px] mb-1.5">
+                <span class="text-primary font-heading font-semibold">${n.pinned ? '📌 ' : ''}${esc(n.category)}</span>
+                <span class="text-muted">${esc(n.date)}</span>
+              </div>
+              <h3 class="font-heading font-semibold text-sm text-main line-clamp-2">${esc(n.title)}</h3>
+            </div>
+          </div>
+          <div class="px-3.5 pb-3 text-xs font-heading font-semibold text-primary">${tUI('readMore')}</div>
+        </article>`).join('')}</div>` : '<p class="text-xs text-muted text-center py-6">ยังไม่มีข่าวประชาสัมพันธ์</p>';
+    }
+
+    function renderHomeView() {
       const news = STATE.newsModule.news.slice(0, 3);
       const acts = STATE.newsModule.activities.slice(0, 3);
       const pollTotal = STATE.comm.poll.options.reduce((s, o) => s + Number(o.votes || 0), 0) || 1;
@@ -1733,25 +1904,27 @@
               <button type="button" id="home-vision-toggle" onclick="toggleHomeVision()" class="text-xs font-heading font-semibold text-primary hover:underline">อ่านฉบับเต็ม ↓</button>
             </div>
           </div>`,
-        news: `
-          <div class="school-card p-5">
-            <div class="flex items-center justify-between pb-3 mb-4 border-b border-card">
-              <h2 class="font-heading font-bold text-base text-main flex items-center gap-2"><span class="w-1.5 h-5 rounded-full bg-primary inline-block"></span>${tUI('latestNews')}</h2>
+                news: `
+          <div class="school-card p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-card">
+              <h2 class="font-heading font-bold text-base text-main flex items-center gap-2">
+                <span class="w-1.5 h-5 rounded-full bg-primary inline-block"></span>
+                ศูนย์ประชาสัมพันธ์และสื่อเผยแพร่
+              </h2>
               <button type="button" onclick="navigatePublic('news')" class="text-xs font-heading font-semibold text-primary hover:underline">${tUI('viewAll')}</button>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              ${news.map(n => `
-                <article onclick="openNewsReader('${n.id}')" class="cursor-pointer rounded-xl border border-card overflow-hidden school-card-hover bg-white flex flex-col justify-between">
-                  <div>
-                    <img src="${esc(n.imageUrl)}" alt="${esc(n.title)}" class="w-full h-36 object-cover bg-soft" />
-                    <div class="p-3.5">
-                      <div class="flex justify-between text-[11px] mb-1.5"><span class="text-primary font-heading font-semibold">${esc(n.category)}</span><span class="text-muted">${esc(n.date)}</span></div>
-                      <h3 class="font-heading font-semibold text-sm text-main line-clamp-2">${esc(n.title)}</h3>
-                    </div>
-                  </div>
-                  <div class="px-3.5 pb-3 text-xs font-heading font-semibold text-primary">${tUI('readMore')}</div>
-                </article>`).join('')}
+            <div class="flex flex-wrap gap-1.5 mb-4">
+              ${[
+                ['news', 'ข่าวประชาสัมพันธ์'],
+                ['newsletters', 'จดหมายข่าว'],
+                ['videos', 'วิดีโอโรงเรียน'],
+                ['activities', 'ภาพกิจกรรม']
+              ].map(([id, lbl]) => `
+                <button type="button" data-home-pr-tab="${id}" onclick="setHomePrTab('${id}')"
+                  class="px-3 py-1.5 rounded-lg text-xs font-heading font-semibold transition ${activeHomePrTab === id ? 'bg-primary text-white shadow-xs' : 'bg-[#F6F7F9] text-muted hover:bg-soft hover:text-primary'}">${lbl}</button>
+              `).join('')}
             </div>
+            <div id="home-pr-body">${buildHomePrTabBody()}</div>
           </div>`,
         activities: `
           <div class="school-card p-5">
@@ -1761,12 +1934,15 @@
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
               ${acts.map(a => `
-                <div onclick="openLightbox('${esc(a.title)}','${esc(a.imageUrl)}','${esc(a.desc)}')" class="cursor-pointer rounded-xl overflow-hidden border border-card school-card-hover">
-                  <img src="${esc(a.imageUrl)}" alt="${esc(a.title)}" class="w-full h-32 object-cover bg-soft" />
-                  <div class="p-3"><div class="text-[11px] text-primary font-heading font-medium">${esc(a.album)}</div><h3 class="font-heading font-semibold text-xs sm:text-sm text-main truncate">${esc(a.title)}</h3></div>
+                <div onclick="openActivityModal('${esc(a.id)}')" class="cursor-pointer rounded-xl overflow-hidden border border-card school-card-hover bg-white">
+                  <img src="${esc(a.imageUrl || makeSvgDataUrl(a.title))}" alt="${esc(a.title)}" class="w-full h-32 object-cover bg-soft" />
+                  <div class="p-3">
+                    <div class="text-[11px] text-primary font-heading font-medium">${esc(a.date)}</div>
+                    <h3 class="font-heading font-semibold text-xs sm:text-sm text-main truncate">${esc(a.title)}</h3>
+                  </div>
                 </div>`).join('')}
             </div>
-          </div>`,
+          </div>`,  
         poll: `
           <div class="school-card p-5 sm:p-6">
             <h3 class="font-heading font-bold text-sm text-main mb-2">${tUI('poll')}</h3>
@@ -2069,34 +2245,125 @@
       }
     }
 
+        let activeNewsTab = 'news';
+    let selectedNewsCat = 'all';
+
+    function setNewsHubTab(tab) {
+      activeNewsTab = tab;
+      renderPublicCenter();
+    }
+    function setNewsCatFilter(cat) {
+      selectedNewsCat = cat;
+      renderPublicCenter();
+    }
+
     function renderNewsView() {
-      return `
-        <div class="school-card p-6">
-          <h1 class="font-heading font-bold text-2xl text-main mb-4">ข่าวประชาสัมพันธ์และจดหมายข่าว</h1>
+      const allNews = [...(STATE.newsModule.news || [])].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+      const cats = [...new Set(allNews.map(n => n.category).filter(Boolean))];
+      const filteredNews = selectedNewsCat === 'all' ? allNews : allNews.filter(n => n.category === selectedNewsCat);
+      const newsletters = STATE.newsModule.newsletters || [];
+      const videos = STATE.newsModule.videos || [];
+
+      let contentHtml = '';
+      if (activeNewsTab === 'newsletters') {
+        contentHtml = newsletters.length ? `
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            ${STATE.newsModule.news.map(n => `
-              <article onclick="openNewsReader('${n.id}')" class="cursor-pointer rounded-xl border border-card overflow-hidden school-card-hover">
-                <img src="${esc(n.imageUrl)}" class="w-full h-40 object-cover" />
+            ${newsletters.map(nl => `
+              <div class="rounded-2xl border border-card overflow-hidden bg-white school-card-hover flex flex-col justify-between">
+                <div>
+                  <img src="${esc(nl.imageUrl || makeSvgDataUrl(nl.issue || 'จดหมายข่าว'))}" class="w-full h-44 object-cover bg-soft" />
+                  <div class="p-4">
+                    <div class="text-xs font-heading font-semibold text-primary mb-1">${esc(nl.issue)} ${nl.date ? '• ' + esc(nl.date) : ''}</div>
+                    <h2 class="font-heading font-bold text-sm text-main mb-1">${esc(nl.title)}</h2>
+                    <div class="text-xs text-muted line-clamp-2 hybrid-preview">${sanitizeHtml(nl.html || '')}</div>
+                  </div>
+                </div>
+                <div class="px-4 pb-4">
+                  <a href="${esc(nl.url || '#')}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-soft text-primary text-xs font-heading font-semibold hover:bg-primary hover:text-white transition">เปิดอ่านจดหมายข่าว →</a>
+                </div>
+              </div>`).join('')}
+          </div>` : '<p class="text-sm text-muted text-center py-8">ยังไม่มีจดหมายข่าว</p>';
+      } else if (activeNewsTab === 'videos') {
+        contentHtml = videos.length ? `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${videos.map(v => {
+              const ytId = getYtId(v.url);
+              const thumb = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : makeSvgDataUrl('วิดีโอโรงเรียน');
+              return `
+                <div onclick="openVideoModal('${esc(v.title)}','${esc(v.url)}','${esc(v.description || '')}')" class="cursor-pointer rounded-2xl border border-card overflow-hidden bg-white school-card-hover group">
+                  <div class="relative aspect-video bg-black overflow-hidden">
+                    <img src="${esc(thumb)}" class="w-full h-full object-cover opacity-90 group-hover:scale-105 transition" />
+                    <div class="absolute inset-0 flex items-center justify-center">
+                      <span class="w-12 h-12 rounded-full bg-primary/90 text-white flex items-center justify-center shadow-lg text-lg">▶</span>
+                    </div>
+                  </div>
+                  <div class="p-4">
+                    <div class="text-xs text-muted mb-1">${esc(v.date || 'วิดีโอเผยแพร่')}</div>
+                    <h2 class="font-heading font-bold text-sm text-main">${esc(v.title)}</h2>
+                    ${v.description ? `<p class="text-xs text-muted mt-1 line-clamp-2">${esc(v.description)}</p>` : ''}
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>` : '<p class="text-sm text-muted text-center py-8">ยังไม่มีวิดีโอเผยแพร่</p>';
+      } else {
+        contentHtml = `
+          <div class="flex flex-wrap gap-2 mb-4">
+            <button type="button" onclick="setNewsCatFilter('all')" class="px-3 py-1 rounded-full text-xs font-heading font-semibold ${selectedNewsCat === 'all' ? 'bg-primary text-white' : 'bg-[#F6F7F9] text-muted hover:text-primary'}">ทั้งหมด (${allNews.length})</button>
+            ${cats.map(c => `<button type="button" onclick="setNewsCatFilter('${esc(c)}')" class="px-3 py-1 rounded-full text-xs font-heading font-semibold ${selectedNewsCat === c ? 'bg-primary text-white' : 'bg-[#F6F7F9] text-muted hover:text-primary'}">${esc(c)}</button>`).join('')}
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${filteredNews.map(n => `
+              <article onclick="openNewsReader('${esc(n.id)}')" class="cursor-pointer rounded-2xl border border-card overflow-hidden school-card-hover bg-white">
+                <img src="${esc(n.imageUrl || makeSvgDataUrl(n.category || 'ข่าว'))}" class="w-full h-44 object-cover bg-soft" />
                 <div class="p-4">
-                  <div class="flex justify-between text-xs mb-1"><span class="text-primary font-heading font-semibold">${esc(n.category)}</span><span class="text-muted">${esc(n.date)}</span></div>
-                  <h2 class="font-heading font-bold text-sm mb-1">${esc(n.title)}</h2>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="text-primary font-heading font-semibold">${n.pinned ? '📌 ' : ''}${esc(n.category)}</span>
+                    <span class="text-muted">${esc(n.date)}</span>
+                  </div>
+                  <h2 class="font-heading font-bold text-sm text-main mb-1">${esc(n.title)}</h2>
                   <p class="text-xs text-muted line-clamp-2">${esc(n.excerpt)}</p>
                 </div>
-              </article>`).join('')}
+              </article>`).join('') || '<p class="text-sm text-muted text-center py-8 col-span-2">ไม่พบข่าวในหมวดหมู่นี้</p>'}
+          </div>`;
+      }
+
+      return `
+        <div class="school-card p-5 sm:p-7 space-y-5">
+          <div class="border-b border-card pb-4">
+            <h1 class="font-heading font-bold text-xl sm:text-2xl text-main">ศูนย์ข่าวสารและประชาสัมพันธ์</h1>
+            <p class="text-xs sm:text-sm text-muted mt-1">ติดตามข่าวประชาสัมพันธ์ จดหมายข่าว และสื่อวิดีทัศน์ของโรงเรียน</p>
           </div>
+          <div class="flex flex-wrap gap-2">
+            ${[
+              ['news', `ข่าวประชาสัมพันธ์ (${allNews.length})`],
+              ['newsletters', `จดหมายข่าว (${newsletters.length})`],
+              ['videos', `คลังวิดีโอ (${videos.length})`]
+            ].map(([id, lbl]) => `
+              <button type="button" onclick="setNewsHubTab('${id}')"
+                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-heading font-semibold transition ${activeNewsTab === id ? 'bg-primary text-white shadow-xs' : 'bg-[#F6F7F9] text-muted hover:bg-soft hover:text-primary'}">${lbl}</button>
+            `).join('')}
+          </div>
+          <div>${contentHtml}</div>
         </div>`;
     }
 
     function renderActivitiesView() {
+      const list = STATE.newsModule.activities || [];
       return `
-        <div class="school-card p-6">
-          <h1 class="font-heading font-bold text-2xl text-main mb-4">ภาพกิจกรรมโรงเรียน</h1>
+        <div class="school-card p-5 sm:p-7 space-y-5">
+          <div class="border-b border-card pb-4">
+            <h1 class="font-heading font-bold text-xl sm:text-2xl text-main">ภาพกิจกรรมโรงเรียน</h1>
+            <p class="text-xs sm:text-sm text-muted mt-1">คลิกที่แต่ละกิจกรรมเพื่ออ่านรายละเอียดและดูภาพบรรยากาศทั้งหมด</p>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-            ${STATE.newsModule.activities.map(a => `
-              <div onclick="openLightbox('${esc(a.title)}','${esc(a.imageUrl)}','${esc(a.desc)}')" class="cursor-pointer rounded-xl border border-card overflow-hidden school-card-hover">
-                <img src="${esc(a.imageUrl)}" class="w-full h-36 object-cover" />
-                <div class="p-3"><div class="text-[11px] text-primary font-heading font-semibold">${esc(a.album)} • ${esc(a.date)}</div><h3 class="font-heading font-bold text-sm">${esc(a.title)}</h3></div>
-              </div>`).join('')}
+            ${list.map(a => `
+              <div onclick="openActivityModal('${esc(a.id)}')" class="cursor-pointer rounded-2xl border border-card overflow-hidden school-card-hover bg-white">
+                <img src="${esc(a.imageUrl || makeSvgDataUrl(a.title))}" class="w-full h-40 object-cover bg-soft" />
+                <div class="p-3.5">
+                  <div class="text-[11px] text-primary font-heading font-semibold">${esc(a.date)} ${a.galleryUrls?.length ? `• +${a.galleryUrls.length} ภาพ` : ''}</div>
+                  <h3 class="font-heading font-bold text-sm text-main mt-0.5 line-clamp-2">${esc(a.title)}</h3>
+                </div>
+              </div>`).join('') || '<p class="text-sm text-muted text-center py-8 col-span-3">ยังไม่มีภาพกิจกรรม</p>'}
           </div>
         </div>`;
     }
