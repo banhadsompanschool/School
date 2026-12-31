@@ -365,6 +365,9 @@
             <!-- Director Card (Default TOP of Right Column) -->
             <div id="pub-right-director"></div>
 
+            <!-- Calendar Card (เหนือข้อมูลติดต่อโรงเรียน) -->
+            <div id="pub-right-calendar" class="school-card p-4"></div>
+
             <!-- Contact Card -->
             <div id="pub-right-contact" class="school-card p-4"></div>
 
@@ -520,112 +523,119 @@
   <!-- =========================================================================
        2. STANDALONE FULL-PAGE COMPLAINT CENTER (#complaint)
        ========================================================================= -->
-  <div id="complaint-view" class="hidden min-h-screen bg-[#F6F7F9] flex-col">
+    <div id="complaint-view" class="hidden min-h-screen bg-[#F6F7F9] flex-col">
     <header class="bg-white border-b border-card sticky top-0 z-30 shadow-xs">
-      <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <div class="site-container h-16 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div id="complaint-logo-box" class="w-9 h-9 rounded-full bg-soft border border-card flex items-center justify-center shrink-0 overflow-hidden"></div>
+          <div id="complaint-logo-box" class="w-10 h-10 rounded-full bg-soft border border-card flex items-center justify-center shrink-0 overflow-hidden"></div>
           <div class="min-w-0">
             <h1 class="font-heading font-bold text-sm sm:text-base text-main truncate">ศูนย์รับเรื่องร้องเรียนและแจ้งเบาะแส</h1>
-            <p class="text-[11px] text-muted truncate">โรงเรียนบ้านหาดส้มแป้น • ปกปิดข้อมูลผู้แจ้งเป็นความลับ</p>
+            <p class="text-[11px] text-muted truncate">โรงเรียนบ้านหาดส้มแป้น • ปกปิดข้อมูลผู้แจ้งเป็นความลับ 100%</p>
           </div>
         </div>
         <button type="button" onclick="navigatePublic('home')"
-          class="px-3.5 py-2 rounded-xl bg-soft text-primary font-heading text-xs font-semibold hover:bg-primary hover:text-white transition shrink-0">
+          class="px-4 py-2 rounded-xl bg-soft text-primary font-heading text-xs font-semibold hover:bg-primary hover:text-white transition shrink-0">
           ← กลับหน้าเว็บไซต์หลัก
         </button>
       </div>
     </header>
 
-    <main class="flex-1 py-6 px-4">
-      <div class="max-w-4xl mx-auto space-y-5">
-        <div class="school-card p-5">
-          <h2 class="font-heading font-bold text-base text-main mb-3">1. เลือกประเภทเรื่องร้องเรียน</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <button type="button" id="c-tab-corruption" onclick="setComplaintType('corruption')"
-              class="p-4 rounded-2xl border-2 border-[#A62C2B] bg-[#FDF4F4] text-left transition flex items-start gap-3">
-              <div class="w-10 h-10 rounded-xl bg-[#A62C2B] text-white flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+    <main class="flex-1 py-6">
+      <div class="site-container">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- ฝั่งซ้าย: เลือกประเภท + มาตรการคุ้มครองสิทธิผู้ร้องเรียน -->
+          <div class="lg:col-span-5 space-y-5 lg:sticky lg:top-22">
+            <div class="school-card p-5 sm:p-6">
+              <h2 class="font-heading font-bold text-base text-main mb-3">1. เลือกประเภทเรื่องร้องเรียน</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+                <button type="button" id="c-tab-corruption" onclick="setComplaintType('corruption')"
+                  class="p-4 rounded-2xl border-2 border-[#A62C2B] bg-[#FDF4F4] text-left transition flex items-start gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-[#A62C2B] text-white flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                  </div>
+                  <div>
+                    <div class="font-heading font-bold text-sm text-[#A62C2B]">ร้องเรียนทุจริต</div>
+                    <div class="text-xs text-muted mt-0.5">แจ้งเบาะแสการทุจริต หรือการปฏิบัติหน้าที่โดยมิชอบ</div>
+                  </div>
+                </button>
+                <button type="button" id="c-tab-general" onclick="setComplaintType('general')"
+                  class="p-4 rounded-2xl border-2 border-card bg-white hover:border-[#A62C2B]/40 text-left transition flex items-start gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-[#F6F7F9] text-main flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                  </div>
+                  <div>
+                    <div class="font-heading font-bold text-sm text-main">ร้องเรียนทั่วไป</div>
+                    <div class="text-xs text-muted mt-0.5">แจ้งปัญหาการให้บริการ สภาพแวดล้อม หรือข้อเสนอแนะ</div>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- หมายเหตุการคุ้มครองสิทธิผู้ร้องเรียน -->
+            <div class="school-card p-5 sm:p-6 border-l-4 border-l-[#A62C2B] bg-[#FFFDFD]">
+              <h3 class="font-heading font-bold text-sm text-[#A62C2B] mb-2">หมายเหตุการคุ้มครองสิทธิผู้ร้องเรียน</h3>
+              <p class="font-body text-sm text-main leading-relaxed text-justify">
+                เพื่อเป็นการคุ้มครองสิทธิของผู้ร้องเรียน โรงเรียนบ้านหาดส้มแป้น จะปกปิดชื่อ ที่อยู่ หรือข้อมูลใดๆ ที่สามารถระบุตัวผู้ร้องเรียนหรือผู้ให้ข้อมูลได้ และเก็บข้อมูลของผู้ร้องเรียนหรือผู้ให้ข้อมูลไว้เป็นความลับ โดยจำกัดเฉพาะผู้ที่มีหน้าที่รับผิดชอบในการดำเนินการตรวจสอบเรื่องร้องเรียนเท่านั้น ที่สามารถเข้าถึงข้อมูลดังกล่าวได้ ในกรณีที่มีการร้องเรียน โรงเรียนบ้านหาดส้มแป้น จะกำหนดมาตรการคุ้มครองผู้แจ้งเบาะแสหรือผู้ร้องเรียน พยาน และบุคคลที่ให้ข้อมูลในการสืบสวนหาข้อเท็จจริงไม่ได้ได้รับความเดือดร้อน อันตรายใดๆ หรือความไม่ชอบธรรม อันเกิดมาจากการแจ้งเบาะแส การร้องเรียน การเป็นพยาน หรือการให้ข้อมูล ทั้งนี้ ผู้ได้รับข้อมูลจากการปฏิบัติหน้าที่ที่เกี่ยวข้องกับเรื่องร้องเรียน มีหน้าที่เก็บรักษาข้อมูล ข้อร้องเรียนและเอกสารหลักฐานของผู้ร้องเรียนและผู้ให้ข้อมูลไว้เป็นความลับ ห้ามเปิดเผยข้อมูลแก่บุคคลอื่นที่ไม่มีหน้าที่เกี่ยวข้อง เว้นแต่เป็นการเปิดเผยตามหน้าที่ กฎหมายกำหนด
+              </p>
+            </div>
+          </div>
+
+          <!-- ฝั่งขวา: ฟอร์มกรอกรายละเอียด -->
+          <form id="complaint-form" onsubmit="submitComplaint(event)" class="lg:col-span-7 school-card p-5 sm:p-7 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-card">
+              <h2 class="font-heading font-bold text-base sm:text-lg text-main">2. กรอกรายละเอียดเรื่องร้องเรียน</h2>
+              <span id="c-type-badge" class="px-3 py-1 rounded-full text-xs font-heading font-semibold bg-[#FDF4F4] text-[#A62C2B]">ประเภท: ร้องเรียนทุจริต</span>
+            </div>
+
+            <label class="flex items-center gap-3 p-3.5 rounded-xl bg-[#F6F7F9] border border-card cursor-pointer">
+              <input id="c-anon" type="checkbox" onchange="document.getElementById('c-id-fields').classList.toggle('hidden', this.checked)" class="w-4 h-4 accent-[#A62C2B]" />
+              <div>
+                <div class="font-heading text-sm font-semibold text-main">ส่งเรื่องแบบไม่ระบุตัวตน</div>
+                <div class="text-xs text-muted">ซ่อนช่องกรอกชื่อ เบอร์โทรศัพท์ และอีเมลของคุณ</div>
+              </div>
+            </label>
+
+            <div id="c-id-fields" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block font-heading text-xs font-semibold mb-1">ชื่อ-นามสกุล</label>
+                <input id="c-name" type="text" placeholder="ระบุชื่อ-นามสกุล" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-card focus:outline-none focus:border-[#A62C2B]" />
               </div>
               <div>
-                <div class="font-heading font-bold text-sm text-[#A62C2B]">ร้องเรียนทุจริต</div>
-                <div class="text-xs text-muted mt-0.5">แจ้งเบาะแสการทุจริต หรือการปฏิบัติหน้าที่โดยมิชอบ</div>
-              </div>
-            </button>
-            <button type="button" id="c-tab-general" onclick="setComplaintType('general')"
-              class="p-4 rounded-2xl border-2 border-card bg-white hover:border-[#A62C2B]/40 text-left transition flex items-start gap-3">
-              <div class="w-10 h-10 rounded-xl bg-[#F6F7F9] text-main flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                <label class="block font-heading text-xs font-semibold mb-1">เบอร์โทรศัพท์</label>
+                <input id="c-phone" type="tel" placeholder="08x-xxx-xxxx" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-card focus:outline-none focus:border-[#A62C2B]" />
               </div>
               <div>
-                <div class="font-heading font-bold text-sm text-main">ร้องเรียนทั่วไป</div>
-                <div class="text-xs text-muted mt-0.5">แจ้งปัญหาการให้บริการ สภาพแวดล้อม หรือข้อเสนอแนะ</div>
+                <label class="block font-heading text-xs font-semibold mb-1">อีเมล</label>
+                <input id="c-email" type="email" placeholder="example@email.com" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-card focus:outline-none focus:border-[#A62C2B]" />
               </div>
-            </button>
-          </div>
+            </div>
+
+            <div>
+              <label class="block font-heading text-xs font-semibold mb-1">หัวข้อเรื่อง <span class="text-[#A62C2B]">*</span></label>
+              <input id="c-subject" type="text" required maxlength="160" placeholder="ระบุหัวข้อเรื่องร้องเรียน" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-card focus:outline-none focus:border-[#A62C2B]" />
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="font-heading text-xs font-semibold">รายละเอียดเหตุการณ์ <span class="text-[#A62C2B]">*</span></label>
+                <span id="c-counter" class="text-xs font-heading text-muted">0 / 2,000 ตัวอักษร</span>
+              </div>
+              <textarea id="c-details" rows="7" required maxlength="2000"
+                oninput="document.getElementById('c-counter').textContent = this.value.length.toLocaleString() + ' / 2,000 ตัวอักษร'"
+                placeholder="กรุณาระบุรายละเอียดเหตุการณ์ วัน เวลา สถานที่ (สูงสุด 2,000 ตัวอักษร)"
+                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-card focus:outline-none focus:border-[#A62C2B]"></textarea>
+            </div>
+
+            <div class="flex justify-end gap-2.5 pt-2">
+              <button type="button" onclick="navigatePublic('home')" class="px-5 py-2.5 rounded-xl border border-card text-sm font-heading text-muted hover:bg-[#F6F7F9]">ยกเลิก</button>
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#A62C2B] hover:bg-[#7A1C1B] text-white text-sm font-heading font-semibold shadow-sm">ส่งเรื่องร้องเรียน</button>
+            </div>
+          </form>
         </div>
-
-        <!-- Verbatim Protection Notice -->
-        <div class="school-card p-5 border-l-4 border-l-[#A62C2B] bg-[#FFFDFD]">
-          <h3 class="font-heading font-bold text-sm text-[#A62C2B] mb-2">หมายเหตุการคุ้มครองสิทธิผู้ร้องเรียน</h3>
-          <p class="font-body text-sm text-main leading-relaxed text-justify">
-            เพื่อเป็นการคุ้มครองสิทธิของผู้ร้องเรียน โรงเรียนบ้านหาดส้มแป้น จะปกปิดชื่อ ที่อยู่ หรือข้อมูลใดๆ ที่สามารถระบุตัวผู้ร้องเรียนหรือผู้ให้ข้อมูลได้ และเก็บข้อมูลของผู้ร้องเรียนหรือผู้ให้ข้อมูลไว้เป็นความลับ โดยจำกัดเฉพาะผู้ที่มีหน้าที่รับผิดชอบในการดำเนินการตรวจสอบเรื่องร้องเรียนเท่านั้น ที่สามารถเข้าถึงข้อมูลดังกล่าวได้ ในกรณีที่มีการร้องเรียน โรงเรียนบ้านหาดส้มแป้น จะกำหนดมาตรการคุ้มครองผู้แจ้งเบาะแสหรือผู้ร้องเรียน พยาน และบุคคลที่ให้ข้อมูลในการสืบสวนหาข้อเท็จจริงไม่ได้ได้รับความเดือดร้อน อันตรายใดๆ หรือความไม่ชอบธรรม อันเกิดมาจากการแจ้งเบาะแส การร้องเรียน การเป็นพยาน หรือการให้ข้อมูล ทั้งนี้ ผู้ได้รับข้อมูลจากการปฏิบัติหน้าที่ที่เกี่ยวข้องกับเรื่องร้องเรียน มีหน้าที่เก็บรักษาข้อมูล ข้อร้องเรียนและเอกสารหลักฐานของผู้ร้องเรียนและผู้ให้ข้อมูลไว้เป็นความลับ ห้ามเปิดเผยข้อมูลแก่บุคคลอื่นที่ไม่มีหน้าที่เกี่ยวข้อง เว้นแต่เป็นการเปิดเผยตามหน้าที่ กฎหมายกำหนด
-          </p>
-        </div>
-
-        <form id="complaint-form" onsubmit="submitComplaint(event)" class="school-card p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-card">
-            <h2 class="font-heading font-bold text-base text-main">2. กรอกรายละเอียดเรื่องร้องเรียน</h2>
-            <span id="c-type-badge" class="px-3 py-1 rounded-full text-xs font-heading font-semibold bg-[#FDF4F4] text-[#A62C2B]">ประเภท: ร้องเรียนทุจริต</span>
-          </div>
-
-          <label class="flex items-center gap-3 p-3.5 rounded-xl bg-[#F6F7F9] border border-card cursor-pointer">
-            <input id="c-anon" type="checkbox" onchange="document.getElementById('c-id-fields').classList.toggle('hidden', this.checked)" class="w-4 h-4 accent-[#A62C2B]" />
-            <div>
-              <div class="font-heading text-sm font-semibold text-main">ส่งเรื่องแบบไม่ระบุตัวตน</div>
-              <div class="text-xs text-muted">ซ่อนช่องกรอกชื่อ เบอร์โทรศัพท์ และอีเมลของคุณ</div>
-            </div>
-          </label>
-
-          <div id="c-id-fields" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block font-heading text-xs font-semibold mb-1">ชื่อ-นามสกุล</label>
-              <input id="c-name" type="text" placeholder="ระบุชื่อ-นามสกุล" class="w-full px-3 py-2 text-sm rounded-xl border border-card focus:outline-none focus:border-[#A62C2B]" />
-            </div>
-            <div>
-              <label class="block font-heading text-xs font-semibold mb-1">เบอร์โทรศัพท์</label>
-              <input id="c-phone" type="tel" placeholder="08x-xxx-xxxx" class="w-full px-3 py-2 text-sm rounded-xl border border-card focus:outline-none focus:border-[#A62C2B]" />
-            </div>
-            <div>
-              <label class="block font-heading text-xs font-semibold mb-1">อีเมล</label>
-              <input id="c-email" type="email" placeholder="example@email.com" class="w-full px-3 py-2 text-sm rounded-xl border border-card focus:outline-none focus:border-[#A62C2B]" />
-            </div>
-          </div>
-
-          <div>
-            <label class="block font-heading text-xs font-semibold mb-1">หัวข้อเรื่อง <span class="text-[#A62C2B]">*</span></label>
-            <input id="c-subject" type="text" required maxlength="160" placeholder="ระบุหัวข้อเรื่องร้องเรียน" class="w-full px-3 py-2 text-sm rounded-xl border border-card focus:outline-none focus:border-[#A62C2B]" />
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <label class="font-heading text-xs font-semibold">รายละเอียดเหตุการณ์ <span class="text-[#A62C2B]">*</span></label>
-              <span id="c-counter" class="text-xs font-heading text-muted">0 / 2,000 ตัวอักษร</span>
-            </div>
-            <textarea id="c-details" rows="5" required maxlength="2000"
-              oninput="document.getElementById('c-counter').textContent = this.value.length.toLocaleString() + ' / 2,000 ตัวอักษร'"
-              placeholder="กรุณาระบุรายละเอียดเหตุการณ์ วัน เวลา สถานที่ (สูงสุด 2,000 ตัวอักษร)"
-              class="w-full px-3 py-2 text-sm rounded-xl border border-card focus:outline-none focus:border-[#A62C2B]"></textarea>
-          </div>
-
-          <div class="flex justify-end gap-2.5 pt-2">
-            <button type="button" onclick="navigatePublic('home')" class="px-5 py-2.5 rounded-xl border border-card text-sm font-heading text-muted hover:bg-[#F6F7F9]">ยกเลิก</button>
-            <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#A62C2B] hover:bg-[#7A1C1B] text-white text-sm font-heading font-semibold shadow-sm">ส่งเรื่องร้องเรียน</button>
-          </div>
-        </form>
       </div>
     </main>
   </div>
+
 
   <!-- =========================================================================
        3. ADMIN LOGIN PAGE (#login)
@@ -1341,8 +1351,24 @@
         </div>`;
     }
 
+        function setPublicFavicon(url) {
+      let link = document.querySelector("link[rel~='icon']");
+      if (!link) {
+        link = document.createElement('link');
+        link.rel = 'icon';
+        document.head.appendChild(link);
+      }
+      if (url && url.trim()) {
+        link.href = url.trim();
+      } else {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#A62C2B" stroke="#C89B54" stroke-width="3"/><text x="32" y="40" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="700" fill="#FFF">หสป</text></svg>`;
+        link.href = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+      }
+    }
+
     function renderPublicShell() {
       applyDesignTokens();
+      setPublicFavicon(STATE.school.logoUrl);
       renderLogoInto('pub-logo-box');
       renderLogoInto('footer-logo-box');
 
@@ -1395,6 +1421,25 @@
 
       // Director Card location
       document.getElementById('pub-right-director').innerHTML = d.directorPosition === 'right-top' ? renderDirectorCardHtml() : '';
+
+            // Right Calendar (เหนือข้อมูลติดต่อโรงเรียน)
+      const calEl = document.getElementById('pub-right-calendar');
+      if (calEl) {
+        const calList = (STATE.newsModule.calendar || []).slice(0, 5);
+        calEl.innerHTML = `
+          <h3 class="font-heading font-semibold text-sm text-main flex items-center gap-2 pb-2 mb-2.5 border-b border-card">
+            <span class="w-1.5 h-4 rounded-full bg-accent inline-block"></span>${tUI('calendar')}
+          </h3>
+          <div class="space-y-2">
+            ${calList.map(c => `
+              <div class="p-2.5 rounded-xl bg-[#F6F7F9] border border-card/80 text-xs">
+                <div class="font-heading font-semibold text-primary text-[11px]">${esc(c.date)}</div>
+                <div class="font-heading font-medium text-main mt-0.5 leading-snug">${esc(c.title)}</div>
+                ${(c.place || c.location) && (c.place || c.location) !== '-' ? `<div class="text-[11px] text-muted mt-0.5">📍 ${esc(c.place || c.location)}</div>` : ''}
+              </div>
+            `).join('') || '<p class="text-xs text-muted text-center py-2">ยังไม่มีกำหนดการเร็ว ๆ นี้</p>'}
+          </div>`;
+      }
 
       // Right Contact & Footer Contact
       document.getElementById('pub-right-contact').innerHTML = `
@@ -1632,13 +1677,24 @@
         ${dirCenter}
         ${centerBlocksHtml}
 
-        <!-- Welcome & Vision -->
-        <div class="school-card p-5">
-          <h2 class="font-heading font-bold text-base text-primary mb-2">ข้อความต้อนรับและวิสัยทัศน์</h2>
-          <div class="text-sm text-main leading-relaxed hybrid-preview mb-2">${sanitizeHtml(STATE.school.welcomeHtml)}</div>
-          <p class="text-xs text-muted italic">คำขวัญ: “${esc(STATE.school.motto)}”</p>
+                <!-- Welcome & Vision (กระชับสะอาดตา พับ/กางอ่านฉบับเต็มได้) -->
+        <div class="school-card p-5 sm:p-6 border-l-4 border-l-primary relative overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <h2 class="font-heading font-bold text-base text-primary flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-accent inline-block"></span>
+              ${tUI('welcomeTitle')}
+            </h2>
+            <button type="button" onclick="navigatePublic('about')" class="text-xs font-heading font-semibold text-muted hover:text-primary transition">ข้อมูลโรงเรียนทั้งหมด →</button>
+          </div>
+          <div id="home-vision-body" class="text-sm text-main leading-relaxed hybrid-preview line-clamp-3 transition-all">${sanitizeHtml(STATE.school.welcomeHtml || STATE.school.vision)}</div>
+          <div class="mt-3 pt-3 border-t border-card flex flex-wrap items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-soft text-primary text-xs font-heading font-medium">
+              คำขวัญ: “${esc(STATE.school.motto)}”
+            </span>
+            <button type="button" id="home-vision-toggle" onclick="toggleHomeVision()" class="text-xs font-heading font-semibold text-primary hover:underline">อ่านฉบับเต็ม ↓</button>
+          </div>
         </div>
-
+        
         <!-- Latest News -->
         <div class="school-card p-5">
           <div class="flex items-center justify-between pb-3 mb-4 border-b border-card">
@@ -1675,15 +1731,8 @@
           </div>
         </div>
 
-        <!-- Calendar & Poll -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="school-card p-5">
-            <h3 class="font-heading font-bold text-sm text-main mb-3">ปฏิทินโรงเรียน</h3>
-            <div class="space-y-2">
-              ${STATE.newsModule.calendar.slice(0, 4).map(c => `<div class="p-2.5 rounded-xl bg-[#F6F7F9] text-xs"><strong class="text-primary">${esc(c.date)}</strong> — ${esc(c.title)}</div>`).join('')}
-            </div>
-          </div>
-          <div class="school-card p-5">
+              <!-- Poll -->
+          <div class="school-card p-5 sm:p-6">
             <h3 class="font-heading font-bold text-sm text-main mb-2">แบบสำรวจความคิดเห็น</h3>
             <p class="text-xs text-muted mb-3">${esc(STATE.comm.poll.question)}</p>
             <div class="space-y-2">
@@ -1713,26 +1762,123 @@
       if (opt) { opt.votes = (opt.votes || 0) + 1; saveState(); renderPublicCenter(); showToast('ขอบคุณที่ร่วมโหวตความคิดเห็นค่ะ'); }
     }
 
+    function toggleHomeVision() {
+      const body = document.getElementById('home-vision-body');
+      const btn = document.getElementById('home-vision-toggle');
+      if (!body || !btn) return;
+      const expanded = !body.classList.contains('line-clamp-3');
+      body.classList.toggle('line-clamp-3', expanded);
+      btn.textContent = expanded ? 'อ่านฉบับเต็ม ↓' : 'ย่อข้อความ ↑';
+    }
+
+
+        let activeAboutTab = 'history';
+    function setAboutTab(tab) {
+      activeAboutTab = tab;
+      renderPublicCenter();
+    }
+
     function renderAboutView() {
-      return `
-        <div class="school-card p-6 space-y-3">
-          <h1 class="font-heading font-bold text-2xl text-main">เกี่ยวกับ ${esc(STATE.school.nameTh)}</h1>
-          <p class="text-sm text-muted">คำขวัญ: “${esc(STATE.school.motto)}”</p>
-          <div class="p-4 rounded-xl bg-soft text-sm"><strong>วิสัยทัศน์:</strong> ${esc(STATE.school.vision)}</div>
-          <div class="text-sm hybrid-preview"><strong>พันธกิจ:</strong>${sanitizeHtml(STATE.school.mission)}</div>
-        </div>
-        <div class="school-card p-6">
-          <h2 class="font-heading font-bold text-lg text-main mb-3">อาคารสถานที่</h2>
+      const s = STATE.school;
+      const tabs = [
+        { id: 'history', label: 'ประวัติและข้อมูลทั่วไป' },
+        { id: 'vision', label: 'วิสัยทัศน์ พันธกิจ เป้าประสงค์' },
+        { id: 'buildings', label: `อาคารสถานที่ (${(STATE.content.buildings || []).length})` },
+        { id: 'ita', label: 'ITA และประกันคุณภาพ' }
+      ];
+
+      let tabBody = '';
+      if (activeAboutTab === 'vision') {
+        tabBody = `
+          <div class="space-y-4">
+            <div class="p-5 rounded-2xl bg-soft border border-primary/15">
+              <div class="font-heading font-bold text-sm text-primary mb-1.5">วิสัยทัศน์ (Vision)</div>
+              <div class="text-sm text-main leading-relaxed hybrid-preview">${sanitizeHtml(s.welcomeHtml || s.vision)}</div>
+            </div>
+            <div class="p-5 rounded-2xl bg-white border border-card">
+              <div class="font-heading font-bold text-sm text-primary mb-2">พันธกิจ (Mission)</div>
+              <div class="text-sm text-main leading-relaxed hybrid-preview">${sanitizeHtml(s.mission)}</div>
+            </div>
+            <div class="p-5 rounded-2xl bg-white border border-card">
+              <div class="font-heading font-bold text-sm text-primary mb-2">เป้าประสงค์ (Goals)</div>
+              <div class="text-sm text-main leading-relaxed hybrid-preview">${sanitizeHtml(s.goalsHtml || '<p class="text-muted">ยังไม่ได้กรอกเป้าประสงค์ (เพิ่มได้ที่ แอดมิน → หมวด 1 → ข้อมูลสถานศึกษา)</p>')}</div>
+            </div>
+          </div>`;
+      } else if (activeAboutTab === 'buildings') {
+        tabBody = `
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            ${STATE.content.buildings.map(b => `<div class="rounded-xl border border-card overflow-hidden"><img src="${esc(b.imageUrl)}" class="w-full h-36 object-cover"/><div class="p-3"><h3 class="font-heading font-bold text-sm">${esc(b.name)}</h3><p class="text-xs text-muted mt-1">${esc(b.desc)}</p></div></div>`).join('')}
+            ${(STATE.content.buildings || []).map(b => `
+              <div class="rounded-2xl border border-card overflow-hidden bg-white school-card-hover">
+                <img src="${esc(b.imageUrl || makeSvgDataUrl(b.name))}" alt="${esc(b.name)}" class="w-full h-44 object-cover bg-soft" />
+                <div class="p-4">
+                  <h3 class="font-heading font-bold text-sm text-main">${esc(b.name)}</h3>
+                  <div class="text-xs text-muted mt-1.5 leading-relaxed hybrid-preview">${sanitizeHtml(b.desc || b.detailHtml || '')}</div>
+                </div>
+              </div>
+            `).join('') || '<p class="text-sm text-muted text-center py-8 col-span-2">ยังไม่มีข้อมูลอาคารสถานที่</p>'}
+          </div>`;
+      } else if (activeAboutTab === 'ita') {
+        tabBody = `
+          <div class="space-y-3 text-sm">
+            ${(STATE.content.itaYears || []).map(i => `
+              <div class="p-4 rounded-xl bg-[#F6F7F9] border border-card flex flex-wrap justify-between items-center gap-2">
+                <span><strong class="text-primary">ITA ${esc(i.year)}:</strong> ${esc(i.title)}</span>
+                <a href="${esc(i.url)}" target="_blank" rel="noopener" class="px-3 py-1 rounded-lg bg-white border border-card text-xs font-heading text-primary font-semibold hover:bg-soft">เปิดดู →</a>
+              </div>
+            `).join('')}
+            ${(STATE.content.externalQa || []).map(q => `
+              <div class="p-4 rounded-xl bg-soft border border-primary/15">
+                <strong class="text-main">${esc(q.title)}</strong> — <span class="text-primary font-heading font-semibold">${esc(q.note)}</span>
+              </div>
+            `).join('')}
+          </div>`;
+      } else {
+        // แท็บแรก: ข้อมูลสำคัญ + ประวัติความเป็นมา
+        const metaCards = [
+          { label: 'คำขวัญโรงเรียน', value: s.motto },
+          { label: 'ปรัชญาโรงเรียน', value: s.philosophy },
+          { label: 'อัตลักษณ์สถานศึกษา', value: s.identity },
+          { label: 'เอกลักษณ์สถานศึกษา', value: s.uniqueness },
+          { label: 'สีประจำโรงเรียน', value: s.schoolColors || 'แดงเลือดหมู – ขาว' }
+        ].filter(x => x.value && x.value.trim());
+
+        tabBody = `
+          <div class="space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${metaCards.map(m => `
+                <div class="p-3.5 rounded-xl bg-[#F6F7F9] border border-card">
+                  <div class="text-[11px] font-heading font-semibold text-primary">${m.label}</div>
+                  <div class="text-sm font-medium text-main mt-0.5">${esc(m.value)}</div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="p-5 sm:p-6 rounded-2xl bg-white border border-card">
+              <h2 class="font-heading font-bold text-base text-primary mb-3 pb-2 border-b border-card">ประวัติความเป็นมา</h2>
+              <div class="text-sm text-main leading-relaxed hybrid-preview space-y-2">
+                ${sanitizeHtml(s.aboutHtml || '<p class="text-muted">ยังไม่ได้เพิ่มประวัติความเป็นมา (กรอกได้ที่ แอดมิน → หมวด 1 → ข้อมูลสถานศึกษา)</p>')}
+              </div>
+            </div>
+          </div>`;
+      }
+
+      return `
+        <div class="school-card p-5 sm:p-7 space-y-5">
+          <div class="border-b border-card pb-4">
+            <h1 class="font-heading font-bold text-xl sm:text-2xl text-main">เกี่ยวกับ ${esc(s.nameTh)}</h1>
+            <p class="text-xs sm:text-sm text-muted mt-1">${esc(s.affiliation)}</p>
           </div>
-        </div>
-        <div class="school-card p-6">
-          <h2 class="font-heading font-bold text-lg text-main mb-3">ITA และประกันคุณภาพภายนอก</h2>
-          <div class="space-y-2 text-sm">
-            ${STATE.content.itaYears.map(i => `<div class="p-3 rounded-xl bg-[#F6F7F9] flex justify-between items-center"><span><strong>ITA ${esc(i.year)}:</strong> ${esc(i.title)}</span><a href="${esc(i.url)}" class="text-xs font-heading text-primary font-semibold">เปิดดู →</a></div>`).join('')}
-            ${STATE.content.externalQa.map(q => `<div class="p-3 rounded-xl bg-soft"><strong>${esc(q.title)}</strong> — ${esc(q.note)}</div>`).join('')}
+
+          <!-- แท็บสลับหัวข้อย่อย ไม่ให้อาคารสถานที่ไปกองอยู่ล่างสุด -->
+          <div class="flex flex-wrap gap-2">
+            ${tabs.map(t => `
+              <button type="button" onclick="setAboutTab('${t.id}')"
+                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-heading font-semibold transition ${activeAboutTab === t.id ? 'bg-primary text-white shadow-xs' : 'bg-[#F6F7F9] text-muted hover:bg-soft hover:text-primary'}">
+                ${t.label}
+              </button>
+            `).join('')}
           </div>
+
+          <div>${tabBody}</div>
         </div>`;
     }
 
@@ -1905,24 +2051,82 @@
         </div>`;
     }
 
-    function renderContactView() {
+        function renderContactView() {
+      const approvedList = (STATE.comm.guestbook || []).filter(g => g.approved);
       return `
-        <div class="school-card p-6 space-y-3 text-sm">
-          <h1 class="font-heading font-bold text-2xl text-main">ติดต่อโรงเรียนบ้านหาดส้มแป้น</h1>
-          <p><strong>ที่อยู่:</strong> ${esc(STATE.school.address)}</p>
-          <p><strong>โทรศัพท์:</strong> ${esc(STATE.school.phone)} | <strong>อีเมล:</strong> ${esc(STATE.school.email)}</p>
-          <p><strong>เวลาทำการ:</strong> ${esc(STATE.school.officeHours)}</p>
-          <div class="p-4 rounded-xl bg-[#F6F7F9] border border-card text-xs text-muted">พิกัดแผนที่: ${esc(STATE.design.mapCoords)}</div>
+        <div class="school-card p-6 space-y-4 text-sm">
+          <div class="flex items-center gap-2 pb-3 border-b border-card">
+            <span class="w-1.5 h-6 rounded-full bg-primary inline-block"></span>
+            <h1 class="font-heading font-bold text-xl sm:text-2xl text-main">ติดต่อ${esc(STATE.school.nameTh)}</h1>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            <div class="p-3.5 rounded-xl bg-[#F6F7F9] border border-card"><div class="text-[11px] font-heading font-semibold text-primary">ที่อยู่สถานศึกษา</div><div class="mt-0.5">${esc(STATE.school.address)}</div></div>
+            <div class="p-3.5 rounded-xl bg-[#F6F7F9] border border-card"><div class="text-[11px] font-heading font-semibold text-primary">โทรศัพท์ / อีเมล</div><div class="mt-0.5">${esc(STATE.school.phone)}<br>${esc(STATE.school.email)}</div></div>
+          </div>
+          <div class="rounded-2xl overflow-hidden border border-card bg-[#F6F7F9]">
+            <iframe src="${esc(STATE.design.mapEmbedUrl || 'https://www.banhadsompan.ac.th/map/')}" title="แผนที่โรงเรียนบ้านหาดส้มแป้น" class="w-full h-[420px] border-0 block" loading="lazy" allow="fullscreen; geolocation" allowfullscreen></iframe>
+            <div class="px-4 py-2.5 bg-white border-t border-card flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+              <span>เวลาทำการ: ${esc(STATE.school.officeHours)} • พิกัด: ${esc(STATE.design.mapCoords)}</span>
+              <a href="https://www.banhadsompan.ac.th/map/" target="_blank" rel="noopener noreferrer" class="font-heading font-semibold text-primary hover:underline">เปิดแผนที่เต็มจอ ↗</a>
+            </div>
+          </div>
         </div>
-        <div class="school-card p-6 space-y-3">
-          <h2 class="font-heading font-bold text-base">สมุดเยี่ยมชม</h2>
-          <form onsubmit="submitGuestbook(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <input id="gb-name" required placeholder="ชื่อของคุณ" class="px-3 py-2 text-xs rounded-xl border border-card" />
-            <input id="gb-msg" required placeholder="ข้อความอวยพรหรือข้อเสนอแนะ" class="px-3 py-2 text-xs rounded-xl border border-card sm:col-span-2" />
-            <button type="submit" class="sm:col-span-3 justify-self-end px-4 py-2 rounded-xl bg-primary text-white text-xs font-heading font-semibold">ส่งข้อความสมุดเยี่ยม</button>
-          </form>
-          <div class="space-y-2 pt-2">
-            ${STATE.comm.guestbook.filter(g => g.approved).map(g => `<div class="p-3 rounded-xl bg-[#F6F7F9] text-xs"><strong>${esc(g.name)}</strong> <span class="text-muted">(${esc(g.date)})</span><p class="mt-1">${esc(g.message)}</p></div>`).join('')}
+
+        <!-- สมุดเยี่ยมชมสถานศึกษา (รูปแบบทางการเรียบร้อย) -->
+        <div class="school-card overflow-hidden">
+          <div class="px-6 py-4 bg-soft border-b border-primary/15 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-heading font-bold text-base text-primary">สมุดเยี่ยมชมสถานศึกษา (Guestbook)</h2>
+              <p class="text-xs text-muted mt-0.5">ร่วมลงนามเยี่ยมชม แสดงความยินดี หรือฝากข้อเสนอแนะเพื่อพัฒนาโรงเรียน</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-white border border-primary/20 text-xs font-heading font-semibold text-primary">${approvedList.length} ข้อความ</span>
+          </div>
+
+          <div class="p-6 space-y-5">
+            <form onsubmit="submitGuestbook(event)" class="p-4 sm:p-5 rounded-2xl bg-[#FAFAFB] border border-card space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-heading font-semibold text-main mb-1">ชื่อ-นามสกุล / นามแฝง</label>
+                  <input id="gb-name" required placeholder="ระบุชื่อผู้ลงนาม" class="w-full px-3.5 py-2 text-sm rounded-xl border border-card bg-white focus:outline-none focus:border-primary" />
+                </div>
+                <div>
+                  <label class="block text-xs font-heading font-semibold text-main mb-1">สถานะผู้เยี่ยมชม</label>
+                  <select id="gb-role" class="w-full px-3.5 py-2 text-sm rounded-xl border border-card bg-white focus:outline-none focus:border-primary font-heading">
+                    <option value="ผู้ปกครอง">ผู้ปกครอง</option>
+                    <option value="ศิษย์เก่า">ศิษย์เก่า</option>
+                    <option value="คณะครูและบุคลากร">คณะครูและบุคลากร</option>
+                    <option value="บุคคลทั่วไป">บุคคลทั่วไป</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-heading font-semibold text-main mb-1">ข้อความลงนามเยี่ยมชม</label>
+                <textarea id="gb-msg" rows="3" required placeholder="พิมพ์ข้อความอวยพรหรือข้อเสนอแนะอย่างสุภาพ..." class="w-full px-3.5 py-2 text-sm rounded-xl border border-card bg-white focus:outline-none focus:border-primary"></textarea>
+              </div>
+              <div class="flex justify-end">
+                <button type="submit" class="px-5 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs sm:text-sm font-heading font-semibold shadow-xs transition">ลงนามในสมุดเยี่ยมชม</button>
+              </div>
+            </form>
+
+            <div class="space-y-3">
+              ${approvedList.map(g => `
+                <div class="p-4 rounded-2xl bg-white border border-card flex items-start gap-3.5">
+                  <div class="w-10 h-10 rounded-full bg-soft border border-primary/20 text-primary font-heading font-bold text-xs flex items-center justify-center shrink-0">
+                    ${esc((g.name || 'ผ').slice(0, 2))}
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex items-center gap-2">
+                        <span class="font-heading font-bold text-sm text-main">${esc(g.name)}</span>
+                        ${g.role ? `<span class="px-2 py-0.5 rounded-full bg-soft text-primary text-[10px] font-heading font-semibold">${esc(g.role)}</span>` : ''}
+                      </div>
+                      <span class="text-[11px] text-muted font-heading">${esc(g.date)}</span>
+                    </div>
+                    <p class="text-sm text-main/90 mt-1.5 leading-relaxed">${esc(g.message)}</p>
+                  </div>
+                </div>
+              `).join('') || '<p class="text-sm text-muted text-center py-6">ยังไม่มีข้อความในสมุดเยี่ยมชม เชิญร่วมลงนามเป็นท่านแรกค่ะ</p>'}
+            </div>
           </div>
         </div>`;
     }
@@ -1930,10 +2134,14 @@
     function submitGuestbook(e) {
       e.preventDefault();
       STATE.comm.guestbook.unshift({
-        id: 'gb' + Date.now(), name: document.getElementById('gb-name').value.trim(),
-        message: document.getElementById('gb-msg').value.trim(), date: new Date().toLocaleDateString('th-TH'), approved: true
+        id: 'gb' + Date.now(),
+        name: document.getElementById('gb-name').value.trim(),
+        role: document.getElementById('gb-role')?.value || 'บุคคลทั่วไป',
+        message: document.getElementById('gb-msg').value.trim(),
+        date: new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' }),
+        approved: true
       });
-      saveState(); renderPublicCenter(); showToast('บันทึกข้อความลงสมุดเยี่ยมชมแล้วค่ะ');
+      saveState(); renderPublicCenter(); showToast('บันทึกข้อความลงสมุดเยี่ยมชมเรียบร้อยแล้วค่ะ');
     }
 
     function renderPrivacyView() {
