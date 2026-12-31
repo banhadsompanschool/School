@@ -782,7 +782,7 @@
        - 10-Module Admin CMS + Hybrid Editor + Image-to-Link Uploader
        ========================================================================= -->
   <script>
-    const STORAGE_KEY = 'bhsp_school_cms_v1';
+     const STORAGE_KEY = 'bhsp_public_site_v1';
 
     /* -------------------------------------------------------------------------
        A. CRISP INLINE SVG LOGO & PLACEHOLDER GENERATORS (Zero broken images)
@@ -1269,7 +1269,8 @@
       document.getElementById('school-song-player').classList.toggle('hidden', !d.showSong);
       document.getElementById('song-title-label').textContent = d.songTitle || 'เพลงโรงเรียน';
 
-      document.getElementById('pub-ticker-track').innerHTML = d.ticker.map(t => `<span>• ${esc(t)}</span>`).join('');
+      const tickerItems = Array.isArray(d.ticker) ? d.ticker : (Array.isArray(d.ticker?.items) ? d.ticker.items : []);
+      document.getElementById('pub-ticker-track').innerHTML = tickerItems.map(t => `<span>• ${esc(t)}</span>`).join('');
 
       // Top 5 Nav
       document.getElementById('pub-top-nav').innerHTML = STATE.content.topMenus.map(m =>
