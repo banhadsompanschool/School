@@ -1515,6 +1515,10 @@
           document.getElementById('login-captcha-input').value = '';
           generateCaptcha();
         }
+        );
+      }
+      startFirebaseAuthListener();
+      window.addEventListener('bhsp-fb-ready', startFirebaseAuthListener);
       });
 
       // ปุ่มล็อกอิน Google จริง (ผ่าน Firebase GoogleAuthProvider)
@@ -5066,8 +5070,11 @@
         if (e.key === 'Escape') closeModal();
       });
 
-            // ตรวจสอบสถานะการล็อกอินและสิทธิ์ admin: true จาก Firebase Authentication
-      if (window.BHSP_FB) {
+      // ตรวจสอบสถานะการล็อกอินและสิทธิ์ admin: true จาก Firebase Authentication
+      let authListenerStarted = false;
+      function startFirebaseAuthListener() {
+        if (authListenerStarted || !window.BHSP_FB) return;
+        authListenerStarted = true;
         window.BHSP_FB.onAuthChange(async (user, isAdmin) => {
           if (user && isAdmin) {
             try {
@@ -5099,6 +5106,8 @@
           }
         });
       }
+      startFirebaseAuthListener();
+      window.addEventListener('bhsp-fb-ready', startFirebaseAuthListener);
     });
   </script>
 </body>
