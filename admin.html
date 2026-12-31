@@ -1399,7 +1399,7 @@
     function sanitizeHtml(dirtyHtml) {
       const template = document.createElement('template');
       template.innerHTML = String(dirtyHtml || '');
-      const forbidden = template.content.querySelectorAll('script, style, object, embed, link, meta');
+      const forbidden = template.content.querySelectorAll('script, object, embed, link, meta');
       forbidden.forEach((el) => el.remove());
       const all = template.content.querySelectorAll('*');
       all.forEach((el) => {
