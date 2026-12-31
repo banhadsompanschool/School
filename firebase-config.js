@@ -191,6 +191,61 @@ function mapCmsToPublicState(cms, base) {
       guideHtml: cms.admissionSystem.manualHtml || ''
     };
   }
+    if (cms.newsModule) {
+    const nm = cms.newsModule;
+    st.newsModule = {
+      ...st.newsModule,
+      categories: (nm.categories || []).map(c => c.name || c),
+      news: (nm.news || []).map(n => ({
+        id: n.id,
+        category: n.category || 'ข่าวประชาสัมพันธ์',
+        date: n.date || '',
+        title: n.title || '',
+        pinned: Boolean(n.pinned),
+        excerpt: (n.contentHtml || '').replace(/<[^>]+>/g, '').slice(0, 120),
+        html: n.contentHtml || '',
+        imageUrl: n.imageUrl || ''
+      })),
+      newsletters: (nm.newsletters || []).map(nl => ({
+        id: nl.id,
+        issue: nl.issue || '',
+        title: nl.title || '',
+        date: nl.date || '',
+        imageUrl: nl.imageUrl || '',
+        url: nl.fileUrl || '#',
+        html: nl.contentHtml || ''
+      })),
+      videos: (nm.videos || []).map(v => ({
+        id: v.id,
+        title: v.title || '',
+        url: v.videoUrl || v.url || '',
+        date: v.date || '',
+        description: v.description || ''
+      })),
+      activities: (nm.activities || []).map(a => ({
+        id: a.id,
+        album: 'กิจกรรมนักเรียน',
+        date: a.date || '',
+        title: a.title || '',
+        desc: (a.contentHtml || '').replace(/<[^>]+>/g, '').slice(0, 110),
+        html: a.contentHtml || '',
+        imageUrl: a.coverUrl || a.imageUrl || '',
+        galleryUrls: Array.isArray(a.galleryUrls) ? a.galleryUrls : []
+      })),
+      calendar: (nm.calendar || []).map(c => ({
+        id: c.id,
+        date: c.date || '',
+        title: c.title || '',
+        place: c.location || c.place || '',
+        note: c.note || ''
+      }))
+    };
+  }
+  st.stats = {
+    baseVisits: Number(cms.stats?.baseVisits) || 0,
+    lastUpdated: cms.design?.lastSyncAt || 0
+  };
+
   return st;
 }
 
