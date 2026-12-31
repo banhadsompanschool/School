@@ -1386,12 +1386,11 @@
       document.getElementById('pub-quick-links').innerHTML = qHtml;
       document.getElementById('pub-mobile-quick').innerHTML = qHtml;
 
-      // Custom Blocks
-      document.getElementById('pub-left-blocks').innerHTML = STATE.content.customBlocks.filter(b => b.position === 'left').map(b =>
-        `<div class="school-card p-3.5"><h4 class="font-heading font-semibold text-xs text-primary mb-2">${esc(b.title)}</h4><div class="text-xs hybrid-preview">${sanitizeHtml(b.html)}</div></div>`
+       document.getElementById('pub-left-blocks').innerHTML = STATE.content.customBlocks.filter(b => b.position === 'left').map(b =>
+   `<div class="school-card p-3.5">${b.hideTitle ? '' : `<h4 class="font-heading font-semibold text-xs text-primary mb-2">${esc(b.title)}</h4>`}<div class="text-xs hybrid-preview">${sanitizeHtml(b.html)}</div></div>`
       ).join('');
-      document.getElementById('pub-right-blocks').innerHTML = STATE.content.customBlocks.filter(b => b.position === 'right').map(b =>
-        `<div class="school-card p-3.5"><h4 class="font-heading font-semibold text-xs text-primary mb-2">${esc(b.title)}</h4><div class="text-xs hybrid-preview">${sanitizeHtml(b.html)}</div></div>`
+       document.getElementById('pub-right-blocks').innerHTML = STATE.content.customBlocks.filter(b => b.position === 'right').map(b =>
+   `<div class="school-card p-3.5">${b.hideTitle ? '' : `<h4 class="font-heading font-semibold text-xs text-primary mb-2">${esc(b.title)}</h4>`}<div class="text-xs hybrid-preview">${sanitizeHtml(b.html)}</div></div>`
       ).join('');
 
       // Director Card location
@@ -1623,7 +1622,7 @@
       const dirCenter = STATE.design.directorPosition === 'center-home' ? renderDirectorCardHtml() : '';
       const centerBlocksHtml = (STATE.content.customBlocks || [])
         .filter(b => b.position === 'center')
-        .map(b => `<div class="school-card p-6"><h3 class="font-heading font-bold text-base text-primary mb-2">${esc(b.title)}</h3><div class="text-sm hybrid-preview">${sanitizeHtml(b.html)}</div></div>`)
+        .map(b => `<div class="school-card p-6">${b.hideTitle ? '' : `<h3 class="font-heading font-bold text-base text-primary mb-2">${esc(b.title)}</h3>`}<div class="text-sm hybrid-preview">${sanitizeHtml(b.html)}</div></div>`)
         .join('');
 
       return `
