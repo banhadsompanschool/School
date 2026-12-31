@@ -344,19 +344,19 @@
 </head>
 <body class="min-h-screen">
 
-      <!-- =========================================================
-       1. หน้าเข้าสู่ระบบ (ADMIN LOGIN SCREEN — แบบ 2 ฝั่งตามแบบ)
+        <!-- =========================================================
+       1. หน้าเข้าสู่ระบบ (ADMIN LOGIN SCREEN — ตรึงภาพซ้าย เลื่อนเฉพาะฝั่งขวา)
        ========================================================= -->
-  <section id="login-screen" class="login-bg min-h-screen flex flex-col lg:flex-row bg-white">
-    <!-- ฝั่งซ้าย: รูปอาคารโรงเรียนพร้อมเส้นขอบโค้งสีแดงประจำโรงเรียน -->
-    <div class="hidden lg:block lg:w-[54%] relative overflow-hidden bg-[#7A1C1B] shrink-0">
+  <section id="login-screen" class="login-bg min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row bg-white">
+    <!-- ฝั่งซ้าย: รูปอาคารโรงเรียนตรึงเต็มจอพร้อมเส้นขอบโค้งสีแดงประจำโรงเรียน -->
+    <div class="hidden lg:block lg:w-[54%] lg:h-screen relative overflow-hidden bg-[#7A1C1B] shrink-0">
       <!-- วางลิงก์รูปภาพอาคารโรงเรียนบ้านหาดส้มแป้นแทนที่ src ด้านล่างนี้ได้เลย -->
       <img
         src="https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1400&q=85"
         alt="อาคารโรงเรียนบ้านหาดส้มแป้น"
         class="w-full h-full object-cover"
       >
-      <div class="absolute inset-0 bg-gradient-to-tr from-[#7A1C1B]/25 via-transparent to-transparent"></div>
+      <div class="absolute inset-0 bg-gradient-to-tr from-[#7A1C1B]/20 via-transparent to-transparent"></div>
 
       <!-- เส้นขอบโค้งแยกฝั่งซ้าย-ขวา (สีแดงประจำโรงเรียน #A62C2B + พื้นขาวฝั่งขวา) -->
       <svg class="absolute top-0 right-0 h-full w-28 xl:w-36 pointer-events-none select-none" viewBox="0 0 140 1000" preserveAspectRatio="none" aria-hidden="true">
@@ -365,132 +365,156 @@
       </svg>
     </div>
 
-    <!-- ฝั่งขวา: กล่องฟอร์มเข้าสู่ระบบ -->
-    <div class="flex-1 flex flex-col items-center justify-center p-5 sm:p-8 lg:p-10 bg-white">
-      <div class="w-full max-w-[440px]">
-        <div class="bg-white rounded-2xl border border-gray-200/90 shadow-[0_8px_30px_rgba(15,23,42,0.06)] p-6 sm:p-8">
-          <!-- หัวข้อโรงเรียน -->
-          <div class="text-center mb-6">
-            <h1 class="text-2xl font-bold text-[#1F2428] tracking-tight">เข้าสู่ระบบ</h1>
-            <p class="text-base font-semibold text-[#A62C2B] mt-1 font-heading">โรงเรียนบ้านหาดส้มแป้น</p>
-            <p class="text-xs text-[#5E6770] mt-0.5">สำนักงานเขตพื้นที่การศึกษาประถมศึกษาชุมพรเขต 1</p>
-          </div>
-
-          <!-- กล่องแจ้งเตือนข้อผิดพลาด -->
-          <div id="login-error-box" class="hidden mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm flex items-start gap-2">
-            <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
-            </svg>
-            <span id="login-error-text">กรุณาตรวจสอบข้อมูลอีกครั้ง</span>
-          </div>
-
-          <!-- ฟอร์มล็อกอิน -->
-          <form id="login-form" class="space-y-4" autocomplete="off">
-            <!-- ชื่อผู้ใช้งาน (อีเมล) -->
-            <div>
-              <label for="login-username" class="block text-sm font-semibold text-[#1F2428] mb-1.5 font-heading">ชื่อผู้ใช้งาน</label>
-              <div class="relative">
-                <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+    <!-- ฝั่งขวา: พื้นที่เลื่อนขึ้น-ลงอิสระ อ่านสบายตาตามตัวอย่าง -->
+    <div class="flex-1 lg:h-screen lg:overflow-y-auto bg-white">
+      <div class="min-h-full flex flex-col items-center justify-start py-10 sm:py-12 px-5 sm:px-8">
+        <div class="w-full max-w-[460px]">
+          <div class="bg-white rounded-2xl border border-gray-200/90 shadow-[0_8px_30px_rgba(15,23,42,0.06)] p-7 sm:p-9">
+            <!-- โลโก้และหัวข้อโรงเรียน -->
+            <div class="text-center mb-7">
+              <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[#FDF4F4] border border-[#F3D8D8] mb-3 overflow-hidden shadow-xs">
+                <img id="login-school-logo" src="" alt="โลโก้โรงเรียนบ้านหาดส้มแป้น" class="w-12 h-12 object-contain hidden">
+                <svg id="login-school-logo-fallback" class="w-11 h-11" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="32" cy="32" r="29" fill="#A62C2B" stroke="#C89B54" stroke-width="3"/>
+                  <circle cx="32" cy="32" r="23" stroke="#FDF4F4" stroke-width="1.2" stroke-dasharray="3 2"/>
+                  <path d="M32 16L45 23V26H19V23L32 16Z" fill="#FFFFFF"/>
+                  <path d="M22 28H26V41H22V28ZM30 28H34V41H30V28ZM38 28H42V41H38V28Z" fill="#FFFFFF"/>
+                  <rect x="19" y="42" width="26" height="3.5" rx="1.5" fill="#C89B54"/>
                 </svg>
-                <input type="email" id="login-username" class="login-input-soft" placeholder="admin@banhadsompan.ac.th" required>
               </div>
+              <h1 class="text-2xl font-bold text-[#1F2428] tracking-tight">เข้าสู่ระบบ</h1>
+              <p class="text-base font-semibold text-[#A62C2B] mt-1 font-heading">โรงเรียนบ้านหาดส้มแป้น</p>
+              <p class="text-xs sm:text-sm text-[#5E6770] mt-0.5">สำนักงานเขตพื้นที่การศึกษาประถมศึกษาชุมพรเขต 1</p>
             </div>
 
-            <!-- รหัสผ่าน -->
-            <div>
-              <label for="login-password" class="block text-sm font-semibold text-[#1F2428] mb-1.5 font-heading">รหัสผ่าน</label>
-              <div class="relative">
-                <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/>
-                </svg>
-                <input type="password" id="login-password" class="login-input-soft !pr-11" placeholder="กรอกรหัสผ่าน" required>
-                <button type="button" id="toggle-login-password" aria-label="แสดงหรือซ่อนรหัสผ่าน"
-                  class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-gray-500 hover:text-gray-800 transition">
-                  <svg id="eye-icon-open" class="w-4.5 h-4.5 w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12s3.75-7.5 9.75-7.5S21.75 12 21.75 12s-3.75 7.5-9.75 7.5S2.25 12 2.25 12z"/>
-                    <circle cx="12" cy="12" r="3"/>
-                  </svg>
-                  <svg id="eye-icon-closed" class="w-4.5 h-4.5 w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.58 10.58a2 2 0 102.83 2.83M9.88 5.09A9.77 9.77 0 0112 4.5c6 0 9.75 7.5 9.75 7.5a17.2 17.2 0 01-4.16 5.19M6.53 6.53A17.16 17.16 0 002.25 12s3.75 7.5 9.75 7.5a9.72 9.72 0 004.12-.91"/>
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            <!-- รหัสยืนยัน (แถวเดียวเหมือนต้นแบบ: ช่องกรอก | ภาพสุ่ม | ปุ่มรีเฟรช) -->
-            <div>
-              <label for="login-captcha-input" class="block text-sm font-semibold text-[#1F2428] mb-1.5 font-heading">รหัสยืนยัน</label>
-              <div class="flex items-center gap-2">
-                <div class="relative flex-1 min-w-0">
-                  <svg class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-                  </svg>
-                  <input type="text" id="login-captcha-input" maxlength="6"
-                    class="login-input-soft !pl-9 !pr-2.5 uppercase tracking-wider font-mono text-xs sm:text-sm"
-                    placeholder="พิมพ์ตัวอักษรในรูป" required>
-                </div>
-                <div class="border border-gray-200 rounded-lg overflow-hidden bg-gray-50 shrink-0 h-[44px] flex items-center">
-                  <canvas id="captcha-canvas" width="144" height="44" class="block select-none"></canvas>
-                </div>
-                <button type="button" id="refresh-captcha-btn" title="สุ่มรหัสยืนยันใหม่"
-                  class="w-9 h-[44px] rounded-lg border border-gray-200 bg-white hover:bg-[#FDF4F4] text-gray-500 hover:text-[#A62C2B] flex items-center justify-center transition shrink-0">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            <!-- ปุ่มเข้าสู่ระบบ -->
-            <button type="submit" id="login-submit-btn"
-              class="btn-primary w-full py-2.5 rounded-xl font-medium text-sm sm:text-base shadow-sm flex items-center justify-center gap-2">
-              <span>เข้าสู่ระบบ</span>
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
+            <!-- กล่องแจ้งเตือนข้อผิดพลาด -->
+            <div id="login-error-box" class="hidden mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm flex items-start gap-2">
+              <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
               </svg>
-            </button>
-          </form>
+              <span id="login-error-text">กรุณาตรวจสอบข้อมูลอีกครั้ง</span>
+            </div>
 
-          <!-- เส้นแบ่ง หรือ -->
-          <div class="relative my-5">
-            <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-gray-200"></div></div>
-            <div class="relative flex justify-center text-xs"><span class="bg-white px-3 text-gray-400 font-heading">หรือ</span></div>
+            <!-- ฟอร์มล็อกอิน -->
+            <form id="login-form" class="space-y-5" autocomplete="off">
+              <!-- ชื่อผู้ใช้งาน (อีเมล) -->
+              <div>
+                <label for="login-username" class="block text-sm font-semibold text-[#1F2428] mb-2 font-heading">ชื่อผู้ใช้งาน</label>
+                <div class="relative">
+                  <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+                  </svg>
+                  <input type="email" id="login-username" class="login-input-soft !py-3" placeholder="admin@banhadsompan.ac.th" required>
+                </div>
+              </div>
+
+              <!-- รหัสผ่าน -->
+              <div>
+                <label for="login-password" class="block text-sm font-semibold text-[#1F2428] mb-2 font-heading">รหัสผ่าน</label>
+                <div class="relative">
+                  <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/>
+                  </svg>
+                  <input type="password" id="login-password" class="login-input-soft !py-3 !pr-11" placeholder="กรอกรหัสผ่าน" required>
+                  <button type="button" id="toggle-login-password" aria-label="แสดงหรือซ่อนรหัสผ่าน"
+                    class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-gray-500 hover:text-gray-800 transition">
+                    <svg id="eye-icon-open" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12s3.75-7.5 9.75-7.5S21.75 12 21.75 12s-3.75 7.5-9.75 7.5S2.25 12 2.25 12z"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    <svg id="eye-icon-closed" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.58 10.58a2 2 0 102.83 2.83M9.88 5.09A9.77 9.77 0 0112 4.5c6 0 9.75 7.5 9.75 7.5a17.2 17.2 0 01-4.16 5.19M6.53 6.53A17.16 17.16 0 002.25 12s3.75 7.5 9.75 7.5a9.72 9.72 0 004.12-.91"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- รหัสยืนยัน -->
+              <div>
+                <label for="login-captcha-input" class="block text-sm font-semibold text-[#1F2428] mb-2 font-heading">รหัสยืนยัน</label>
+                <div class="flex items-center gap-2">
+                  <div class="relative flex-1 min-w-0">
+                    <svg class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                    </svg>
+                    <input type="text" id="login-captcha-input" maxlength="6"
+                      class="login-input-soft !py-3 !pl-9 !pr-2.5 uppercase tracking-wider font-mono text-xs sm:text-sm"
+                      placeholder="พิมพ์ตัวอักษรในรูป" required>
+                  </div>
+                  <div class="border border-gray-200 rounded-lg overflow-hidden bg-gray-50 shrink-0 h-[46px] flex items-center">
+                    <canvas id="captcha-canvas" width="144" height="44" class="block select-none"></canvas>
+                  </div>
+                  <button type="button" id="refresh-captcha-btn" title="สุ่มรหัสยืนยันใหม่"
+                    class="w-10 h-[46px] rounded-lg border border-gray-200 bg-white hover:bg-[#FDF4F4] text-gray-500 hover:text-[#A62C2B] flex items-center justify-center transition shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- ปุ่มเข้าสู่ระบบ -->
+              <button type="submit" id="login-submit-btn"
+                class="btn-primary w-full py-3 rounded-xl font-medium text-base shadow-sm flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                <span>เข้าสู่ระบบ</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
+                </svg>
+              </button>
+            </form>
+
+            <!-- เส้นแบ่ง หรือ -->
+            <div class="relative my-6">
+              <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-gray-200"></div></div>
+              <div class="relative flex justify-center text-xs"><span class="bg-white px-3 text-gray-400 font-heading">หรือ</span></div>
+            </div>
+
+            <!-- ปุ่ม Google และ Microsoft -->
+            <div class="space-y-3">
+              <button type="button" id="btn-login-google"
+                class="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-medium text-sm transition">
+                <svg class="w-4 h-4" viewBox="0 0 24 24">
+                  <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+                  <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/>
+                  <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"/>
+                  <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+                </svg>
+                <span>เข้าสู่ระบบด้วย Google</span>
+              </button>
+
+              <button type="button" id="btn-login-microsoft"
+                class="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-medium text-sm transition">
+                <svg class="w-4 h-4" viewBox="0 0 21 21">
+                  <rect x="1" y="1" width="9" height="9" fill="#F25022"/>
+                  <rect x="11" y="1" width="9" height="9" fill="#7FBA00"/>
+                  <rect x="1" y="11" width="9" height="9" fill="#00A4EF"/>
+                  <rect x="11" y="11" width="9" height="9" fill="#FFB900"/>
+                </svg>
+                <span>เข้าสู่ระบบด้วย Microsoft</span>
+              </button>
+            </div>
+
+            <!-- แถบแจ้งเตือนกรอกผิดเกิน 3 ครั้ง ล็อกชั่วคราว 10 นาที (มีเวลานับถอยหลัง) -->
+            <div id="login-lock-banner" class="mt-5 py-2.5 px-3 rounded-xl bg-[#FDF4F4] border border-[#F3D8D8] text-[#7A1C1B] text-xs font-heading flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+              </svg>
+              <span id="login-lock-text">กรอกผิดเกิน 3 ครั้ง ระบบจะล็อกชั่วคราว 10 นาที</span>
+            </div>
           </div>
 
-          <!-- ปุ่ม Google (และซ่อนปุ่ม Microsoft ไว้ก่อนตามแผน) -->
-          <button type="button" id="btn-login-google"
-            class="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-medium text-sm transition">
-            <svg class="w-4 h-4" viewBox="0 0 24 24">
-              <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
-              <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/>
-              <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"/>
-              <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
-            </svg>
-            <span>เข้าสู่ระบบด้วย Google</span>
-          </button>
-          <button type="button" id="btn-login-microsoft" class="hidden"></button>
-
-          <!-- แถบแจ้งเตือนกรอกผิด 5 ครั้ง ล็อก 5 นาที -->
-          <div id="login-lock-banner" class="mt-4 py-2.5 px-3 rounded-xl bg-[#FDF4F4] border border-[#F3D8D8] text-[#7A1C1B] text-xs font-heading flex items-center justify-center gap-1.5">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-            </svg>
-            <span id="login-lock-text">กรอกผิด 5 ครั้ง ระบบจะล็อก 5 นาที</span>
-          </div>
-        </div>
-
-        <!-- ลิงก์กลับหน้าเว็บไซต์และลิขสิทธิ์ด้านล่าง -->
-        <div class="mt-6 text-center space-y-2.5">
-          <a href="index.html" class="inline-flex items-center gap-1.5 text-sm font-medium text-[#A62C2B] hover:underline font-heading">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
-            </svg>
-            กลับหน้าเว็บไซต์
-          </a>
-          <div class="text-[11px] text-gray-400 leading-relaxed">
-            <div>ระบบจัดการเว็บไซต์ โรงเรียนบ้านหาดส้มแป้น</div>
-            <div>© 2569 โรงเรียนบ้านหาดส้มแป้น</div>
+          <!-- ส่วนด้านล่าง (ค่อย ๆ เลื่อนลงมาเห็นตามตัวอย่าง) -->
+          <div class="mt-8 pb-6 text-center space-y-3">
+            <a href="index.html" class="inline-flex items-center gap-1.5 text-sm font-medium text-[#A62C2B] hover:underline font-heading">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+              </svg>
+              กลับหน้าเว็บไซต์
+            </a>
+            <div class="text-xs text-gray-400 leading-relaxed">
+              <div>ระบบจัดการเว็บไซต์ โรงเรียนบ้านหาดส้มแป้น</div>
+              <div>© 2569 โรงเรียนบ้านหาดส้มแป้น</div>
+            </div>
           </div>
         </div>
       </div>
@@ -1499,8 +1523,94 @@
       });
     }
 
+        const LOGIN_LOCK_KEY = 'bhsp_admin_lock_v1';
+    const MAX_LOGIN_FAILS = 3;          // ยอมให้ผิดได้ 3 ครั้ง ครั้งที่ 4 (เกิน 3 ครั้ง) จะล็อกชั่วคราว
+    const LOCK_DURATION_MS = 10 * 60 * 1000; // นับถอยหลัง 10 นาที แล้วปลดล็อกอัตโนมัติ
+    let loginLockTimer = null;
+
+    function getLoginLockState() {
+      try {
+        const raw = localStorage.getItem(LOGIN_LOCK_KEY);
+        const st = raw ? JSON.parse(raw) : { fails: 0, lockUntil: 0 };
+        if (st.lockUntil && Date.now() >= st.lockUntil) {
+          localStorage.removeItem(LOGIN_LOCK_KEY);
+          return { fails: 0, lockUntil: 0 };
+        }
+        return st;
+      } catch (e) {
+        return { fails: 0, lockUntil: 0 };
+      }
+    }
+
+    function clearLoginLockState() {
+      localStorage.removeItem(LOGIN_LOCK_KEY);
+      if (loginLockTimer) { clearInterval(loginLockTimer); loginLockTimer = null; }
+      updateLoginLockUI();
+    }
+
+    function setLoginFieldsDisabled(disabled) {
+      ['login-username', 'login-password', 'login-captcha-input', 'login-submit-btn'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = disabled;
+      });
+    }
+
+    function updateLoginLockUI() {
+      const textEl = document.getElementById('login-lock-text');
+      const bannerEl = document.getElementById('login-lock-banner');
+      if (!textEl || !bannerEl) return;
+
+      const st = getLoginLockState();
+      const remaining = st.lockUntil - Date.now();
+
+      if (remaining > 0) {
+        const mins = String(Math.floor(remaining / 60000)).padStart(2, '0');
+        const secs = String(Math.ceil((remaining % 60000) / 1000) % 60).padStart(2, '0');
+        setLoginFieldsDisabled(true);
+        bannerEl.className = 'mt-5 py-2.5 px-3 rounded-xl bg-red-100 border border-red-300 text-red-800 text-xs font-heading flex items-center justify-center gap-1.5 font-semibold';
+        textEl.textContent = `ล็อกชั่วคราว กรุณารออีก ${mins}:${secs} นาที (ปลดล็อกอัตโนมัติ)`;
+
+        if (!loginLockTimer) {
+          loginLockTimer = setInterval(() => {
+            const left = getLoginLockState().lockUntil - Date.now();
+            if (left <= 0) {
+              clearLoginLockState();
+              hideLoginError();
+              generateCaptcha();
+              showToast('ครบ 10 นาทีแล้ว สามารถลองเข้าสู่ระบบใหม่ได้ค่ะ', 'info');
+            } else {
+              updateLoginLockUI();
+            }
+          }, 1000);
+        }
+      } else {
+        if (loginLockTimer) { clearInterval(loginLockTimer); loginLockTimer = null; }
+        setLoginFieldsDisabled(false);
+        bannerEl.className = 'mt-5 py-2.5 px-3 rounded-xl bg-[#FDF4F4] border border-[#F3D8D8] text-[#7A1C1B] text-xs font-heading flex items-center justify-center gap-1.5';
+        textEl.textContent = st.fails > 0
+          ? `กรอกผิดแล้ว ${st.fails} ครั้ง (เกิน ${MAX_LOGIN_FAILS} ครั้ง ระบบจะล็อกชั่วคราว 10 นาที)`
+          : `กรอกผิดเกิน ${MAX_LOGIN_FAILS} ครั้ง ระบบจะล็อกชั่วคราว 10 นาที`;
+      }
+    }
+
+    function recordLoginFailure(msg) {
+      const st = getLoginLockState();
+      st.fails = (st.fails || 0) + 1;
+      if (st.fails > MAX_LOGIN_FAILS) {
+        st.lockUntil = Date.now() + LOCK_DURATION_MS;
+        localStorage.setItem(LOGIN_LOCK_KEY, JSON.stringify(st));
+        updateLoginLockUI();
+        showLoginError('กรอกผิดเกิน 3 ครั้ง ระบบล็อกชั่วคราว 10 นาที และจะปลดล็อกให้อัตโนมัติเมื่อครบเวลา');
+      } else {
+        localStorage.setItem(LOGIN_LOCK_KEY, JSON.stringify(st));
+        updateLoginLockUI();
+        showLoginError(`${msg} (ผิดครั้งที่ ${st.fails}/${MAX_LOGIN_FAILS})`);
+      }
+    }
+
     function initLoginBindings() {
       generateCaptcha();
+      updateLoginLockUI();
 
       // ปุ่มสุ่มรหัสยืนยันใหม่
       document.getElementById('refresh-captcha-btn').addEventListener('click', () => {
@@ -1520,16 +1630,22 @@
         eyeClosed.classList.toggle('hidden', !isPassword);
       });
 
-      // ส่งฟอร์มล็อกอินด้วย Firebase Authentication + ตรวจ CAPTCHA
+      // ส่งฟอร์มล็อกอินด้วย Firebase Authentication + ตรวจ CAPTCHA + นับล็อกชั่วคราว 10 นาที
       document.getElementById('login-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         hideLoginError();
+
+        if (getLoginLockState().lockUntil > Date.now()) {
+          updateLoginLockUI();
+          return;
+        }
+
         const u = document.getElementById('login-username').value.trim();
         const p = document.getElementById('login-password').value;
         const c = document.getElementById('login-captcha-input').value.trim().toUpperCase();
 
         if (c !== currentCaptchaCode) {
-          showLoginError('รหัสยืนยันความปลอดภัยไม่ถูกต้อง กรุณากรอกตามภาพใหม่อีกครั้ง');
+          recordLoginFailure('รหัสยืนยันความปลอดภัยไม่ถูกต้อง');
           document.getElementById('login-captcha-input').value = '';
           generateCaptcha();
           return;
@@ -1537,9 +1653,9 @@
 
         try {
           await window.BHSP_FB.signInEmail(u, p);
-          // onAuthChange ใน DOMContentLoaded จะโหลดข้อมูลและเปิดหน้า Dashboard ให้อัตโนมัติ
+          clearLoginLockState();
         } catch (err) {
-          showLoginError(err.message || 'อีเมลหรือรหัสผ่านไม่ถูกต้อง หรือยังไม่ได้รับสิทธิ์แอดมิน');
+          recordLoginFailure(err.message || 'อีเมลหรือรหัสผ่านไม่ถูกต้อง หรือยังไม่ได้รับสิทธิ์แอดมิน');
           document.getElementById('login-captcha-input').value = '';
           generateCaptcha();
         }
@@ -1550,12 +1666,13 @@
         hideLoginError();
         try {
           await window.BHSP_FB.signInGoogle();
+          clearLoginLockState();
         } catch (err) {
           showLoginError(err.message || 'เข้าสู่ระบบด้วย Google ไม่สำเร็จ');
         }
       });
 
-      // ปุ่ม Microsoft (พักไว้ทำทีหลังตามแผน)
+      // ปุ่ม Microsoft (แสดงไว้พร้อมใช้งาน ค่อยเชื่อม Entra ID ในขั้นถัดไป)
       document.getElementById('btn-login-microsoft').addEventListener('click', () => {
         showToast('การเข้าสู่ระบบด้วย Microsoft อยู่ระหว่างรอเชื่อม Entra ID ในขั้นตอนถัดไป', 'info');
       });
