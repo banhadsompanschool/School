@@ -1370,8 +1370,17 @@
         async function saveCmsData(silent = false) {
       try {
         localStorage.setItem(CMS_STORAGE_KEY, JSON.stringify(cmsData));
-        if (window.BHSP_FB) {
+                if (window.BHSP_FB) {
           await window.BHSP_FB.saveAdminCms(cmsData);
+        }
+        if (!silent) {
+          const logs = JSON.parse(localStorage.getItem('bhsp_cms_save_logs_v1') || '[]');
+          logs.unshift({
+            time: new Date().toLocaleString('th-TH'),
+            page: PAGE_META[currentAdminPage]?.title || currentAdminPage,
+            by: document.getElementById('topbar-user-name')?.textContent || 'แอดมิน'
+          });
+          localStorage.setItem('bhsp_cms_save_logs_v1', JSON.stringify(logs.slice(0, 15)));
         }
         updateBadgesAndHeader();
         applySchoolLogos();
@@ -2280,90 +2289,115 @@
     /* =========================================================
        หน้าภาพรวมระบบ (DASHBOARD)
        ========================================================= */
-    PAGE_RENDERERS['dashboard'] = (container) => {
+        PAGE_RENDERERS['dashboard'] = (container) => {
       const newsCount = cmsData.newsModule.news.length;
       const actCount = cmsData.newsModule.activities.length;
       const staffCount = cmsData.personnel.executives.length + cmsData.personnel.staff.length;
       const pendingCorrupt = cmsData.communication.complaintsCorruption.filter((x) => x.status === 'รอตรวจสอบ').length;
       const pendingGeneral = cmsData.communication.complaintsGeneral.filter((x) => x.status === 'รอตรวจสอบ').length;
       const totalVotes = cmsData.communication.poll.options.reduce((sum, o) => sum + (Number(o.votes) || 0), 0);
+      const saveLogs = JSON.parse(localStorage.getItem('bhsp_cms_save_logs_v1') || '[]');
 
       const modeText = cmsData.design.mourningMode === 'grayscale100'
-        ? 'โหมดไว้อาลัย (ขาว-ดำ 100%)'
+        ? 'ไว้อาลัย 100%'
         : cmsData.design.mourningMode === 'muted80'
-          ? 'โหมดไว้อาลัย (ลดสี 80% + โบว์มุมจอ)'
+          ? 'ไว้อาลัย 80% + โบว์'
           : 'โหมดสีปกติ';
+      const maintOn = Boolean(cmsData.design.maintenance?.enabled);
+      const fontLabel = (typeof FONT_MAP !== 'undefined' && FONT_MAP[cmsData.design.fontPreset]?.label) || cmsData.design.fontPreset;
+
+      const quickModules = [
+        { title: 'ข้อมูลสถานศึกษา', sub: 'ชื่อ, โลโก้, วิสัยทัศน์', page: 'm1-school-info' },
+        { title: 'โทนสีไว้อาลัย', sub: modeText, page: 'm2-mourning' },
+        { title: 'รูปแบบฟอนต์', sub: '8 ชุดฟอนต์ไทย', page: 'm2-style' },
+        { title: 'ตกแต่ง / ปิดปรับปรุง', sub: maintOn ? 'กำลังปิดปรับปรุง' : 'เปิดเว็บปกติ', page: 'm2-decor' },
+        { title: 'ภาพสไลด์หน้าแรก', sub: `${cmsData.design.slides.length} ภาพ`, page: 'm2-slides' },
+        { title: 'ตัวหนังสือวิ่ง', sub: `${cmsData.design.ticker.items.length} ข้อความ`, page: 'm2-ticker' },
+        { title: 'เมนูหลัก-เมนูย่อย', sub: `${cmsData.content.mainMenus.length} รายการ`, page: 'm3-main-menu' },
+        { title: 'อาคารสถานที่', sub: `${cmsData.content.buildings.length} อาคาร`, page: 'm3-buildings' },
+        { title: 'เนื้อหาแทรกบล็อก', sub: `${cmsData.content.customBlocks.length} บล็อก`, page: 'm3-blocks' },
+        { title: 'ITA ปีต่างๆ', sub: `${cmsData.content.itaYears.length} ปี`, page: 'm3-ita-years' },
+        { title: 'ทำเนียบผู้บริหาร', sub: `${cmsData.personnel.executives.length} ท่าน`, page: 'm4-executives' },
+        { title: 'ทำเนียบบุคลากร', sub: `${cmsData.personnel.staff.length} ท่าน`, page: 'm4-staff' },
+        { title: 'ข่าวประชาสัมพันธ์', sub: `${newsCount} ข่าว`, page: 'm5-news' },
+        { title: 'กิจกรรมนักเรียน', sub: `${actCount} กิจกรรม`, page: 'm5-activities' },
+        { title: 'เอกสารดาวน์โหลด', sub: `${cmsData.documents.publicDocs.length} ไฟล์`, page: 'm6-docs' },
+        { title: 'รหัสผ่านเอกสารภายใน', sub: cmsData.documents.internalDocPassword?.enabled ? 'เปิดล็อก' : 'ไม่ล็อก', page: 'm6-doc-pass' },
+        { title: 'ร้องเรียนทุจริต', sub: `รอตรวจ ${pendingCorrupt}`, page: 'm7-complaint-corrupt' },
+        { title: 'ร้องเรียนทั่วไป', sub: `รอตรวจ ${pendingGeneral}`, page: 'm7-complaint-general' },
+        { title: 'แบบสำรวจ (Poll)', sub: `${totalVotes} โหวต`, page: 'm7-poll' },
+        { title: 'เปลี่ยนรหัส / สำรอง JSON', sub: 'หมวด 10', page: 'm10-account' }
+      ];
 
       container.innerHTML = `
-        <div class="space-y-6">
-          <!-- แถบต้อนรับ -->
-          <div class="cms-card p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 border-l-4 border-l-[#A62C2B]">
-            <div>
-              <h3 class="text-lg font-bold text-gray-900">ยินดีต้อนรับสู่ระบบจัดการเว็บไซต์ ${escapeHtml(cmsData.school.nameTh)}</h3>
-              <p class="text-sm text-gray-600 mt-1">
-                ${escapeHtml(cmsData.school.affiliation)} • โหมดแสดงผลปัจจุบัน: <strong class="text-[#A62C2B]">${modeText}</strong> • ความกว้าง: <strong>${cmsData.design.siteWidth === 'full' ? 'เต็มจอ (Full-Width)' : cmsData.design.siteWidth}</strong>
+        <div class="space-y-5">
+          <!-- แถบต้อนรับ + สถานะภาพรวมระบบ -->
+          <div class="cms-card p-5 sm:p-6 flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-l-4 border-l-[#A62C2B]">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-lg font-bold text-gray-900">${escapeHtml(cmsData.school.nameTh)}</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-heading font-semibold ${maintOn ? 'bg-red-100 text-red-700' : 'bg-emerald-50 text-emerald-700'}">${maintOn ? 'โหมดปิดปรับปรุง' : 'เปิดใช้งานปกติ'}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-heading bg-[#FDF4F4] text-[#A62C2B]">${modeText}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-gray-600">
+                ${escapeHtml(cmsData.school.affiliation)} • ${escapeHtml(cmsData.school.termBadge)} • ฟอนต์: <strong>${escapeHtml(fontLabel)}</strong>
               </p>
             </div>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="navigateAdmin('m5-news')" class="btn-primary px-4 py-2 rounded-xl text-sm font-medium">+ เพิ่มข่าวประชาสัมพันธ์</button>
-              <button type="button" onclick="navigateAdmin('m2-mourning')" class="btn-outline px-4 py-2 rounded-xl text-sm font-medium">สลับโหมดสีไว้อาลัย</button>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              <button type="button" onclick="navigateAdmin('m5-news')" class="btn-primary px-4 py-2 rounded-xl text-xs sm:text-sm font-medium">+ เพิ่มข่าว</button>
+              <button type="button" onclick="navigateAdmin('m3-blocks')" class="btn-outline px-4 py-2 rounded-xl text-xs sm:text-sm font-medium">+ แทรกบล็อก</button>
+              <button type="button" onclick="document.getElementById('dash-guide-section').scrollIntoView({ behavior: 'smooth' })" class="btn-outline px-4 py-2 rounded-xl text-xs sm:text-sm font-medium">คู่มือส่งต่อ</button>
             </div>
           </div>
 
           <!-- การ์ดตัวเลขสรุป 4 ใบ -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            <div class="cms-card p-5">
-              <div class="text-xs text-gray-500 font-heading">ข่าวประชาสัมพันธ์ / กิจกรรม</div>
-              <div class="text-3xl font-bold text-gray-900 mt-1 font-heading">${newsCount} <span class="text-base font-normal text-gray-400">/ ${actCount}</span></div>
-              <button type="button" onclick="navigateAdmin('m5-news')" class="text-xs text-[#A62C2B] hover:underline mt-2 font-heading">จัดการข่าวและกิจกรรม →</button>
+          <div class="grid grid-cols-2 xl:grid-cols-4 gap-3.5">
+            <div class="cms-card p-4 sm:p-5">
+              <div class="text-xs text-gray-500 font-heading">ข่าว / กิจกรรม</div>
+              <div class="text-2xl sm:text-3xl font-bold text-gray-900 mt-1 font-heading">${newsCount} <span class="text-sm font-normal text-gray-400">/ ${actCount}</span></div>
+              <button type="button" onclick="navigateAdmin('m5-news')" class="text-xs text-[#A62C2B] hover:underline mt-1.5 font-heading">ไปที่หมวด 5 →</button>
             </div>
-            <div class="cms-card p-5">
-              <div class="text-xs text-gray-500 font-heading">เรื่องร้องเรียนรอตรวจสอบ</div>
-              <div class="text-3xl font-bold ${(pendingCorrupt + pendingGeneral) > 0 ? 'text-red-600' : 'text-emerald-600'} mt-1 font-heading">${pendingCorrupt + pendingGeneral}</div>
-              <div class="text-xs text-gray-500 mt-2">ทุจริต ${pendingCorrupt} เรื่อง • ทั่วไป ${pendingGeneral} เรื่อง</div>
+            <div class="cms-card p-4 sm:p-5">
+              <div class="text-xs text-gray-500 font-heading">ร้องเรียนรอตรวจสอบ</div>
+              <div class="text-2xl sm:text-3xl font-bold ${(pendingCorrupt + pendingGeneral) > 0 ? 'text-red-600' : 'text-emerald-600'} mt-1 font-heading">${pendingCorrupt + pendingGeneral}</div>
+              <div class="text-[11px] text-gray-500 mt-1.5">ทุจริต ${pendingCorrupt} • ทั่วไป ${pendingGeneral}</div>
             </div>
-            <div class="cms-card p-5">
+            <div class="cms-card p-4 sm:p-5">
               <div class="text-xs text-gray-500 font-heading">ผู้บริหารและบุคลากร</div>
-              <div class="text-3xl font-bold text-gray-900 mt-1 font-heading">${staffCount}</div>
-              <button type="button" onclick="navigateAdmin('m4-executives')" class="text-xs text-[#A62C2B] hover:underline mt-2 font-heading">จัดการทำเนียบบุคลากร →</button>
+              <div class="text-2xl sm:text-3xl font-bold text-gray-900 mt-1 font-heading">${staffCount}</div>
+              <button type="button" onclick="navigateAdmin('m4-staff')" class="text-xs text-[#A62C2B] hover:underline mt-1.5 font-heading">ไปที่หมวด 4 →</button>
             </div>
-            <div class="cms-card p-5">
-              <div class="text-xs text-gray-500 font-heading">ผู้ร่วมตอบแบบสำรวจ (Poll)</div>
-              <div class="text-3xl font-bold text-gray-900 mt-1 font-heading">${totalVotes}</div>
-              <button type="button" onclick="navigateAdmin('m7-poll')" class="text-xs text-[#A62C2B] hover:underline mt-2 font-heading">ดูผลโพลและตั้งค่า →</button>
+            <div class="cms-card p-4 sm:p-5">
+              <div class="text-xs text-gray-500 font-heading">คะแนนแบบสำรวจ</div>
+              <div class="text-2xl sm:text-3xl font-bold text-gray-900 mt-1 font-heading">${totalVotes}</div>
+              <button type="button" onclick="navigateAdmin('m7-poll')" class="text-xs text-[#A62C2B] hover:underline mt-1.5 font-heading">ไปที่หมวด 7 →</button>
             </div>
           </div>
 
-          <!-- ทางลัดเมนูที่ใช้บ่อย + รายการร้องเรียนล่าสุด -->
+          <!-- ตัวเชื่อมโยงทุกหมวดสำคัญ (20 ทางลัด) -->
+          <div class="cms-card p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h4 class="font-bold text-gray-900 text-sm sm:text-base">ตัวเชื่อมโยงหมวดสำคัญทั้งหมด (กดเข้าได้ทันที)</h4>
+              <span class="text-xs text-gray-400">คลิกเพื่อไปหน้านั้น</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5">
+              ${quickModules.map((q) => `
+                <button type="button" onclick="navigateAdmin('${q.page}')" class="p-3 rounded-xl border border-gray-200 hover:border-[#A62C2B] hover:bg-[#FDF4F4] text-left transition">
+                  <div class="font-heading font-semibold text-xs sm:text-sm text-gray-900 truncate">${escapeHtml(q.title)}</div>
+                  <div class="text-[11px] text-gray-500 truncate mt-0.5">${escapeHtml(q.sub)}</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- เรื่องร้องเรียนล่าสุด + ประวัติการบันทึกข้อมูล -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div class="cms-card p-5">
-              <h4 class="font-bold text-gray-900 mb-3">เมนูลัดจัดการหน้าเว็บ</h4>
-              <div class="grid grid-cols-2 gap-2.5 text-sm">
-                <button type="button" onclick="navigateAdmin('m2-colors')" class="p-3 rounded-xl border border-gray-200 hover:border-[#A62C2B] hover:bg-[#FDF4F4] text-left transition">
-                  <div class="font-heading font-semibold text-gray-900">โทนสีเว็บไซต์</div>
-                  <div class="text-xs text-gray-500 mt-0.5">ปรับสีหลัก/รองได้อิสระ</div>
-                </button>
-                <button type="button" onclick="navigateAdmin('m2-slides')" class="p-3 rounded-xl border border-gray-200 hover:border-[#A62C2B] hover:bg-[#FDF4F4] text-left transition">
-                  <div class="font-heading font-semibold text-gray-900">ภาพสไลด์หน้าแรก</div>
-                  <div class="text-xs text-gray-500 mt-0.5">อัปโหลดแปลงเป็นลิงก์ได้</div>
-                </button>
-                <button type="button" onclick="navigateAdmin('m2-layout')" class="p-3 rounded-xl border border-gray-200 hover:border-[#A62C2B] hover:bg-[#FDF4F4] text-left transition">
-                  <div class="font-heading font-semibold text-gray-900">ตำแหน่งแสดงข้อมูล</div>
-                  <div class="text-xs text-gray-500 mt-0.5">ย้ายการ์ด ผอ. / จัดลำดับ</div>
-                </button>
-                <button type="button" onclick="navigateAdmin('m2-popup')" class="p-3 rounded-xl border border-gray-200 hover:border-[#A62C2B] hover:bg-[#FDF4F4] text-left transition">
-                  <div class="font-heading font-semibold text-gray-900">Popup &amp; Intro</div>
-                  <div class="text-xs text-gray-500 mt-0.5">ตั้งค่าประกาศสำคัญ</div>
-                </button>
-              </div>
-            </div>
-
-            <div class="cms-card p-5">
               <div class="flex items-center justify-between mb-3">
-                <h4 class="font-bold text-gray-900">เรื่องร้องเรียนล่าสุด (ความลับเฉพาะแอดมิน)</h4>
-                <button type="button" onclick="navigateAdmin('m7-complaint-corrupt')" class="text-xs text-[#A62C2B] hover:underline font-heading">เปิดดูทั้งหมด</button>
+                <h4 class="font-bold text-gray-900 text-sm sm:text-base">เรื่องร้องเรียนล่าสุด (ความลับเฉพาะแอดมิน)</h4>
+                <button type="button" onclick="navigateAdmin('m7-complaint-corrupt')" class="text-xs text-[#A62C2B] hover:underline font-heading">ดูทั้งหมด</button>
               </div>
-              <div class="space-y-2.5">
+              <div class="space-y-2">
                 ${[
                   ...cmsData.communication.complaintsCorruption.slice(0, 2).map((c) => ({ ...c, kind: 'ทุจริต', page: 'm7-complaint-corrupt' })),
                   ...cmsData.communication.complaintsGeneral.slice(0, 2).map((c) => ({ ...c, kind: 'ทั่วไป', page: 'm7-complaint-general' }))
@@ -2381,10 +2415,78 @@
                 `).join('') || '<p class="text-sm text-gray-400">ยังไม่มีเรื่องร้องเรียน</p>'}
               </div>
             </div>
+
+            <div class="cms-card p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h4 class="font-bold text-gray-900 text-sm sm:text-base">ประวัติการบันทึกข้อมูลล่าสุด (ในเครื่องนี้)</h4>
+                <button type="button" onclick="navigateAdmin('m10-account')" class="text-xs text-[#A62C2B] hover:underline font-heading">สำรอง JSON</button>
+              </div>
+              <div class="space-y-2">
+                ${saveLogs.slice(0, 5).map((log) => `
+                  <div class="p-2.5 rounded-xl border border-gray-100 bg-gray-50/70 flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                      <div class="font-heading font-semibold text-gray-800 truncate">${escapeHtml(log.page)}</div>
+                      <div class="text-[11px] text-gray-500">โดย ${escapeHtml(log.by)}</div>
+                    </div>
+                    <span class="text-[11px] text-gray-400 font-mono shrink-0">${escapeHtml(log.time)}</span>
+                  </div>
+                `).join('') || '<p class="text-xs text-gray-400">ยังไม่มีประวัติการบันทึกในเครื่องนี้ (จะบันทึกอัตโนมัติเมื่อกดบันทึกหมวดต่าง ๆ)</p>'}
+              </div>
+            </div>
+          </div>
+
+          <!-- คู่มือการใช้งานในตัว (สำหรับคนรับไม้ต่อ) -->
+          <div id="dash-guide-section" class="cms-card p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
+              <div>
+                <h4 class="font-bold text-gray-900 text-base">คู่มือการใช้งานระบบแอดมิน (สำหรับคนรับไม้ต่อ)</h4>
+                <p class="text-xs text-gray-500 mt-0.5">สรุปจุดแก้ไขข้อมูลแต่ละหน้าให้ตรงกัน ไม่ต้องจำโค้ด</p>
+              </div>
+              <button type="button" id="btn-copy-handover" class="btn-outline px-3.5 py-1.5 rounded-xl text-xs font-medium">คัดลอกโน้ตส่งต่อ</button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="cms-table text-xs sm:text-sm">
+                <thead>
+                  <tr>
+                    <th>ปุ่มเมนูบนหน้าเว็บ</th>
+                    <th>ต้องไปแก้ที่หมวดไหนในแอดมิน</th>
+                    <th>ข้อควรระวัง</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="font-heading font-semibold">หน้าแรก (สไลด์ / วิสัยทัศน์)</td><td>หมวด 1 (ข้อมูลสถานศึกษา) + หมวด 2 (ภาพสไลด์หน้าแรก)</td><td>อัปโหลดรูปให้แปลงเป็นลิงก์ก่อนกดบันทึก</td></tr>
+                  <tr><td class="font-heading font-semibold">เกี่ยวกับโรงเรียน / อาคาร / ITA</td><td>หมวด 1 + หมวด 3 (ข้อมูลอาคารสถานที่ / ITA ปีต่างๆ)</td><td>เมนูหลัก-เมนูย่อยใช้จัดปุ่มนำทาง</td></tr>
+                  <tr><td class="font-heading font-semibold">ผู้บริหารและครู</td><td>หมวด 4 (ทำเนียบผู้บริหาร / บุคลากร)</td><td>กรอก "กลุ่มสาระฯ" ให้ตรงกันเพื่อจัดกลุ่มอัตโนมัติ</td></tr>
+                  <tr><td class="font-heading font-semibold">ข่าว / กิจกรรม / เอกสาร</td><td>หมวด 5 (ข่าวสาร/กิจกรรม) + หมวด 6 (เอกสารดาวน์โหลด)</td><td>เอกสารภายในตั้งรหัสผ่านได้ที่หมวด 6</td></tr>
+                  <tr><td class="font-heading font-semibold">บล็อกฝังโค้ด (E-Service / แผนที่)</td><td>หมวด 3 → เนื้อหาแทรกบล็อก</td><td>บล็อกที่มี &lt;style&gt; หรือ &lt;iframe&gt; ให้แก้ในแท็บ &lt;/&gt; โค้ด HTML</td></tr>
+                  <tr><td class="font-heading font-semibold">ปิดปรับปรุง / โหมดไว้อาลัย</td><td>หมวด 2 → ตกแต่งเว็บไซต์ / กำหนดโทนสีไว้อาลัย</td><td>เปิดปิดปรับปรุงแล้วหน้าเว็บสาธารณะจะขึ้นปิด แต่แอดมินยังเข้าได้</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       `;
+
+      const copyBtn = document.getElementById('btn-copy-handover');
+      if (copyBtn) {
+        copyBtn.onclick = () => {
+          const note = [
+            `คู่มือแอดมิน ${cmsData.school.nameTh}`,
+            '- หน้าแรก/วิสัยทัศน์: หมวด 1 และ หมวด 2 (ภาพสไลด์หน้าแรก)',
+            '- อาคาร/ITA/บล็อกฝังโค้ด: หมวด 3 (บล็อกที่มี <style>/<iframe> แก้ในแท็บ </> โค้ด HTML)',
+            '- บุคลากร: หมวด 4 (ใส่กลุ่มสาระฯ ให้ตรงกัน)',
+            '- ข่าว/กิจกรรม: หมวด 5 | เอกสาร: หมวด 6 | ร้องเรียน/โพล: หมวด 7',
+            '- ปิดปรับปรุง/โหมดไว้อาลัย: หมวด 2 | สำรอง JSON: หมวด 10'
+          ].join('\n');
+          navigator.clipboard?.writeText(note).then(
+            () => showToast('คัดลอกโน้ตส่งต่อเรียบร้อยแล้ว', 'success'),
+            () => showToast('ไม่สามารถคัดลอกอัตโนมัติได้', 'info')
+          );
+        };
+      }
     };
+
 
     /* ========== จบส่วนที่ 2/4 — นำส่วนที่ 3/4 มาวางต่อจากบรรทัดนี้ ========== */
     /* =========================================================
