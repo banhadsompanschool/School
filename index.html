@@ -1794,7 +1794,7 @@
         : '';
       openGlobalModal(a.title, `
         <img src="${esc(a.imageUrl || makeSvgDataUrl(a.title))}" class="w-full max-h-72 object-cover rounded-xl mb-3 bg-soft" />
-        <div class="text-xs text-primary font-heading font-semibold mb-2">${esc(a.album \vert{}\vert{} 'กิจกรรมนักเรียน')} • ${esc(a.date)}</div>
+        <div class="text-xs text-primary font-heading font-semibold mb-2">${esc(a.album || 'กิจกรรมนักเรียน')} • ${esc(a.date)}</div>
         <div class="hybrid-preview text-sm leading-relaxed">${sanitizeHtml(a.html || `<p>${esc(a.desc || '')}</p>`)}</div>
         ${galleryHtml}
       `);
@@ -1852,7 +1852,8 @@
       }
       if (activeHomePrTab === 'activities') {
         const list = (STATE.newsModule.activities || []).slice(0, 3);
-        return list.length ? `<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">${list.map(a => ` <div onclick="openActivityModal('${esc(a.id)}')" class="cursor-pointer rounded-xl overflow-hidden border border-card school-card-hover bg-white"> <img src="${esc(a.imageUrl \vert{}\vert{} makeSvgDataUrl(a.title))}" class="w-full h-36 object-cover bg-soft" /> <div class="p-3.5"> <div class="text-[11px] text-primary font-heading font-semibold mb-1">${esc(a.date)} ${(a.galleryUrls?.length) ? `• +${a.galleryUrls.length} ภาพ` : ''}</div>
+        return list.length ? `<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">${list.map(a => ` <div onclick="openActivityModal('${esc(a.id)}')" class="cursor-pointer rounded-xl overflow-hidden border border-card school-card-hover bg-white"> <img src="${esc(a.imageUrl || makeSvgDataUrl(a.title))}" class="w-full h-36 object-cover bg-soft" />
+        <div class="p-3.5"> <div class="text-[11px] text-primary font-heading font-semibold mb-1">${esc(a.date)} ${(a.galleryUrls?.length) ? `• +${a.galleryUrls.length} ภาพ` : ''}</div>
               <h3 class="font-heading font-semibold text-sm text-main line-clamp-2">${esc(a.title)}</h3>
             </div>
           </div>`).join('')}</div>` : '<p class="text-xs text-muted text-center py-6">ยังไม่มีภาพกิจกรรม</p>';
