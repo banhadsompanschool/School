@@ -52,7 +52,7 @@ function mapCmsToPublicState(cms, base) {
   const st = JSON.parse(JSON.stringify(base));
   const ct = cms.communication?.contact || {};
 
-  if (cms.school) {
+    if (cms.school) {
     st.school = {
       ...st.school,
       nameTh: cms.school.nameTh || st.school.nameTh,
@@ -67,7 +67,13 @@ function mapCmsToPublicState(cms, base) {
       phone: ct.phone || st.school.phone,
       email: ct.email || st.school.email,
       address: ct.address || st.school.address,
-      officeHours: ct.officeHours || st.school.officeHours
+      officeHours: ct.officeHours || st.school.officeHours,
+      aboutHtml: cms.school.aboutHtml || '',
+      goalsHtml: cms.school.goalsHtml || '',
+      philosophy: cms.school.philosophy || '',
+      identity: cms.school.identity || '',
+      uniqueness: cms.school.uniqueness || '',
+      schoolColors: cms.school.schoolColors || ''
     };
   }
   if (cms.design) {
