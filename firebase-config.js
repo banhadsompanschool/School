@@ -95,6 +95,18 @@ function mapCmsToPublicState(cms, base) {
       showTicker: (d.decor?.showTicker ?? true) && (d.ticker?.enabled ?? true),
       showSong: (d.decor?.showSongPlayer ?? true) && (d.song?.enabled ?? true),
       directorPosition: d.layout?.directorPosition === 'center-hero' ? 'center-home' : 'right-top',
+      headerStyle: d.decor?.headerStyle || 'white',
+      topAccentBar: d.decor?.topAccentBar !== false,
+      showSearch: d.decor?.showSearch !== false,
+      showLangSwitch: d.decor?.showLangSwitch !== false,
+      showComplaintBtn: d.decor?.showComplaintBtn !== false,
+      showPdpaBanner: d.decor?.showPdpaBanner !== false,
+      layout: {
+        leftOrder: Array.isArray(d.layout?.leftOrder) ? d.layout.leftOrder : null,
+        centerOrder: Array.isArray(d.layout?.centerOrder) ? d.layout.centerOrder : null,
+        rightOrder: Array.isArray(d.layout?.rightOrder) ? d.layout.rightOrder : null
+      },
+      lastSyncAt: d.lastSyncAt || 0,
       songTitle: d.song?.title || st.design.songTitle,
       songUrl: d.song?.audioUrl || '',
       mapCoords: d.map ? `${d.map.lat || ''}, ${d.map.lng || ''}` : st.design.mapCoords,
