@@ -356,6 +356,9 @@
       border-top: none;
       background-color: #FFFFFF;
     }
+    #main-content.cms-view-locked .hybrid-preview-box > div:first-child {
+      display: none;
+    }
     #main-content.cms-view-locked button[type="submit"],
     #main-content.cms-view-locked #btn-save-mourning,
     #main-content.cms-view-locked #btn-save-layout,
@@ -985,7 +988,7 @@
       </header>
 
             <!-- แถบสถานะโหมดดูข้อมูล / ปุ่มปากกาแก้ไข (แสดงอัตโนมัติในหน้าตั้งค่าและฟอร์มทุกหมวด) -->
-      <div id="admin-edit-bar" class="hidden px-4 sm:px-6 pt-4">
+      <div id="admin-edit-bar" class="hidden sticky top-16 z-20 px-4 sm:px-6 pt-3 pb-2 bg-[#F5F6F8]/95 backdrop-blur-xs">
         <div id="admin-edit-bar-inner" class="w-full rounded-xl px-4 py-2.5 border flex flex-wrap items-center justify-between gap-2 bg-white border-gray-200 shadow-xs">
           <div class="flex items-center gap-2 text-xs sm:text-sm font-heading">
             <span id="admin-edit-dot" class="w-2 h-2 rounded-full bg-gray-400"></span>
