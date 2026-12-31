@@ -108,8 +108,8 @@ function mapCmsToPublicState(cms, base) {
       id: m.id, label: m.label, route: (m.target || 'home').replace('#', '')
     }));
     st.content.customBlocks = (cms.content.customBlocks || []).filter(b => b.visible !== false).map(b => ({
-      id: b.id, position: b.position, title: b.title, html: b.contentHtml
-    }));
+    id: b.id, position: b.position, title: b.title, hideTitle: !!b.hideTitle, html: b.contentHtml
+  }));
     st.content.buildings = (cms.content.buildings || []).map(b => ({
       id: b.id, name: b.name, desc: (b.detailHtml || '').replace(/<[^>]+>/g, ''),
       imageUrl: b.imageUrl || base.content.buildings[0]?.imageUrl || ''
