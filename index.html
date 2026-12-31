@@ -1411,6 +1411,10 @@
 
       // จัดลำดับและซ่อน/แสดงกล่องในคอลัมน์ซ้ายและขวาตามตัวเลขจากแอดมิน
       const applyColOrder = (list, mapIds) => {
+        Object.values(mapIds).forEach((elId) => {
+          const el = document.getElementById(elId);
+          if (el) el.style.order = '99';
+        });
         if (!Array.isArray(list)) return;
         list.forEach((item, idx) => {
           const el = document.getElementById(mapIds[item.id]);
@@ -1423,7 +1427,8 @@
       applyColOrder(d.layout?.leftOrder, {
         mainMenu: 'pub-left-menu-card',
         quickLinks: 'pub-left-quick-card',
-        leftBlocks: 'pub-left-blocks'
+        leftBlocks: 'pub-left-blocks',
+        siteStats: 'pub-left-stats'
       });
       applyColOrder(d.layout?.rightOrder, {
         director: 'pub-right-director',
@@ -1519,25 +1524,22 @@
         ? new Date(updatedTs).toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' น.'
         : 'อัปเดตล่าสุดวันนี้';
 
-      const statsBox = document.getElementById('pub-left-stats');
+            const statsBox = document.getElementById('pub-left-stats');
       if (statsBox) {
+        const isHidden = statsBox.classList.contains('hidden');
+        statsBox.className = 'rounded-2xl bg-white/80 border border-card px-3.5 py-3 text-[11px] text-muted space-y-1.5' + (isHidden ? ' hidden' : '');
         statsBox.innerHTML = `
-          <h3 class="font-heading font-semibold text-sm text-main flex items-center gap-2 pb-2 mb-2.5 border-b border-card">
-            <span class="w-1.5 h-4 rounded-full bg-accent inline-block"></span>
-            สถิติเว็บไซต์
-          </h3>
-          <div class="grid grid-cols-2 gap-2 text-center mb-2.5">
-            <div class="p-2 rounded-xl bg-soft border border-primary/10">
-              <div class="text-[10px] text-muted font-heading">เข้าชมทั้งหมด</div>
-              <div class="font-heading font-bold text-sm text-primary mt-0.5">${visitInfo.total.toLocaleString()}</div>
-            </div>
-            <div class="p-2 rounded-xl bg-[#F6F7F9] border border-card">
-              <div class="text-[10px] text-muted font-heading">เข้าชมวันนี้</div>
-              <div class="font-heading font-bold text-sm text-main mt-0.5">${visitInfo.today.toLocaleString()}</div>
-            </div>
+          <div class="font-heading font-semibold text-[11px] text-muted pb-1.5 border-b border-card">สถิติเว็บไซต์</div>
+          <div class="flex items-center justify-between">
+            <span>เข้าชมทั้งหมด</span>
+            <span class="font-heading font-semibold text-main">${visitInfo.total.toLocaleString()} ครั้ง</span>
           </div>
-          <div class="text-[11px] text-muted leading-snug pt-2 border-t border-card">
-            <span class="font-heading font-semibold text-main">แก้ไขล่าสุด:</span><br>${esc(updatedLabel)}
+          <div class="flex items-center justify-between">
+            <span>เข้าชมวันนี้</span>
+            <span class="font-heading font-medium text-main">${visitInfo.today.toLocaleString()} ครั้ง</span>
+          </div>
+          <div class="pt-1.5 border-t border-card text-[10.5px] text-muted/85 leading-snug">
+            แก้ไขล่าสุด: ${esc(updatedLabel)}
           </div>`;
       }
       const footerUpd = document.getElementById('footer-last-updated');
