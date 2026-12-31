@@ -268,5 +268,6 @@ window.BHSP_FB = {
     await deleteDoc(doc(db, colName, docId));
   },
 
-  mapCmsToPublicState
+    mapCmsToPublicState
 };
+window.dispatchEvent(new Event('bhsp-fb-ready'));
