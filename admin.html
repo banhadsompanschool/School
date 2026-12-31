@@ -3046,25 +3046,32 @@
           PAGE_RENDERERS['m2-slides'](container);
         });
       };
-      window._editSlide = (id = null) => {
-        const item = id ? cmsData.design.slides.find((x) => x.id === id) : { title: '', subtitle: '', imageUrl: '', linkUrl: '#home', active: true };
+            window._editSlide = (id = null) => {
+        const item = id ? cmsData.design.slides.find((x) => x.id === id) : { title: '', subtitle: '', imageUrl: '', linkUrl: '#home', placement: 'top', active: true };
         openModal({
           title: id ? 'แก้ไขภาพสไลด์' : 'เพิ่มภาพสไลด์ใหม่',
           bodyHtml: `
             <div class="space-y-4">
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1 font-heading">หัวข้อบนภาพสไลด์</label>
+                <label class="block text-sm font-medium text-gray-700 mb-1 font-heading">ตำแหน่งแสดงผล</label>
+                <select id="sl-placement" class="admin-select">
+                  <option value="top" ${(item.placement || 'top') === 'top' ? 'selected' : ''}>ภาพสไลด์เต็มจอด้านบน (ใต้เมนู เหนือแถบประกาศวิ่ง)</option>
+                  <option value="center" ${item.placement === 'center' ? 'selected' : ''}>ภาพสไลด์ในคอลัมน์กลาง (โปสเตอร์/ประชาสัมพันธ์)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1 font-heading">ชื่อเรียกภาพสไลด์ (ช่วยจำในระบบแอดมิน)</label>
                 <input type="text" id="sl-title" value="${escapeHtml(item.title)}" class="admin-input" required>
               </div>
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1 font-heading">คำบรรยายย่อย</label>
+                <label class="block text-sm font-medium text-gray-700 mb-1 font-heading">คำบรรยายย่อย (ไม่บังคับ)</label>
                 <input type="text" id="sl-sub" value="${escapeHtml(item.subtitle)}" class="admin-input">
               </div>
               <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1 font-heading">ลิงก์ปลายทางเมื่อคลิก (ไม่บังคับ)</label>
                 <input type="text" id="sl-link" value="${escapeHtml(item.linkUrl)}" class="admin-input" placeholder="#about หรือ https://...">
               </div>
-              ${renderImageUploaderHtml('sl-img', item.imageUrl, 'ภาพสไลด์ (แนะนำอัตราส่วน 16:7)')}
+              ${renderImageUploaderHtml('sl-img', item.imageUrl, 'ภาพสไลด์ (อัปโหลดแปลงเป็นลิงก์ หรือวาง URL)')}
               <label class="flex items-center gap-2 text-sm font-heading cursor-pointer">
                 <input type="checkbox" id="sl-active" ${item.active ? 'checked' : ''} class="accent-[#A62C2B] w-4 h-4">
                 แสดงภาพสไลด์นี้บนหน้าแรก
@@ -3079,13 +3086,14 @@
         initImageUploader('sl-img');
         document.getElementById('sl-save-btn').onclick = () => {
           const title = document.getElementById('sl-title').value.trim();
-          if (!title) return showToast('กรุณากรอกหัวข้อสไลด์', 'error');
+          if (!title) return showToast('กรุณากรอกชื่อเรียกภาพสไลด์', 'error');
           const data = {
             id: id || uid('sl'),
             title,
             subtitle: document.getElementById('sl-sub').value.trim(),
             linkUrl: document.getElementById('sl-link').value.trim() || '#home',
             imageUrl: document.getElementById('sl-img').value.trim(),
+            placement: document.getElementById('sl-placement').value,
             active: document.getElementById('sl-active').checked
           };
           if (id) {
