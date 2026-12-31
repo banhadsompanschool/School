@@ -1370,6 +1370,10 @@
       const acts = STATE.newsModule.activities.slice(0, 3);
       const pollTotal = STATE.comm.poll.options.reduce((s, o) => s + Number(o.votes || 0), 0) || 1;
       const dirCenter = STATE.design.directorPosition === 'center-home' ? renderDirectorCardHtml() : '';
+      const centerBlocksHtml = (STATE.content.customBlocks || [])
+        .filter(b => b.position === 'center')
+        .map(b => `<div class="school-card p-5"><h3 class="font-heading font-bold text-base text-primary mb-2">${esc(b.title)}</h3><div class="text-sm hybrid-preview">${sanitizeHtml(b.html)}</div></div>`)
+        .join('');
 
       return `
         <!-- Hero Slider -->
@@ -1389,6 +1393,7 @@
         </div>
 
         ${dirCenter}
+        ${centerBlocksHtml}
 
         <!-- Welcome & Vision -->
         <div class="school-card p-5">
