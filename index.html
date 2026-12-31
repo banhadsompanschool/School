@@ -2324,22 +2324,28 @@
     /* -------------------------------------------------------------------------
        M. BOOTSTRAP APPLICATION
        ------------------------------------------------------------------------- */
-        window.addEventListener('DOMContentLoaded', async () => {
-      initSearch();
-      initPdpa();
+          async function syncPublicFromFirebase() {
+      if (!window.BHSP_FB) return;
       try {
-        if (window.BHSP_FB) {
-          const remoteCms = await window.BHSP_FB.loadPublicCms();
-          if (remoteCms) {
-            STATE = window.BHSP_FB.mapCmsToPublicState(remoteCms, getDefaultState());
-          }
+        const remoteCms = await window.BHSP_FB.loadPublicCms();
+        if (remoteCms) {
+          STATE = window.BHSP_FB.mapCmsToPublicState(remoteCms, getDefaultState());
+          renderPublicShell();
+          renderPublicCenter();
         }
       } catch (err) {
         console.warn('โหลดข้อมูลจาก Firestore ไม่สำเร็จ ใช้ค่าเริ่มต้นชั่วคราว:', err);
       }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initSearch();
+      initPdpa();
       renderPublicShell();
       renderPublicCenter();
       checkOverlaysOnLoad();
+      syncPublicFromFirebase();
+      window.addEventListener('bhsp-fb-ready', syncPublicFromFirebase);
     });
   </script>
 </body>
