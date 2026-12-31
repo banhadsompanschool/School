@@ -8,8 +8,8 @@
   <!-- Google Fonts: Prompt, Sarabun, Kanit, Noto Sans Thai -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-
+  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Bai+Jamjuree:wght@300;400;500;600;700&family=Chakra+Petch:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Kanit:wght@300;400;500;600;700&family=Mitr:wght@300;400;500;600&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
@@ -123,8 +123,9 @@
       .sticky-col { position: sticky; top: 82px; align-self: start; }
     }
     @media (min-width: 1200px) {
-      .layout-3col { grid-template-columns: 240px minmax(0, 1fr) 260px; gap: 18px; }
-      .sticky-col { position: sticky; top: 86px; align-self: start; }
+      .site-container { padding: 0 26px; }
+      .layout-3col { grid-template-columns: 248px minmax(0, 1fr) 272px; gap: 24px; }
+      .sticky-col { position: sticky; top: 90px; align-self: start; }
     }
 
     /* Announcement Ticker */
@@ -211,8 +212,31 @@
 </head>
 <body>
 
+  <!-- หน้าจอปิดปรับปรุงเว็บไซต์ชั่วคราว (เปิด-ปิดจากแอดมิน หมวด 2 → ตกแต่งเว็บไซต์) -->
+  <div id="maintenance-overlay" class="hidden fixed inset-0 z-[200] bg-[#F6F7F9] flex-col items-center justify-center p-6 text-center">
+    <div class="w-full max-w-lg bg-white rounded-3xl shadow-xl border border-gray-200 overflow-hidden">
+      <div class="h-2 w-full" style="background: linear-gradient(90deg, var(--primary-dark), var(--primary), var(--accent));"></div>
+      <div class="p-8 sm:p-10 space-y-4">
+        <div id="mt-logo-box" class="w-20 h-20 mx-auto rounded-full bg-soft border border-card flex items-center justify-center overflow-hidden shadow-xs"></div>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-soft text-primary text-xs font-heading font-semibold">
+          กำลังปรับปรุงระบบชั่วคราว
+        </div>
+        <h1 id="mt-overlay-title" class="font-heading font-bold text-2xl text-main">เว็บไซต์อยู่ระหว่างการปรับปรุงระบบ</h1>
+        <p id="mt-overlay-msg" class="text-sm text-muted leading-relaxed">ขออภัยในความไม่สะดวก โรงเรียนบ้านหาดส้มแป้นกำลังปรับปรุงข้อมูลและพัฒนาระบบ</p>
+        <p id="mt-overlay-time" class="hidden text-xs font-heading font-semibold text-primary bg-soft py-2 px-4 rounded-xl inline-block"></p>
+        <div class="pt-4 border-t border-card flex flex-col items-center gap-2 text-xs text-muted">
+          <div id="mt-overlay-contact">ติดต่อสอบถาม: 077-599-xxx</div>
+          <a href="admin.html" class="mt-1 inline-flex items-center gap-1 text-[11px] font-heading text-muted hover:text-primary transition">
+            สำหรับผู้ดูแลระบบ (เข้าสู่ระบบแอดมิน →)
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- =========================================================================
        1. PUBLIC SITE (#public-site)
+  
        Mourning mode classes apply ONLY to this container.
        ========================================================================= -->
   <div id="public-site" class="flex flex-col min-h-screen">
@@ -276,11 +300,10 @@
                 class="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm bg-[#F6F7F9] border border-card rounded-xl focus:outline-none focus:bg-white focus:border-primary transition font-body" />
               <div id="search-results-dropdown" class="hidden absolute right-0 mt-2 w-80 max-h-[65vh] overflow-y-auto bg-white border border-card rounded-2xl shadow-xl z-50 p-2"></div>
             </div>
-            <button type="button" onclick="openLoginView()"
-              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-primary/25 bg-soft text-primary hover:bg-primary hover:text-white font-heading text-xs font-semibold transition whitespace-nowrap">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
-              เข้าสู่ระบบ
-            </button>
+            <div class="inline-flex items-center rounded-xl border border-card bg-[#F6F7F9] p-0.5 font-heading text-xs font-semibold shrink-0" role="group" aria-label="เปลี่ยนภาษา">
+              <button type="button" id="lang-btn-th" onclick="setSiteLanguage('th')" class="px-2.5 py-1.5 rounded-lg bg-primary text-white transition">TH</button>
+              <button type="button" id="lang-btn-en" onclick="setSiteLanguage('en')" class="px-2.5 py-1.5 rounded-lg text-muted hover:text-primary transition">EN</button>
+            </div>
           </div>
         </div>
       </div>
@@ -1136,15 +1159,45 @@
       root.style.setProperty('--site-max-width', d.siteWidth || '100%');
       root.style.setProperty('--card-radius', d.cardRadius || '1rem');
 
-      if (d.fontPair === 'Kanit+Sarabun') {
-        root.style.setProperty('--font-heading', "'Kanit', sans-serif");
-        root.style.setProperty('--font-body', "'Sarabun', sans-serif");
-      } else if (d.fontPair === 'NotoSansThai') {
-        root.style.setProperty('--font-heading', "'Noto Sans Thai', sans-serif");
-        root.style.setProperty('--font-body', "'Noto Sans Thai', sans-serif");
-      } else {
-        root.style.setProperty('--font-heading', "'Prompt', sans-serif");
-        root.style.setProperty('--font-body', "'Sarabun', sans-serif");
+            const pubFonts = {
+        'prompt-sarabun': ["'Prompt', sans-serif", "'Sarabun', sans-serif"],
+        'Prompt+Sarabun': ["'Prompt', sans-serif", "'Sarabun', sans-serif"],
+        'ibm-plex-thai': ["'IBM Plex Sans Thai', sans-serif", "'IBM Plex Sans Thai', sans-serif"],
+        'anuphan': ["'Anuphan', sans-serif", "'Sarabun', sans-serif"],
+        'bai-jamjuree': ["'Bai Jamjuree', sans-serif", "'Sarabun', sans-serif"],
+        'kanit-sarabun': ["'Kanit', sans-serif", "'Sarabun', sans-serif"],
+        'Kanit+Sarabun': ["'Kanit', sans-serif", "'Sarabun', sans-serif"],
+        'noto-sans-thai': ["'Noto Sans Thai', sans-serif", "'Noto Sans Thai', sans-serif"],
+        'NotoSansThai': ["'Noto Sans Thai', sans-serif", "'Noto Sans Thai', sans-serif"],
+        'mitr-sarabun': ["'Mitr', sans-serif", "'Sarabun', sans-serif"],
+        'chakra-petch': ["'Chakra Petch', sans-serif", "'Sarabun', sans-serif"]
+      };
+      const [fHead, fBody] = pubFonts[d.fontPair] || pubFonts['prompt-sarabun'];
+      root.style.setProperty('--font-heading', fHead);
+      root.style.setProperty('--font-body', fBody);
+
+      // ตรวจสอบโหมดปิดปรับปรุงเว็บไซต์ชั่วคราว (Maintenance Mode)
+      const mt = d.maintenance;
+      const mtEl = document.getElementById('maintenance-overlay');
+      if (mtEl) {
+        if (mt && mt.enabled) {
+          renderLogoInto('mt-logo-box');
+          document.getElementById('mt-overlay-title').textContent = mt.title || 'เว็บไซต์อยู่ระหว่างการปรับปรุงระบบ';
+          document.getElementById('mt-overlay-msg').textContent = mt.message || '';
+          const timeEl = document.getElementById('mt-overlay-time');
+          if (mt.expectedTime) {
+            timeEl.textContent = mt.expectedTime;
+            timeEl.classList.remove('hidden');
+          } else {
+            timeEl.classList.add('hidden');
+          }
+          document.getElementById('mt-overlay-contact').textContent = `${STATE.school.nameTh} • โทร: ${STATE.school.phone} | อีเมล: ${STATE.school.email}`;
+          mtEl.classList.remove('hidden');
+          mtEl.classList.add('flex');
+        } else {
+          mtEl.classList.add('hidden');
+          mtEl.classList.remove('flex');
+        }
       }
 
       const pub = document.getElementById('public-site');
@@ -1211,6 +1264,42 @@
       renderPublicCenter();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+
+        let currentLang = localStorage.getItem('bhsp_lang') || 'th';
+    const UI_TEXT = {
+      th: {
+        home: 'หน้าแรก', about: 'เกี่ยวกับโรงเรียน', staff: 'ผู้บริหารและครู', curriculum: 'หลักสูตร',
+        news: 'ข่าวประชาสัมพันธ์', activities: 'ภาพกิจกรรม', contact: 'ติดต่อโรงเรียน',
+        complaint: 'รับเรื่องร้องเรียน', privacy: 'นโยบายความเป็นส่วนตัว',
+        searchPh: 'ค้นหาข่าว, กิจกรรม, ครู...', welcomeTitle: 'ข้อความต้อนรับและวิสัยทัศน์',
+        latestNews: 'ข่าวประชาสัมพันธ์ล่าสุด', latestAct: 'ภาพกิจกรรมนักเรียน', viewAll: 'ดูทั้งหมด →',
+        readMore: 'อ่านเพิ่มเติม →', calendar: 'ปฏิทินโรงเรียน', poll: 'แบบสำรวจความคิดเห็น',
+        directorBadge: 'ผู้บริหารสถานศึกษา', staffTitle: 'ผู้บริหาร ครู และบุคลากร',
+        execHeading: 'ผู้บริหารสถานศึกษา', teacherHeading: 'คณะครูและบุคลากร แยกตามกลุ่มสาระการเรียนรู้',
+        boardHeading: 'คณะกรรมการสถานศึกษา', allGroups: 'ทั้งหมด',
+        admission: 'รับสมัครนักเรียน', grade: 'เช็คเกรด / ผลการเรียน', email: 'อีเมลการศึกษา'
+      },
+      en: {
+        home: 'Home', about: 'About School', staff: 'Executives & Staff', curriculum: 'Curriculum',
+        news: 'News & Announcements', activities: 'Activities', contact: 'Contact Us',
+        complaint: 'Complaint Center', privacy: 'Privacy Policy',
+        searchPh: 'Search news, activities, staff...', welcomeTitle: 'Welcome & Vision',
+        latestNews: 'Latest News', latestAct: 'Student Activities', viewAll: 'View All →',
+        readMore: 'Read More →', calendar: 'School Calendar', poll: 'Opinion Poll',
+        directorBadge: 'School Director', staffTitle: 'Executives, Teachers & Staff',
+        execHeading: 'School Executives', teacherHeading: 'Teachers by Learning Department',
+        boardHeading: 'School Board Committee', allGroups: 'All Departments',
+        admission: 'Online Admissions', grade: 'Grade Portal', email: 'School Email'
+      }
+    };
+    function tUI(key) { return (UI_TEXT[currentLang] && UI_TEXT[currentLang][key]) || UI_TEXT.th[key] || key; }
+    function setSiteLanguage(lang) {
+      currentLang = lang === 'en' ? 'en' : 'th';
+      localStorage.setItem('bhsp_lang', currentLang);
+      renderPublicShell();
+      renderPublicCenter();
+    }
+
 
     /* -------------------------------------------------------------------------
        G. PUBLIC FRONTEND RENDERING
@@ -1328,6 +1417,20 @@
         <a href="${esc(soc.line || '#')}" target="_blank" rel="noopener" class="py-2 rounded-xl bg-[#F6F7F9] hover:bg-soft text-center text-xs font-heading font-medium text-main hover:text-primary border border-card">LINE OA</a>
         <a href="${esc(soc.youtube || '#')}" target="_blank" rel="noopener" class="py-2 rounded-xl bg-[#F6F7F9] hover:bg-soft text-center text-xs font-heading font-medium text-main hover:text-primary border border-card">YouTube</a>
         <button type="button" onclick="navigatePublic('contact')" class="py-2 rounded-xl bg-[#F6F7F9] hover:bg-soft text-center text-xs font-heading font-medium text-main hover:text-primary border border-card">แผนที่</button>`;
+
+      const bTh = document.getElementById('lang-btn-th');
+      const bEn = document.getElementById('lang-btn-en');
+      if (bTh && bEn) {
+        bTh.className = currentLang === 'th' ? 'px-2.5 py-1.5 rounded-lg bg-primary text-white transition' : 'px-2.5 py-1.5 rounded-lg text-muted hover:text-primary transition';
+        bEn.className = currentLang === 'en' ? 'px-2.5 py-1.5 rounded-lg bg-primary text-white transition' : 'px-2.5 py-1.5 rounded-lg text-muted hover:text-primary transition';
+      }
+      const searchEl = document.getElementById('global-search-input');
+      if (searchEl) searchEl.placeholder = tUI('searchPh');
+      document.querySelectorAll('#pub-left-nav button, #pub-mobile-nav button').forEach((btn, idx) => {
+        const m = LEFT_MENUS[idx % LEFT_MENUS.length];
+        const span = btn.querySelector('span:last-child');
+        if (m && span) span.textContent = tUI(m.id);
+      });
     }
 
     function openQuickLink(key) {
@@ -1338,6 +1441,37 @@
       } else {
         openGlobalModal('อีเมลการศึกษา', `<p class="text-sm">ช่องทางติดต่ออีเมลการศึกษา: <strong>${esc(STATE.school.email)}</strong></p>`);
       }
+    }
+
+        function buildHeroSliderHtml() {
+      const slides = STATE.design.heroSlides || [];
+      const idx = currentHeroIdx % Math.max(1, slides.length);
+      const slide = slides[idx] || { title: STATE.school.nameTh, subtitle: STATE.school.motto, ctaText: 'ดูข้อมูล', ctaRoute: 'about', imageUrl: '' };
+      const hasPhoto = slide.imageUrl && !slide.imageUrl.startsWith('data:image/svg+xml');
+      return `
+        <div class="relative rounded-2xl overflow-hidden shadow-md text-white min-h-[260px] flex flex-col justify-between p-6 sm:p-8"
+          style="background: linear-gradient(135deg, var(--primary), var(--primary-dark));">
+          ${hasPhoto ? `<img src="${esc(slide.imageUrl)}" alt="" class="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none" /><div class="absolute inset-0 bg-gradient-to-r from-[#5E1110]/90 via-[#7A1C1B]/70 to-transparent pointer-events-none"></div>` : ''}
+          <div class="relative z-10">
+            <span class="inline-flex px-3 py-0.5 rounded-full bg-white/15 text-[#F3DFB9] text-xs font-heading mb-3">${esc(currentLang === 'en' ? STATE.school.nameEn : STATE.school.nameTh)}</span>
+            <h1 class="font-heading font-bold text-xl sm:text-2xl xl:text-3xl leading-snug max-w-2xl">${esc(slide.title)}</h1>
+            <p class="text-sm text-white/90 mt-2 max-w-xl">${esc(slide.subtitle)}</p>
+          </div>
+          <div class="relative z-10 flex flex-wrap items-center justify-between gap-3 mt-6">
+            <button type="button" onclick="navigatePublic('${esc(slide.ctaRoute || 'about')}')" class="px-4 py-2 rounded-xl bg-white text-primary font-heading text-xs sm:text-sm font-semibold hover:bg-soft transition">${esc(slide.ctaText || 'ดูเพิ่มเติม')}</button>
+            <div class="flex items-center gap-1.5">
+              ${slides.map((_, i) => `<button type="button" onclick="goToHeroSlide(${i})" class="h-2 rounded-full transition-all ${i === idx ? 'w-6 bg-[#C89B54]' : 'w-2 bg-white/40'}"></button>`).join('')}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function goToHeroSlide(idx) {
+      const total = (STATE.design.heroSlides || []).length;
+      if (!total) return;
+      currentHeroIdx = (idx + total) % total;
+      const box = document.getElementById('hero-slider-box');
+      if (box) box.innerHTML = buildHeroSliderHtml();
     }
 
     function renderPublicCenter() {
@@ -1354,43 +1488,27 @@
         case 'privacy': html = renderPrivacyView(); break;
         default: html = renderHomeView(); break;
       }
-      container.innerHTML = `<div class="view-enter flex flex-col gap-5">${html}</div>`;
-      if (currentPublicRoute === 'home' && STATE.design.heroSlides.length > 1) {
+      container.innerHTML = `<div class="view-enter flex flex-col gap-6">${html}</div>`;
+      if (currentPublicRoute === 'home' && (STATE.design.heroSlides || []).length > 1) {
         heroInterval = setInterval(() => {
-          currentHeroIdx = (currentHeroIdx + 1) % STATE.design.heroSlides.length;
-          if (currentPublicRoute === 'home') renderPublicCenter();
-        }, 6500);
+          if (currentPublicRoute === 'home') goToHeroSlide(currentHeroIdx + 1);
+        }, 7000);
       }
     }
 
     function renderHomeView() {
-      const slides = STATE.design.heroSlides;
-      const slide = slides[currentHeroIdx % Math.max(1, slides.length)] || { title: STATE.school.nameTh, subtitle: STATE.school.motto, ctaText: 'ดูข้อมูล', ctaRoute: 'about', imageUrl: '' };
       const news = STATE.newsModule.news.slice(0, 3);
       const acts = STATE.newsModule.activities.slice(0, 3);
       const pollTotal = STATE.comm.poll.options.reduce((s, o) => s + Number(o.votes || 0), 0) || 1;
       const dirCenter = STATE.design.directorPosition === 'center-home' ? renderDirectorCardHtml() : '';
       const centerBlocksHtml = (STATE.content.customBlocks || [])
         .filter(b => b.position === 'center')
-        .map(b => `<div class="school-card p-5"><h3 class="font-heading font-bold text-base text-primary mb-2">${esc(b.title)}</h3><div class="text-sm hybrid-preview">${sanitizeHtml(b.html)}</div></div>`)
+        .map(b => `<div class="school-card p-6"><h3 class="font-heading font-bold text-base text-primary mb-2">${esc(b.title)}</h3><div class="text-sm hybrid-preview">${sanitizeHtml(b.html)}</div></div>`)
         .join('');
 
       return `
-        <!-- Hero Slider -->
-        <div class="relative rounded-2xl overflow-hidden shadow-md text-white min-h-[240px] flex flex-col justify-between p-6 sm:p-8"
-          style="background: linear-gradient(135deg, var(--primary), var(--primary-dark));">
-          <div>
-            <span class="inline-flex px-3 py-0.5 rounded-full bg-white/15 text-[#F3DFB9] text-xs font-heading mb-3">${esc(STATE.school.nameTh)}</span>
-            <h1 class="font-heading font-bold text-xl sm:text-2xl xl:text-3xl leading-snug max-w-2xl">${esc(slide.title)}</h1>
-            <p class="text-sm text-white/90 mt-2 max-w-xl">${esc(slide.subtitle)}</p>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-3 mt-6">
-            <button type="button" onclick="navigatePublic('${esc(slide.ctaRoute || 'about')}')" class="px-4 py-2 rounded-xl bg-white text-primary font-heading text-xs sm:text-sm font-semibold hover:bg-soft transition">${esc(slide.ctaText || 'ดูเพิ่มเติม')}</button>
-            <div class="flex items-center gap-1.5">
-              ${slides.map((_, i) => `<button type="button" onclick="currentHeroIdx=${i};renderPublicCenter();" class="h-2 rounded-full transition-all ${i === currentHeroIdx ? 'w-6 bg-[#C89B54]' : 'w-2 bg-white/40'}"></button>`).join('')}
-            </div>
-          </div>
-        </div>
+        <!-- Hero Slider (อัปเดตเฉพาะกล่องนี้ ไม่กระพริบทั้งหน้า) -->
+        <div id="hero-slider-box">${buildHeroSliderHtml()}</div>
 
         ${dirCenter}
         ${centerBlocksHtml}
@@ -1499,21 +1617,109 @@
         </div>`;
     }
 
+        let selectedStaffDept = 'all';
+    function filterStaffDept(dept) {
+      selectedStaffDept = dept;
+      renderPublicCenter();
+    }
+
     function renderStaffView() {
+      const teachers = STATE.staff.teachers || [];
+      const deptMap = {};
+      teachers.forEach(t => {
+        const key = (t.dept || 'บุคลากรทั่วไป').trim();
+        if (!deptMap[key]) deptMap[key] = [];
+        deptMap[key].push(t);
+      });
+      const deptNames = Object.keys(deptMap);
+      const visibleDepts = selectedStaffDept === 'all' ? deptNames : deptNames.filter(d => d === selectedStaffDept);
+
       return `
-        <div class="school-card p-6">
-          <h1 class="font-heading font-bold text-2xl text-main mb-4">ผู้บริหาร ครู และบุคลากร</h1>
-          <h2 class="font-heading font-semibold text-sm text-primary mb-2">ผู้บริหารสถานศึกษา</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
-            ${STATE.staff.executives.map(e => `<div class="p-3 rounded-xl border border-card flex items-center gap-3"><img src="${esc(e.photoUrl)}" class="w-14 h-14 rounded-xl object-cover"/><div><div class="font-heading font-bold text-sm">${esc(e.name)}</div><div class="text-xs text-primary">${esc(e.role)}</div></div></div>`).join('')}
+        <!-- ผู้บริหารสถานศึกษา -->
+        <div class="school-card p-6 sm:p-7">
+          <div class="flex items-center gap-2.5 pb-3 mb-5 border-b border-card">
+            <span class="w-1.5 h-6 rounded-full bg-primary inline-block"></span>
+            <h1 class="font-heading font-bold text-xl sm:text-2xl text-main">${tUI('staffTitle')}</h1>
           </div>
-          <h2 class="font-heading font-semibold text-sm text-primary mb-2">คณะครูผู้สอน</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
-            ${STATE.staff.teachers.map(t => `<div class="p-3 rounded-xl border border-card flex items-center gap-3"><img src="${esc(t.photoUrl)}" class="w-14 h-14 rounded-xl object-cover"/><div><div class="font-heading font-bold text-sm">${esc(t.name)}</div><div class="text-xs text-primary">${esc(t.role)}</div><div class="text-[11px] text-muted">${esc(t.dept)}</div></div></div>`).join('')}
+
+          <h2 class="font-heading font-semibold text-sm text-primary mb-3">${tUI('execHeading')}</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${(STATE.staff.executives || []).map(e => `
+              <div class="p-5 rounded-2xl border border-accent/40 bg-soft/40 text-center flex flex-col items-center">
+                <div class="w-24 h-28 rounded-2xl overflow-hidden border-2 border-accent/60 bg-white mb-3 shadow-xs">
+                  <img src="${esc(e.photoUrl)}" alt="${esc(e.name)}" class="w-full h-full object-cover" />
+                </div>
+                <div class="font-heading font-bold text-sm text-main">${esc(e.name)}</div>
+                <div class="text-xs font-heading text-primary font-medium mt-0.5">${esc(e.role)}</div>
+                ${e.motto ? `<p class="text-[11px] text-muted italic mt-2">“${esc(e.motto)}”</p>` : ''}
+              </div>
+            `).join('')}
           </div>
-          <h2 class="font-heading font-semibold text-sm text-primary mb-2">คณะกรรมการสถานศึกษา</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            ${STATE.staff.schoolBoard.map(b => `<div class="p-3 rounded-xl bg-[#F6F7F9] text-xs"><strong>${esc(b.name)}</strong> — ${esc(b.role)}</div>`).join('')}
+        </div>
+
+        <!-- คณะครูและบุคลากร แยกตามกลุ่มสาระการเรียนรู้ -->
+        <div class="school-card p-6 sm:p-7 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-card">
+            <h2 class="font-heading font-bold text-base sm:text-lg text-main flex items-center gap-2">
+              <span class="w-1.5 h-5 rounded-full bg-accent inline-block"></span>
+              ${tUI('teacherHeading')}
+            </h2>
+            <span class="text-xs text-muted font-heading">${teachers.length} ท่าน</span>
+          </div>
+
+          <!-- ปุ่มกรองกลุ่มสาระการเรียนรู้ -->
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="filterStaffDept('all')"
+              class="px-3 py-1.5 rounded-full text-xs font-heading font-semibold transition ${selectedStaffDept === 'all' ? 'bg-primary text-white shadow-xs' : 'bg-[#F6F7F9] text-muted hover:bg-soft hover:text-primary'}">
+              ${tUI('allGroups')} (${teachers.length})
+            </button>
+            ${deptNames.map(d => `
+              <button type="button" onclick="filterStaffDept('${esc(d)}')"
+                class="px-3 py-1.5 rounded-full text-xs font-heading font-semibold transition ${selectedStaffDept === d ? 'bg-primary text-white shadow-xs' : 'bg-[#F6F7F9] text-muted hover:bg-soft hover:text-primary'}">
+                ${esc(d)} (${deptMap[d].length})
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- แสดงรายชื่อแยกทีละกลุ่มสาระ -->
+          <div class="space-y-6">
+            ${visibleDepts.map(dept => `
+              <div>
+                <div class="flex items-center gap-2 mb-3">
+                  <span class="px-3 py-1 rounded-lg bg-soft text-primary font-heading font-semibold text-xs border border-primary/15">${esc(dept)}</span>
+                  <div class="flex-1 h-px bg-gray-100"></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                  ${deptMap[dept].map(t => `
+                    <div class="p-4 rounded-2xl border border-card bg-white hover:border-primary/30 transition flex flex-col items-center text-center">
+                      <div class="w-20 h-24 rounded-xl overflow-hidden border border-card bg-soft mb-2.5">
+                        <img src="${esc(t.photoUrl)}" alt="${esc(t.name)}" class="w-full h-full object-cover" />
+                      </div>
+                      <div class="font-heading font-bold text-sm text-main leading-snug">${esc(t.name)}</div>
+                      <div class="text-xs font-heading text-primary font-medium mt-0.5">${esc(t.role)}</div>
+                      <div class="text-[11px] text-muted mt-1">${esc(dept)}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('') || '<p class="text-sm text-muted text-center py-6">ยังไม่มีข้อมูลบุคลากรในหมวดนี้</p>'}
+          </div>
+        </div>
+
+        <!-- คณะกรรมการสถานศึกษา -->
+        <div class="school-card p-6 sm:p-7">
+          <h2 class="font-heading font-bold text-base text-main flex items-center gap-2 pb-3 mb-4 border-b border-card">
+            <span class="w-1.5 h-5 rounded-full bg-primary inline-block"></span>
+            ${tUI('boardHeading')}
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${(STATE.staff.schoolBoard || []).map(b => `
+              <div class="p-3.5 rounded-xl bg-[#F6F7F9] border border-card text-xs">
+                <div class="font-heading font-bold text-sm text-main">${esc(b.name)}</div>
+                <div class="text-primary font-heading mt-0.5">${esc(b.role)}</div>
+                ${b.note ? `<div class="text-muted mt-0.5">${esc(b.note)}</div>` : ''}
+              </div>
+            `).join('')}
           </div>
         </div>`;
     }
