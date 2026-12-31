@@ -1771,23 +1771,33 @@
     /* =========================================================
        REUSABLE COMPONENT 1: HYBRID EDITOR (แบบ A: ข้อความปกติ + โค้ด HTML + PREVIEW)
        ========================================================= */
+        function makeSafePreviewHtml(cleanHtml) {
+      return String(cleanHtml || '').replace(
+        /<iframe\b[^>]*>(?:[\s\S]*?<\/iframe>)?/gi,
+        '<div class="p-3 my-2 rounded-xl bg-gray-100 border border-dashed border-gray-300 text-xs text-gray-600 text-center font-heading">พื้นที่แสดงผล Iframe (แสดงจริงบนหน้าเว็บไซต์ — ซ่อนชั่วคราวในหน้าแอดมินเพื่อไม่ให้ค้าง)</div>'
+      );
+    }
+
     function renderHybridEditorHtml(editorId, initialHtml = '', label = 'เนื้อหา (รองรับข้อความปกติและโค้ด HTML)') {
       const safe = sanitizeHtml(initialHtml);
+      const startInHtml = /<(style|iframe)/i.test(safe);
+      const previewSafe = makeSafePreviewHtml(safe);
+
       return `
-        <div class="space-y-1.5" data-hybrid-wrapper="${editorId}">
+        <div class="space-y-1.5" data-hybrid-wrapper="${editorId}" data-start-mode="${startInHtml ? 'html' : 'visual'}">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <label class="text-sm font-medium text-gray-700 font-heading">${escapeHtml(label)}</label>
             <div class="inline-flex rounded-lg border border-gray-300 bg-gray-100 p-0.5 text-xs font-heading">
               <button type="button" data-he-tab="visual" data-he-id="${editorId}"
-                class="he-tab-btn px-2.5 py-1 rounded-md bg-white text-[#A62C2B] font-semibold shadow-xs">ข้อความปกติ</button>
+                class="he-tab-btn px-2.5 py-1 rounded-md ${startInHtml ? 'text-gray-600 hover:text-gray-900' : 'bg-white text-[#A62C2B] font-semibold shadow-xs'}">ข้อความปกติ</button>
               <button type="button" data-he-tab="html" data-he-id="${editorId}"
-                class="he-tab-btn px-2.5 py-1 rounded-md text-gray-600 hover:text-gray-900">&lt;/&gt; โค้ด HTML</button>
+                class="he-tab-btn px-2.5 py-1 rounded-md ${startInHtml ? 'bg-white text-[#A62C2B] font-semibold shadow-xs' : 'text-gray-600 hover:text-gray-900'}">&lt;/&gt; โค้ด HTML</button>
             </div>
           </div>
 
           <div class="hybrid-editor-box">
             <!-- แถบเครื่องมือโหมดข้อความปกติ -->
-            <div class="hybrid-toolbar" id="${editorId}-toolbar">
+            <div class="hybrid-toolbar ${startInHtml ? 'hidden' : ''}" id="${editorId}-toolbar">
               <button type="button" class="hybrid-tool-btn" data-he-cmd="bold" data-he-id="${editorId}" title="ตัวหนา"><b>B</b></button>
               <button type="button" class="hybrid-tool-btn" data-he-cmd="italic" data-he-id="${editorId}" title="ตัวเอียง"><i>I</i></button>
               <button type="button" class="hybrid-tool-btn" data-he-cmd="underline" data-he-id="${editorId}" title="ขีดเส้นใต้"><u>U</u></button>
@@ -1803,16 +1813,16 @@
               <button type="button" class="hybrid-tool-btn text-red-600 ml-auto" data-he-cmd="removeFormat" data-he-id="${editorId}">ล้างรูปแบบ</button>
             </div>
 
-            <!-- พื้นที่พิมพ์ปกติ -->
-            <div id="${editorId}-visual" class="hybrid-visual-area" contenteditable="true">${safe}</div>
+            <!-- พื้นที่พิมพ์ปกติ (เว้นว่างเมื่อเป็นบล็อกโค้ด HTML เพื่อไม่ให้โหลดซ้ำจนค้าง) -->
+            <div id="${editorId}-visual" class="hybrid-visual-area ${startInHtml ? 'hidden' : ''}" contenteditable="true">${startInHtml ? '' : safe}</div>
 
             <!-- พื้นที่วางโค้ด HTML -->
-            <textarea id="${editorId}-html" class="hybrid-html-area hidden" spellcheck="false" placeholder="วางโค้ด HTML ที่นี่...">${escapeHtml(safe)}</textarea>
+            <textarea id="${editorId}-html" class="hybrid-html-area ${startInHtml ? '' : 'hidden'}" spellcheck="false" placeholder="วางโค้ด HTML ที่นี่...">${escapeHtml(safe)}</textarea>
 
             <!-- Live Preview -->
             <div class="hybrid-preview-box">
               <div class="text-[11px] font-heading font-semibold text-gray-400 uppercase tracking-wider mb-1.5">ตัวอย่างการแสดงผลจริง (Live Preview)</div>
-              <div id="${editorId}-preview">${safe || '<span class="text-gray-400 text-xs">ยังไม่มีเนื้อหา</span>'}</div>
+              <div id="${editorId}-preview">${previewSafe || '<span class="text-gray-400 text-xs">ยังไม่มีเนื้อหา</span>'}</div>
             </div>
           </div>
         </div>
@@ -1820,16 +1830,18 @@
     }
 
     function initHybridEditor(editorId) {
+      const wrapper = document.querySelector(`[data-hybrid-wrapper="${editorId}"]`);
       const visual = document.getElementById(`${editorId}-visual`);
       const htmlArea = document.getElementById(`${editorId}-html`);
       const preview = document.getElementById(`${editorId}-preview`);
       const toolbar = document.getElementById(`${editorId}-toolbar`);
       if (!visual || !htmlArea || !preview) return;
 
-      let currentMode = 'visual';
+      let currentMode = wrapper?.getAttribute('data-start-mode') || 'visual';
+      let previewTimer = null;
 
       const syncPreview = (raw) => {
-        const clean = sanitizeHtml(raw);
+        const clean = makeSafePreviewHtml(sanitizeHtml(raw));
         preview.innerHTML = clean || '<span class="text-gray-400 text-xs">ยังไม่มีเนื้อหา</span>';
       };
 
@@ -1839,7 +1851,8 @@
       });
 
       htmlArea.addEventListener('input', () => {
-        syncPreview(htmlArea.value);
+        clearTimeout(previewTimer);
+        previewTimer = setTimeout(() => syncPreview(htmlArea.value), 180);
       });
 
       // สลับแท็บ ข้อความปกติ <-> โค้ด HTML
@@ -1847,6 +1860,11 @@
         btn.addEventListener('click', () => {
           const targetTab = btn.getAttribute('data-he-tab');
           if (targetTab === currentMode) return;
+
+          if (targetTab === 'visual' && /<(style|iframe)/i.test(htmlArea.value)) {
+            showToast('บล็อกนี้มีโค้ด <style> หรือ <iframe> แนะนำแก้ไขในแท็บโค้ด HTML เพื่อไม่ให้โค้ดหายค่ะ', 'info');
+            return;
+          }
 
           if (targetTab === 'html') {
             htmlArea.value = visual.innerHTML;
@@ -1922,6 +1940,7 @@
         return sanitizeHtml(raw);
       };
     }
+
 
     function getHybridEditorValue(editorId) {
       if (activeEditorRegistry[editorId]) {
@@ -3537,8 +3556,7 @@
       };
     };
 
-    // 3.4 เนื้อหาแทรกบล็อก (ซ้าย/กลาง/ขวา ด้วย Hybrid HTML)
-    PAGE_RENDERERS['m3-blocks'] = (container) => {
+        PAGE_RENDERERS['m3-blocks'] = (container) => {
       const list = cmsData.content.customBlocks;
       const posLabel = { left: 'คอลัมน์ซ้าย', center: 'คอลัมน์กลาง', right: 'คอลัมน์ขวา' };
       container.innerHTML = `
@@ -3546,16 +3564,22 @@
           <div class="p-5 border-b border-gray-200 flex items-center justify-between gap-3">
             <div>
               <h3 class="text-base font-bold text-gray-900">เนื้อหาแทรกบล็อก (Custom HTML / ข้อความปกติ)</h3>
-              <p class="text-xs text-gray-500">สร้างกล่องข้อความหรือโค้ด HTML แทรกในคอลัมน์ซ้าย กลาง หรือขวาได้อิสระ</p>
+              <p class="text-xs text-gray-500">กดปุ่ม ↑ ↓ เพื่อสลับลำดับการแสดงผลขึ้น–ลงภายในแต่ละคอลัมน์ได้ทันที</p>
             </div>
             <button type="button" onclick="window._editBlock()" class="btn-primary px-4 py-2 rounded-xl text-sm font-medium">+ เพิ่มบล็อกเนื้อหา</button>
           </div>
           <div class="overflow-x-auto">
             <table class="cms-table">
-              <thead><tr><th>ชื่อบล็อก</th><th>ตำแหน่งแสดงผล</th><th>สถานะ</th><th class="text-right">จัดการ</th></tr></thead>
+              <thead><tr><th>ลำดับ</th><th>ชื่อบล็อก</th><th>ตำแหน่งแสดงผล</th><th>สถานะ</th><th class="text-right">จัดการ</th></tr></thead>
               <tbody>
-                ${list.map((b) => `
+                ${list.map((b, i) => `
                   <tr>
+                    <td class="whitespace-nowrap">
+                      <div class="flex items-center gap-1">
+                        <button type="button" onclick="window._moveBlock(${i}, -1)" class="btn-outline px-2 py-0.5 rounded text-xs" ${i === 0 ? 'disabled' : ''}>↑</button>
+                        <button type="button" onclick="window._moveBlock(${i}, 1)" class="btn-outline px-2 py-0.5 rounded text-xs" ${i === list.length - 1 ? 'disabled' : ''}>↓</button>
+                      </div>
+                    </td>
                     <td class="font-heading font-semibold text-gray-900">${escapeHtml(b.title)}</td>
                     <td><span class="px-2 py-0.5 rounded bg-gray-100 text-gray-700 text-xs font-heading">${posLabel[b.position] || b.position}</span></td>
                     <td><span class="px-2 py-0.5 rounded-full text-xs font-heading ${b.visible ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500'}">${b.visible ? 'แสดง' : 'ซ่อน'}</span></td>
@@ -3564,12 +3588,19 @@
                       <button type="button" onclick="window._delBlock('${b.id}')" class="px-3 py-1 rounded-lg text-xs border border-red-200 text-red-600 hover:bg-red-50">ลบ</button>
                     </td>
                   </tr>
-                `).join('') || '<tr><td colspan="4" class="text-center py-8 text-gray-400">ยังไม่มีบล็อกเนื้อหาเสริม</td></tr>'}
+                `).join('') || '<tr><td colspan="5" class="text-center py-8 text-gray-400">ยังไม่มีบล็อกเนื้อหาเสริม</td></tr>'}
               </tbody>
             </table>
           </div>
         </div>
       `;
+      window._moveBlock = (idx, dir) => {
+        if (moveArrayItem(cmsData.content.customBlocks, idx, dir)) {
+          saveCmsData();
+          PAGE_RENDERERS['m3-blocks'](container);
+        }
+      };
+
       window._delBlock = (id) => confirmAction('ลบบล็อกเนื้อหานี้ใช่หรือไม่?', () => {
         cmsData.content.customBlocks = cmsData.content.customBlocks.filter((x) => x.id !== id);
         saveCmsData(); PAGE_RENDERERS['m3-blocks'](container);
@@ -5389,13 +5420,14 @@
       initLoginBindings();
       initSidebarBindings();
 
-      // ปิด Modal ด้วยปุ่ม Esc หรือคลิกพื้นหลัง
-      document.getElementById('cms-modal-backdrop').addEventListener('click', (e) => {
-        if (e.target.id === 'cms-modal-backdrop') closeModal();
-      });
+      // ปิด Modal เฉพาะปุ่ม X หรือปุ่มยกเลิก (กันเผลอลากเมาส์คลุมลบโค้ดหลุดกรอบแล้วหน้าต่างเด้งปิด)
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeModal();
+        if (e.key === 'Escape') {
+          const activeTag = document.activeElement?.tagName;
+          if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') closeModal();
+        }
       });
+      
 
       // ตรวจสอบสถานะการล็อกอินและสิทธิ์ admin: true จาก Firebase Authentication
       let authListenerStarted = false;
