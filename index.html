@@ -379,6 +379,16 @@
               <nav id="pub-left-nav" class="flex flex-col gap-0.5"></nav>
             </div>
 
+            <div id="pub-left-staff-card" class="school-card p-3">
+              <div class="px-2 pb-2 mb-2 border-b border-card">
+                <h2 class="font-heading font-semibold text-sm text-primary flex items-center gap-2">
+                  <span class="w-1.5 h-4 rounded-full bg-primary inline-block"></span>
+                  ฝ่ายบริหารและบุคลากร
+                </h2>
+              </div>
+              <nav id="pub-left-staff-nav" class="flex flex-col gap-0.5"></nav>
+            </div>
+
             <div id="pub-left-quick-card" class="school-card p-3">
               <div class="px-2 pb-2 mb-2 border-b border-card">
                 <h2 class="font-heading font-semibold text-sm text-main flex items-center gap-2">
@@ -531,6 +541,10 @@
           <button type="button" onclick="closeMobileDrawer()" class="w-8 h-8 rounded-lg flex items-center justify-center text-muted hover:bg-soft">✕</button>
         </div>
         <nav id="pub-mobile-nav" class="flex flex-col gap-0.5 mb-4"></nav>
+        <div class="pt-3 border-t border-card mb-4">
+          <div class="text-xs font-heading font-semibold text-primary mb-2 px-2">ฝ่ายบริหารและบุคลากร</div>
+          <nav id="pub-mobile-staff" class="flex flex-col gap-0.5"></nav>
+        </div>
         <div class="pt-3 border-t border-card">
           <div class="text-xs font-heading font-semibold text-muted mb-2 px-2">ลิงก์ด่วน</div>
           <div id="pub-mobile-quick" class="flex flex-col gap-1.5"></div>
@@ -1350,8 +1364,15 @@
           el.classList.toggle('hidden', !item.enabled || forceHide);
         });
       };
+      if (Array.isArray(d.layout?.leftOrder) && !d.layout.leftOrder.some(x => x.id === 'staffMenu')) {
+        const fixedLeft = [...d.layout.leftOrder].sort((a, b) => (a.order || 0) - (b.order || 0));
+        const mainIdx = fixedLeft.findIndex(x => x.id === 'mainMenu');
+        fixedLeft.splice(mainIdx >= 0 ? mainIdx + 1 : 0, 0, { id: 'staffMenu', enabled: true });
+        d.layout.leftOrder = fixedLeft.map((x, idx) => ({ ...x, order: idx + 1 }));
+      }
       applyColOrder(d.layout?.leftOrder, {
         mainMenu: 'pub-left-menu-card',
+        staffMenu: 'pub-left-staff-card',
         quickLinks: 'pub-left-quick-card',
         leftBlocks: 'pub-left-blocks',
         siteStats: 'pub-left-stats'
@@ -1405,7 +1426,8 @@
       const allMenus = Array.isArray(STATE.content.mainMenus) && STATE.content.mainMenus.length
         ? STATE.content.mainMenus
         : LEFT_MENUS.map(m => ({ id: m.id, label: m.label, target: '#' + m.id, parentId: '', group: 'main' }));
-      const mainTopList = allMenus.filter(m => m.group !== 'quick' && !m.parentId);
+      const mainTopList = allMenus.filter(m => (!m.group || m.group === 'main') && !m.parentId);
+      const staffList = allMenus.filter(m => m.group === 'staff');
       const quickList = allMenus.filter(m => m.group === 'quick');
       if (!window._openLeftGroups) window._openLeftGroups = {};
 
@@ -1414,6 +1436,7 @@
         const [base, sub] = clean.split(':');
         if (base !== currentPublicRoute) return false;
         if (base === 'about' && sub) return activeAboutTab === sub;
+        if (base === 'staff' && sub) return (typeof activeStaffTab !== 'undefined' ? activeStaffTab : '') === sub;
         if (base === 'news' && sub) return activeNewsTab === sub;
         return !sub;
       };
@@ -1452,7 +1475,21 @@
       document.getElementById('pub-left-nav').innerHTML = leftHtml;
       document.getElementById('pub-mobile-nav').innerHTML = leftHtml;
 
-      // Quick links (ดึงจากกลุ่ม "ลิงก์ด่วน" ในแอดมิน)
+      // กล่องซ้ายที่ 2: ฝ่ายบริหารและบุคลากร (แยกจากเมนูหลัก)
+      const staffMenus = staffList.length ? staffList : DEFAULT_STAFF_SIDEBAR_MENUS;
+      const sHtml = staffMenus.map(s => {
+        const act = isTargetActive(s.target);
+        return `<button type="button" onclick="openMenuTarget('${esc(s.target)}')" class="left-nav-item !py-2 !text-[13px] ${act ? 'active' : ''}">
+          <span class="w-1.5 h-1.5 rounded-full ${act ? 'bg-primary' : 'bg-accent'} shrink-0"></span>
+          <span class="truncate">${esc(s.label)}</span>
+        </button>`;
+      }).join('');
+      const leftStaffEl = document.getElementById('pub-left-staff-nav');
+      const mobileStaffEl = document.getElementById('pub-mobile-staff');
+      if (leftStaffEl) leftStaffEl.innerHTML = sHtml;
+      if (mobileStaffEl) mobileStaffEl.innerHTML = sHtml;
+
+      // กล่องซ้ายที่ 3: ลิงก์ด่วน (เก็บไว้ครบเหมือนเดิม)
       const qHtml = quickList.length
         ? quickList.map((q, idx) => {
             const label = q.target === '#admission' ? `${q.label} (${STATE.admissionSystem.isOpen ? 'เปิด' : 'ปิด'})` : q.label;
