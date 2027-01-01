@@ -10,8 +10,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Bai+Jamjuree:wght@300;400;500;600;700&family=Chakra+Petch:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Kanit:wght@300;400;500;600;700&family=Mitr:wght@300;400;500;600&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Tailwind CSS CDN (สำหรับทดสอบ/พัฒนา) -->
+    <!-- Tailwind CSS CDN (สำหรับทดสอบ/พัฒนา) -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
 
   <style>
     :root {
@@ -1312,9 +1313,9 @@
           { id: 'id-1', title: 'แผนปฏิบัติการประจำปีงบประมาณ 2569 (สำหรับบุคลากร)', category: 'คำสั่งโรงเรียนและบันทึกข้อความ', fileUrl: '#', date: '2026-10-01' }
         ],
         internalDocPassword: {
-          enabled: true,
-          password: 'bhsp2569',
-          hint: 'ติดต่อเจ้าหน้าที่ธุรการเพื่อขอรับรหัสผ่านดาวน์โหลดเอกสารภายใน'
+          enabled: false,
+          password: '',
+          hint: 'เข้าดูเอกสารภายในผ่าน OneDrive ด้วยอีเมลองค์กร @banhadsompan.ac.th'
         }
       },
 
@@ -1412,8 +1413,8 @@
 
       // หมวด 10: ระบบผู้ใช้งาน
       auth: {
-        username: 'admin',
-        password: '1234',
+        username: '',
+        password: '',
         displayName: 'ผู้ดูแลระบบหลัก',
         email: 'admin@banhadsompan.ac.th',
         googleLinkedEmail: 'admin@banhadsompan.ac.th',
@@ -1529,20 +1530,23 @@
         .replace(/'/g, '&#39;');
     }
 
-    // ตัวกรอง HTML พื้นฐานป้องกัน <script> และ inline event (ตอนเชื่อม Firebase แนะนำเพิ่ม DOMPurify)
-    function sanitizeHtml(dirtyHtml) {
+        function sanitizeHtml(dirtyHtml) {
+      const raw = String(dirtyHtml || '');
+      if (window.DOMPurify) {
+        return DOMPurify.sanitize(raw, {
+          FORCE_BODY: true,
+          ADD_TAGS: ['iframe', 'style', 'details', 'summary'],
+          ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'scrolling', 'loading', 'target', 'open', 'rel']
+        });
+      }
       const template = document.createElement('template');
-      template.innerHTML = String(dirtyHtml || '');
-      const forbidden = template.content.querySelectorAll('script, object, embed, link, meta');
-      forbidden.forEach((el) => el.remove());
-      const all = template.content.querySelectorAll('*');
-      all.forEach((el) => {
+      template.innerHTML = raw;
+      template.content.querySelectorAll('script, object, embed, link, meta').forEach((el) => el.remove());
+      template.content.querySelectorAll('*').forEach((el) => {
         [...el.attributes].forEach((attr) => {
           const name = attr.name.toLowerCase();
           const val = String(attr.value || '').trim().toLowerCase();
-          if (name.startsWith('on') || val.startsWith('javascript:')) {
-            el.removeAttribute(attr.name);
-          }
+          if (name.startsWith('on') || val.startsWith('javascript:')) el.removeAttribute(attr.name);
         });
       });
       return template.innerHTML;
