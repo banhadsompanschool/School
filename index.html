@@ -1273,17 +1273,30 @@
     /* -------------------------------------------------------------------------
        G. PUBLIC FRONTEND RENDERING
        ------------------------------------------------------------------------- */
-    const LEFT_MENUS = [
-      { id: 'home', label: 'หน้าแรก' },
-      { id: 'about', label: 'เกี่ยวกับโรงเรียน' },
-      { id: 'staff', label: 'ผู้บริหารและครู' },
-      { id: 'curriculum', label: 'หลักสูตร' },
-      { id: 'news', label: 'ข่าวประชาสัมพันธ์' },
-      { id: 'activities', label: 'ภาพกิจกรรม' },
-      { id: 'contact', label: 'ติดต่อโรงเรียน' },
-      { id: 'complaint', label: 'รับเรื่องร้องเรียน' },
-      { id: 'privacy', label: 'นโยบายความเป็นส่วนตัว' }
+        const LEFT_MENUS = [
+      { id: 'about:history', label: 'ประวัติโรงเรียน' },
+      { id: 'about:symbol', label: 'สัญลักษณ์โรงเรียน' },
+      { id: 'about:vision', label: 'วิสัยทัศน์' },
+      { id: 'about:mission', label: 'พันธกิจ/เป้าประสงค์' },
+      { id: 'curriculum', label: 'หลักสูตรที่เปิดสอน' },
+      { id: 'calendar', label: 'ปฏิทินกิจกรรม' },
+      { id: 'about:buildings', label: 'ข้อมูลอาคารสถานที่' },
+      { id: 'staff:executives', label: 'ทำเนียบผู้บริหาร' },
+      { id: 'staff:board', label: 'คณะกรรมการสถานศึกษา' },
+      { id: 'staff:council', label: 'คณะกรรมการนักเรียน' },
+      { id: 'students', label: 'ข้อมูลนักเรียน' },
+      { id: 'contact', label: 'แผนผัง/แผนที่ ของโรงเรียน' }
     ];
+
+    const DEFAULT_STAFF_SIDEBAR_MENUS = [
+      { label: 'ผู้บริหารสถานศึกษา', target: '#staff:executives' },
+      { label: 'คณะครูและบุคลากร', target: '#staff:teachers' },
+      { label: 'คณะกรรมการสถานศึกษา', target: '#staff:board' },
+      { label: 'คณะกรรมการนักเรียน', target: '#staff:council' },
+      { label: 'ทำเนียบศิษย์เก่า', target: '#staff:alumni' }
+    ];
+
+    const INTERNAL_DOCS_GAS_API = 'https://script.google.com/macros/s/AKfycbxYFhz-VUMNTti7-RBIS1JjxJaF8wn_c49dj6ZTOfvT7y-MVpKJPv7Hv-y3DHmvsdyXpg/exec';
 
     function getFeaturedDirector() {
       return STATE.staff.executives.find(e => e.isFeaturedDirector) || STATE.staff.executives[0] || {
@@ -1386,9 +1399,24 @@
         leftBlocks: 'pub-left-blocks',
         siteStats: 'pub-left-stats'
       });
+            if (Array.isArray(d.layout?.rightOrder)) {
+        const fixedRight = [...d.layout.rightOrder].sort((a, b) => (a.order || 0) - (b.order || 0));
+        const ensureAfter = (id, afterId) => {
+          if (fixedRight.some(x => x.id === id)) return;
+          const idx = fixedRight.findIndex(x => x.id === afterId);
+          fixedRight.splice(idx >= 0 ? idx + 1 : fixedRight.length, 0, { id, enabled: true });
+        };
+        ensureAfter('admissionBtn', 'director');
+        ensureAfter('coopSystems', 'calendar');
+        ensureAfter('rightHighlights', 'coopSystems');
+        d.layout.rightOrder = fixedRight.map((x, idx) => ({ ...x, order: idx + 1 }));
+      }
       applyColOrder(d.layout?.rightOrder, {
         director: 'pub-right-director',
+        admissionBtn: 'pub-right-admission',
         calendar: 'pub-right-calendar',
+        coopSystems: 'pub-right-coop',
+        rightHighlights: 'pub-right-highlights',
         contact: 'pub-right-contact',
         social: 'pub-right-social',
         complaintBtn: 'pub-right-complaint',
@@ -1525,21 +1553,110 @@
       document.getElementById('pub-right-director').innerHTML = d.directorPosition === 'right-top' ? renderDirectorCardHtml() : '';
 
             // Right Calendar (เหนือข้อมูลติดต่อโรงเรียน)
-      const calEl = document.getElementById('pub-right-calendar');
-      if (calEl) {
-        const calList = (STATE.newsModule.calendar || []).slice(0, 5);
-        calEl.innerHTML = `
-          <h3 class="font-heading font-semibold text-sm text-main flex items-center gap-2 pb-2 mb-2.5 border-b border-card">
-            <span class="w-1.5 h-4 rounded-full bg-accent inline-block"></span>${tUI('calendar')}
+            // 1) ปุ่มเด่น: รับสมัครนักเรียนออนไลน์
+      const admEl = document.getElementById('pub-right-admission');
+      if (admEl) {
+        const adm = STATE.admissionSystem || {};
+        const admHref = adm.url && /^https?:\/\//i.test(adm.url) ? adm.url : '';
+        const admClick = admHref ? `window.open('${esc(admHref)}','_blank','noopener')` : `openQuickLink('admission')`;
+        admEl.innerHTML = `
+          <button type="button" onclick="${admClick}"
+            class="w-full text-left rounded-2xl p-4 text-white shadow-md hover:shadow-lg transition transform hover:-translate-y-0.5 relative overflow-hidden group"
+            style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);">
+            <div class="absolute -right-5 -top-5 w-20 h-20 rounded-full bg-white/10 group-hover:scale-125 transition"></div>
+            <div class="relative z-10 flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+                <svg class="w-6 h-6 text-[#F3DFB9]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422A12.083 12.083 0 0112 21a12.083 12.083 0 01-6.16-10.422L12 14z"/></svg>
+              </div>
+              <div class="min-w-0">
+                <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-heading font-semibold text-[#F3DFB9] mb-1">
+                  ${adm.isOpen ? '● เปิดรับสมัคร' : '○ เตรียมเปิดรับสมัคร'} ปี ${esc(adm.year || '2570')}
+                </div>
+                <div class="font-heading font-bold text-sm leading-tight">รับสมัครนักเรียนออนไลน์</div>
+                <div class="text-[11px] text-white/85 mt-0.5">คลิกดูรายละเอียด / สมัครเรียน →</div>
+              </div>
+            </div>
+          </button>`;
+      }
+
+      // 2) ปฏิทินกิจกรรม (แบบตารางรายเดือน)
+      renderRightCalendarWidget();
+
+      // 3) ระบบสหกรณ์โรงเรียน & ระบบบริการสมาชิก (ดึงจากแอดมิน หมวด 7 → ข้อมูลติดต่อโรงเรียน)
+      const coopEl = document.getElementById('pub-right-coop');
+      if (coopEl) {
+        const coopLinks = STATE.comm?.coopLinks || {};
+        const safeUrl = (u, fallback) => /^https?:\/\//i.test(String(u || '').trim()) ? String(u).trim() : fallback;
+        const schoolCoopUrl = safeUrl(coopLinks.schoolCoopUrl, 'https://cooperative.banhadsompan.ac.th');
+        const memberServiceUrl = safeUrl(coopLinks.memberServiceUrl, 'https://servicesforcooperatives.banhadsompan.ac.th');
+
+        coopEl.innerHTML = `
+          <div class="school-card p-3.5 space-y-2">
+            <div class="font-heading font-semibold text-xs text-primary flex items-center gap-2 pb-1.5 border-b border-card">
+              <span class="w-1.5 h-4 rounded-full bg-accent inline-block"></span>
+              ระบบสหกรณ์และสมาชิก
+            </div>
+            <a href="${esc(schoolCoopUrl)}" target="_blank" rel="noopener noreferrer"
+              class="flex items-center justify-between gap-2 p-3 rounded-xl bg-soft hover:bg-primary text-primary hover:text-white transition group border border-primary/15">
+              <div class="min-w-0">
+                <div class="font-heading font-bold text-xs sm:text-[13px] truncate">ระบบสหกรณ์โรงเรียน</div>
+                <div class="text-[10.5px] opacity-80 truncate">จัดการงานสหกรณ์ร้านค้า</div>
+              </div>
+              <span class="text-sm shrink-0">↗</span>
+            </a>
+            <a href="${esc(memberServiceUrl)}" target="_blank" rel="noopener noreferrer"
+              class="flex items-center justify-between gap-2 p-3 rounded-xl bg-[#F6F7F9] hover:bg-primary text-main hover:text-white transition group border border-card">
+              <div class="min-w-0">
+                <div class="font-heading font-bold text-xs sm:text-[13px] truncate">ระบบบริการสมาชิก</div>
+                <div class="text-[10.5px] opacity-75 truncate">ตรวจสอบสิทธิ์และข้อมูลสมาชิก</div>
+              </div>
+              <span class="text-sm shrink-0">↗</span>
+            </a>
+          </div>`;
+      }
+
+      // 4) กล่องเมนูเด่นทางขวา (ITA ตามปี / ผลงานครู-นักเรียน / เอกสาร / เกรด)
+      const hiEl = document.getElementById('pub-right-highlights');
+      if (hiEl) {
+        const itaYears = STATE.content.itaYears || [];
+        const gradeUrl = STATE.gradeSystem?.url && /^https?:\/\//i.test(STATE.gradeSystem.url) ? STATE.gradeSystem.url : '';
+        const gradeClick = gradeUrl ? `window.open('${esc(gradeUrl)}','_blank','noopener')` : `openQuickLink('grade')`;
+
+        hiEl.innerHTML = `
+          <h3 class="font-heading font-semibold text-sm text-primary flex items-center gap-2 pb-2 mb-3 border-b border-card">
+            <span class="w-1.5 h-4 rounded-full bg-primary inline-block"></span>
+            ศูนย์ข้อมูลและบริการสำคัญ
           </h3>
           <div class="space-y-2">
-            ${calList.map(c => `
-              <div class="p-2.5 rounded-xl bg-[#F6F7F9] border border-card/80 text-xs">
-                <div class="font-heading font-semibold text-primary text-[11px]">${esc(c.date)}</div>
-                <div class="font-heading font-medium text-main mt-0.5 leading-snug">${esc(c.title)}</div>
-                ${(c.place || c.location) && (c.place || c.location) !== '-' ? `<div class="text-[11px] text-muted mt-0.5">📍 ${esc(c.place || c.location)}</div>` : ''}
+            <div class="p-2.5 rounded-xl bg-soft/70 border border-primary/15 space-y-1.5">
+              <div class="font-heading font-bold text-xs text-primary flex items-center justify-between">
+                <span>การประเมินคุณธรรมฯ (ITA)</span>
+                <button type="button" onclick="openMenuTarget('#about:ita')" class="text-[10.5px] hover:underline">ทั้งหมด</button>
               </div>
-            `).join('') || '<p class="text-xs text-muted text-center py-2">ยังไม่มีกำหนดการเร็ว ๆ นี้</p>'}
+              <div class="flex flex-wrap gap-1.5">
+                ${itaYears.length ? itaYears.map(i => {
+                  const isExt = /^https?:\/\//i.test(i.url || '');
+                  return isExt
+                    ? `<a href="${esc(i.url)}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-white hover:bg-primary hover:text-white text-primary border border-primary/20 text-xs font-heading font-semibold transition">ITA ${esc(i.year)} ↗</a>`
+                    : `<button type="button" onclick="openMenuTarget('#about:ita')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-primary hover:text-white text-primary border border-primary/20 text-xs font-heading font-semibold transition">ITA ${esc(i.year)}</button>`;
+                }).join('') : `<button type="button" onclick="openMenuTarget('#about:ita')" class="text-xs text-primary font-heading hover:underline">ดูข้อมูล ITA →</button>`}
+              </div>
+            </div>
+            <button type="button" onclick="openMenuTarget('#works:teacher')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#F6F7F9] hover:bg-soft text-xs font-heading font-semibold text-main hover:text-primary transition border border-card">
+              <span>ผลงานครู</span><span class="text-primary">→</span>
+            </button>
+            <button type="button" onclick="openMenuTarget('#works:student')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#F6F7F9] hover:bg-soft text-xs font-heading font-semibold text-main hover:text-primary transition border border-card">
+              <span>ผลงานนักเรียน</span><span class="text-primary">→</span>
+            </button>
+            <button type="button" onclick="openMenuTarget('#docs:public')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#F6F7F9] hover:bg-soft text-xs font-heading font-semibold text-main hover:text-primary transition border border-card">
+              <span>ดาวน์โหลดเอกสาร</span><span class="text-primary">→</span>
+            </button>
+            <button type="button" onclick="openMenuTarget('#docs:internal')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-soft hover:bg-primary text-xs font-heading font-semibold text-primary hover:text-white transition border border-primary/20">
+              <span>🔒 เอกสารภายใน (สำหรับครู)</span><span>→</span>
+            </button>
+            <button type="button" onclick="${gradeClick}" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#F6F7F9] hover:bg-soft text-xs font-heading font-semibold text-main hover:text-primary transition border border-card">
+              <span>ครูบันทึกเกรด / ผลการเรียน</span><span class="text-primary">↗</span>
+            </button>
           </div>`;
       }
 
@@ -2820,7 +2937,7 @@
         STATE.newsModule.news.forEach(n => { if ((n.title + n.excerpt).toLowerCase().includes(q)) res.push({ t: 'ข่าว', l: n.title, fn: () => openNewsReader(n.id) }); });
         STATE.newsModule.activities.forEach(a => { if ((a.title + a.desc).toLowerCase().includes(q)) res.push({ t: 'กิจกรรม', l: a.title, fn: () => openLightbox(a.title, a.imageUrl, a.desc) }); });
         STATE.staff.teachers.forEach(s => { if ((s.name + s.dept).toLowerCase().includes(q)) res.push({ t: 'ครู', l: s.name, fn: () => navigatePublic('staff') }); });
-        STATE.docsModule.publicDocs.forEach(d => { if (d.title.toLowerCase().includes(q)) res.push({ t: 'เอกสาร', l: d.title, fn: () => navigatePublic('curriculum') }); });
+        STATE.docsModule.publicDocs.forEach(d => { if (d.title.toLowerCase().includes(q)) res.push({ t: 'เอกสาร', l: d.title, fn: () => openMenuTarget('#docs:public') }); });
         dd.innerHTML = res.length ? res.slice(0, 8).map((r, i) => `<button type="button" data-i="${i}" class="w-full text-left px-3 py-2 rounded-xl hover:bg-soft flex items-center gap-2"><span class="px-1.5 py-0.5 rounded bg-soft text-primary text-[10px] font-heading font-semibold">${r.t}</span><span class="text-xs truncate">${esc(r.l)}</span></button>`).join('') : `<div class="p-3 text-center text-xs text-muted">ไม่พบข้อมูล</div>`;
         dd.querySelectorAll('[data-i]').forEach(btn => btn.onclick = () => { res[Number(btn.dataset.i)].fn(); dd.classList.add('hidden'); input.value = ''; });
         dd.classList.remove('hidden');
