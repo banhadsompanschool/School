@@ -1175,7 +1175,7 @@
     function syncCleanUrl(route, replace = false) {
       if (window.location.protocol === 'file:') return;
       const cleanRoute = VALID_CLEAN_ROUTES.includes(route) ? route : 'home';
-      const targetUrl = SITE_BASE_PATH + cleanRoute;
+      const targetUrl = cleanRoute === 'home' ? SITE_BASE_PATH : SITE_BASE_PATH + cleanRoute;
       try {
         if (window.location.pathname !== targetUrl || window.location.search) {
           if (replace) {
@@ -1186,6 +1186,7 @@
         }
       } catch (e) {}
     }
+
 
     function getInitialRouteFromUrl() {
       const params = new URLSearchParams(window.location.search);
