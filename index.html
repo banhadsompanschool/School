@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>โรงเรียนบ้านหาดส้มแป้น | Banhadsompan School</title>
+  <title>โรงเรียนบ้านหาดส้มแป้น หมู่ที่ 11 ต.ท่าข้าม อ.ท่าแซะ จ.ชุมพร 86140</title>
+  <meta name="description" content="โรงเรียนบ้านหาดส้มแป้น หมู่ที่ 11 ต.ท่าข้าม อ.ท่าแซะ จ.ชุมพร 86140 สังกัดสำนักงานเขตพื้นที่การศึกษาประถมศึกษาชุมพร เขต 1 โทร. 080-647-4863" />
+  <meta name="keywords" content="โรงเรียนบ้านหาดส้มแป้น, ชุมพร, ตำบลท่าข้าม, อำเภอท่าแซะ, จังหวัดชุมพร, สพฐ, สพป.ชุมพร เขต 1, กระทรวงศึกษาธิการ" />
+  <meta property="og:title" content="โรงเรียนบ้านหาดส้มแป้น | Banhadsompan School" />
+  <meta property="og:description" content="เว็บไซต์ทางการโรงเรียนบ้านหาดส้มแป้น ต.ท่าข้าม อ.ท่าแซะ จ.ชุมพร 86140" />
+  <meta property="og:type" content="website" />
 
   <!-- Google Fonts: Prompt, Sarabun, Kanit, Noto Sans Thai -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1827,10 +1832,12 @@
       const acts = STATE.newsModule.activities.slice(0, 3);
       const pollTotal = STATE.comm.poll.options.reduce((s, o) => s + Number(o.votes || 0), 0) || 1;
       const dirCenter = STATE.design.directorPosition === 'center-home' ? renderDirectorCardHtml() : '';
-      const centerBlocksHtml = (STATE.content.customBlocks || [])
-        .filter(b => b.position === 'center')
-        .map(b => `<div class="school-card p-6">${b.hideTitle ? '' : `<h3 class="font-heading font-bold text-base text-primary mb-2">${esc(b.title)}</h3>`}<div class="text-sm hybrid-preview">${sanitizeHtml(b.html)}</div></div>`)
-        .join('');
+            const centerBlockEntries = (STATE.content.customBlocks || [])
+        .filter(b => b.position === 'center');
+      const centerBlocksById = {};
+      centerBlockEntries.forEach(b => {
+        centerBlocksById[`block:${b.id}`] = `<div class="school-card p-6">${b.hideTitle ? '' : `<h3 class="font-heading font-bold text-base text-primary mb-2">${esc(b.title)}</h3>`}<div class="text-sm hybrid-preview">${sanitizeHtml(b.html)}</div></div>`;
+      });
 
       const bottomSlidesHtml = getSlidesByMode('center').length
         ? `<div id="bottom-slider-box">${buildSliderCardHtml('center')}</div>`
@@ -1839,7 +1846,7 @@
         hero: `<div id="hero-slider-box">${buildSliderCardHtml('top')}</div>`,
         bottomSlider: bottomSlidesHtml,
         directorCenter: dirCenter,
-        centerBlocks: centerBlocksHtml,
+        ...centerBlocksById,
         vision: `
           <div class="school-card p-5 sm:p-6 border-l-4 border-l-primary relative overflow-hidden">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
@@ -1925,12 +1932,19 @@
         { id: 'poll', enabled: true }, { id: 'complaintCta', enabled: true },
         { id: 'bottomSlider', enabled: true }
       ];
-      const orderList = Array.isArray(STATE.design.layout?.centerOrder) && STATE.design.layout.centerOrder.length
+        const orderList = Array.isArray(STATE.design.layout?.centerOrder) && STATE.design.layout.centerOrder.length
         ? [...STATE.design.layout.centerOrder].sort((a, b) => (a.order || 0) - (b.order || 0))
-        : defaultCenterOrder;
+        : [...defaultCenterOrder];
       if (!orderList.some(item => item.id === 'bottomSlider')) {
         orderList.push({ id: 'bottomSlider', enabled: true });
       }
+      const existingIds = new Set(orderList.map(x => x.id));
+      centerBlockEntries.forEach((b, idx) => {
+        const key = `block:${b.id}`;
+        if (!existingIds.has(key)) {
+          orderList.push({ id: key, enabled: true, order: 900 + idx });
+        }
+      });
 
       return orderList
         .filter(item => item.enabled !== false && sectionsMap[item.id])
