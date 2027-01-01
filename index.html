@@ -174,9 +174,13 @@
     }
     .top-nav-item:hover { color: var(--primary); background-color: var(--soft-tint); }
     .top-nav-item.active { color: var(--primary); font-weight: 600; }
-    .top-nav-item.active::after {
+      .top-nav-item.active::after {
       content: ''; position: absolute; left: 10px; right: 10px; bottom: 2px;
       height: 2.5px; border-radius: 99px; background-color: var(--accent);
+    }
+    .top-dd-wrap:hover .top-dd-panel,
+    .top-dd-wrap.open .top-dd-panel {
+      display: block;
     }
 
     /* Admin Navigation */
@@ -1364,10 +1368,38 @@
       const tickerItems = Array.isArray(d.ticker) ? d.ticker : (Array.isArray(d.ticker?.items) ? d.ticker.items : []);
       document.getElementById('pub-ticker-track').innerHTML = tickerItems.map(t => `<span>• ${esc(t)}</span>`).join('');
 
-      // Top 5 Nav
-      document.getElementById('pub-top-nav').innerHTML = STATE.content.topMenus.map(m =>
-        `<button type="button" onclick="navigatePublic('${esc(m.route)}')" class="top-nav-item ${currentPublicRoute === m.route ? 'active' : ''}">${esc(m.label)}</button>`
-      ).join('');
+      // Top Nav + Hover/Click Dropdown Submenu
+      const allTopMenus = STATE.content.topMenus || [];
+      const topParents = allTopMenus.filter(m => !m.parentId);
+      document.getElementById('pub-top-nav').innerHTML = topParents.map(m => {
+        const children = allTopMenus.filter(c => c.parentId === m.id);
+        const mTarget = m.target || ('#' + (m.route || 'home'));
+        const isAct = currentPublicRoute === (m.route || '').split(':')[0]
+          || children.some(c => currentPublicRoute === (c.route || '').split(':')[0]);
+
+        if (!children.length) {
+          return `<button type="button" onclick="openMenuTarget('${esc(mTarget)}')" class="top-nav-item ${isAct ? 'active' : ''}">${esc(m.label)}</button>`;
+        }
+
+        return `
+          <div class="relative top-dd-wrap">
+            <button type="button" onclick="toggleTopDropdown(this)" class="top-nav-item inline-flex items-center gap-1 ${isAct ? 'active' : ''}">
+              <span>${esc(m.label)}</span>
+              <span class="text-[10px] opacity-75">▾</span>
+            </button>
+            <div class="top-dd-panel hidden absolute left-0 top-full pt-1.5 z-50 min-w-[220px]">
+              <div class="rounded-xl bg-primary text-white shadow-xl border border-white/15 py-1.5 overflow-hidden">
+                ${children.map(c => {
+                  const cTarget = c.target || ('#' + (c.route || 'home'));
+                  return `<button type="button" onclick="closeAllTopDropdowns();openMenuTarget('${esc(cTarget)}')"
+                    class="w-full text-left px-4 py-2 text-xs sm:text-[13px] font-heading hover:bg-primary-dark transition border-b border-white/10 last:border-b-0 block">
+                    ${esc(c.label)}
+                  </button>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>`;
+      }).join('');
 
       // Left Main Menu + Submenu Accordion (ดึงจากแอดมิน หมวด 3 → เมนูหลัก-เมนูย่อย)
       const allMenus = Array.isArray(STATE.content.mainMenus) && STATE.content.mainMenus.length
@@ -1549,6 +1581,21 @@
       if (base === 'news' && sub) activeNewsTab = sub;
       navigatePublic(base || 'home');
     }
+
+        function toggleTopDropdown(btn) {
+      const wrap = btn.closest('.top-dd-wrap');
+      const willOpen = !wrap.classList.contains('open');
+      closeAllTopDropdowns();
+      if (willOpen) wrap.classList.add('open');
+    }
+
+    function closeAllTopDropdowns() {
+      document.querySelectorAll('.top-dd-wrap.open').forEach(el => el.classList.remove('open'));
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.top-dd-wrap')) closeAllTopDropdowns();
+    });
 
     function openQuickLink(key) {
       if (key === 'admission') {
