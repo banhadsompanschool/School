@@ -25,6 +25,12 @@
         return;
       }
 
+      // ถ้ามีคนพิมพ์หรือเข้า /home ให้เด้งกลับหน้าแรกตรง ๆ ไม่ต่อ ?r=home
+      if (route === 'home') {
+        window.location.replace(basePath + window.location.hash);
+        return;
+      }
+
       if (VALID_ROUTES.indexOf(route) !== -1) {
         window.location.replace(basePath + '?r=' + encodeURIComponent(route) + window.location.hash);
         return;
