@@ -201,8 +201,12 @@ function mapCmsToPublicState(cms, base) {
     }));
     st.docsModule.internalHint = cms.documents.internalDocPassword?.hint || 'กรอกรหัสผ่านสำหรับบุคลากรเพื่อเข้าดูเอกสารภายใน';
   }
-  if (cms.communication) {
+    if (cms.communication) {
     st.comm.social = { facebook: ct.facebookUrl || '#', line: ct.lineUrl || '#', youtube: ct.youtubeUrl || '#' };
+    st.comm.coopLinks = {
+      schoolCoopUrl: ct.coopSchoolUrl || 'https://cooperative.banhadsompan.ac.th',
+      memberServiceUrl: ct.coopMemberUrl || 'https://servicesforcooperatives.banhadsompan.ac.th'
+    };
     if (cms.communication.poll) st.comm.poll = cms.communication.poll;
     st.comm.guestbook = (cms.communication.guestbook || []).map(g => ({
       id: g.id, name: g.author, message: g.message, date: g.date, approved: g.approved
