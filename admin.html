@@ -5478,7 +5478,7 @@
       const ct = cmsData.communication.contact;
       container.innerHTML = `
         <form id="form-m7-contact" class="cms-card p-5 sm:p-6 space-y-4">
-          <h3 class="text-base font-bold text-gray-900 border-b border-gray-100 pb-3">ข้อมูลติดต่อและช่องทางโซเชียล (แสดงคอลัมน์ขวาและท้ายเว็บ)</h3>
+          <h3 class="text-base font-bold text-gray-900 border-b border-gray-100 pb-3">ข้อมูลติดต่อ ช่องทางโซเชียล และลิงก์ระบบสหกรณ์ (แสดงคอลัมน์ขวาและท้ายเว็บ)</h3>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="md:col-span-2">
               <label class="block text-sm font-medium mb-1 font-heading">ที่อยู่โรงเรียน</label>
@@ -5490,6 +5490,18 @@
             <div><label class="block text-sm font-medium mb-1 font-heading">ลิงก์ Facebook เพจโรงเรียน</label><input id="ct-fb" value="${escapeHtml(ct.facebookUrl)}" class="admin-input font-mono text-xs"></div>
             <div><label class="block text-sm font-medium mb-1 font-heading">ลิงก์ LINE Official</label><input id="ct-line" value="${escapeHtml(ct.lineUrl)}" class="admin-input font-mono text-xs"></div>
             <div class="md:col-span-2"><label class="block text-sm font-medium mb-1 font-heading">ลิงก์ช่อง YouTube</label><input id="ct-yt" value="${escapeHtml(ct.youtubeUrl)}" class="admin-input font-mono text-xs"></div>
+
+            <div class="md:col-span-2 pt-3 border-t border-gray-100">
+              <div class="text-sm font-bold text-[#A62C2B] font-heading">ลิงก์ระบบสหกรณ์โรงเรียน (แสดงในคอลัมน์ขวา)</div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1 font-heading">ลิงก์ระบบสหกรณ์โรงเรียน</label>
+              <input id="ct-coop-school" value="${escapeHtml(ct.coopSchoolUrl || 'https://cooperative.banhadsompan.ac.th')}" class="admin-input font-mono text-xs" placeholder="https://cooperative.banhadsompan.ac.th">
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1 font-heading">ลิงก์ระบบบริการสมาชิก</label>
+              <input id="ct-coop-member" value="${escapeHtml(ct.coopMemberUrl || 'https://servicesforcooperatives.banhadsompan.ac.th')}" class="admin-input font-mono text-xs" placeholder="https://servicesforcooperatives.banhadsompan.ac.th">
+            </div>
           </div>
           <div class="flex justify-end"><button type="submit" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-medium">บันทึกข้อมูลติดต่อ</button></div>
         </form>
@@ -5503,7 +5515,9 @@
           officeHours: document.getElementById('ct-hours').value.trim(),
           facebookUrl: document.getElementById('ct-fb').value.trim(),
           lineUrl: document.getElementById('ct-line').value.trim(),
-          youtubeUrl: document.getElementById('ct-yt').value.trim()
+          youtubeUrl: document.getElementById('ct-yt').value.trim(),
+          coopSchoolUrl: document.getElementById('ct-coop-school').value.trim(),
+          coopMemberUrl: document.getElementById('ct-coop-member').value.trim()
         };
         saveCmsData();
       });
