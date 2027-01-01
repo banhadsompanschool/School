@@ -122,8 +122,12 @@ function mapCmsToPublicState(cms, base) {
     };
   }
   if (cms.content) {
-    st.content.topMenus = (cms.content.topMenus || []).filter(m => m.visible !== false).map(m => ({
+      st.content.topMenus = (cms.content.topMenus || []).filter(m => m.visible !== false).map(m => ({
       id: m.id, label: m.label, route: (m.target || 'home').replace('#', '')
+    }));
+    st.content.mainMenus = (cms.content.mainMenus || []).filter(m => m.visible !== false).map(m => ({
+      id: m.id, label: m.label, target: m.target || '#home',
+      parentId: m.parentId || '', group: m.group || 'main'
     }));
     st.content.customBlocks = (cms.content.customBlocks || []).filter(b => b.visible !== false).map(b => ({
     id: b.id, position: b.position, title: b.title, hideTitle: !!b.hideTitle, html: b.contentHtml
