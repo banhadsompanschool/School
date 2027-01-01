@@ -1468,21 +1468,70 @@
         `<button type="button" onclick="navigatePublic('${esc(m.route)}')" class="top-nav-item ${currentPublicRoute === m.route ? 'active' : ''}">${esc(m.label)}</button>`
       ).join('');
 
-      // Left 9 Nav + Mobile
-      const leftHtml = LEFT_MENUS.map(m =>
-        `<button type="button" onclick="${m.id === 'complaint' ? 'openComplaintView()' : `navigatePublic('${m.id}')`}" class="left-nav-item ${currentPublicRoute === m.id ? 'active' : ''}">
-          <span class="w-1.5 h-1.5 rounded-full ${currentPublicRoute === m.id ? 'bg-primary' : 'bg-gray-300'} shrink-0"></span>
-          <span class="truncate">${esc(m.label)}</span>
-        </button>`
-      ).join('');
+      // Left Main Menu + Submenu Accordion (ดึงจากแอดมิน หมวด 3 → เมนูหลัก-เมนูย่อย)
+      const allMenus = Array.isArray(STATE.content.mainMenus) && STATE.content.mainMenus.length
+        ? STATE.content.mainMenus
+        : LEFT_MENUS.map(m => ({ id: m.id, label: m.label, target: '#' + m.id, parentId: '', group: 'main' }));
+      const mainTopList = allMenus.filter(m => m.group !== 'quick' && !m.parentId);
+      const quickList = allMenus.filter(m => m.group === 'quick');
+      if (!window._openLeftGroups) window._openLeftGroups = {};
+
+      const isTargetActive = (target) => {
+        const clean = String(target || '').replace(/^#/, '');
+        const [base, sub] = clean.split(':');
+        if (base !== currentPublicRoute) return false;
+        if (base === 'about' && sub) return activeAboutTab === sub;
+        if (base === 'news' && sub) return activeNewsTab === sub;
+        return !sub;
+      };
+
+      const leftHtml = mainTopList.map(m => {
+        const children = allMenus.filter(c => c.parentId === m.id);
+        if (!children.length) {
+          const act = isTargetActive(m.target);
+          return `<button type="button" onclick="openMenuTarget('${esc(m.target)}')" class="left-nav-item ${act ? 'active' : ''}">
+            <span class="w-1.5 h-1.5 rounded-full ${act ? 'bg-primary' : 'bg-gray-300'} shrink-0"></span>
+            <span class="truncate">${esc(m.label)}</span>
+          </button>`;
+        }
+        const childAct = children.some(c => isTargetActive(c.target));
+        const isOpen = window._openLeftGroups[m.id] !== undefined ? window._openLeftGroups[m.id] : childAct;
+        return `
+          <div class="w-full">
+            <button type="button" onclick="toggleLeftSubmenu('${esc(m.id)}')" class="left-nav-item justify-between ${childAct ? 'active' : ''}">
+              <span class="flex items-center gap-2 min-w-0">
+                <span class="w-1.5 h-1.5 rounded-full ${childAct ? 'bg-primary' : 'bg-gray-300'} shrink-0"></span>
+                <span class="truncate">${esc(m.label)}</span>
+              </span>
+              <span class="text-[11px] text-muted transition-transform ${isOpen ? 'rotate-180' : ''}">▾</span>
+            </button>
+            <div class="${isOpen ? 'flex' : 'hidden'} flex-col gap-0.5 pl-4 ml-2.5 mt-0.5 mb-1 border-l-2 border-card">
+              ${children.map(c => {
+                const cAct = isTargetActive(c.target);
+                return `<button type="button" onclick="openMenuTarget('${esc(c.target)}')"
+                  class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-heading transition truncate ${cAct ? 'bg-soft text-primary font-semibold' : 'text-muted hover:bg-soft hover:text-primary'}">
+                  ${esc(c.label)}
+                </button>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }).join('');
       document.getElementById('pub-left-nav').innerHTML = leftHtml;
       document.getElementById('pub-mobile-nav').innerHTML = leftHtml;
 
-      // Quick links
-      const qHtml = `
-        <button type="button" onclick="openQuickLink('admission')" class="flex items-center gap-2 p-2.5 rounded-xl bg-soft hover:bg-primary hover:text-white text-primary text-xs font-heading font-semibold transition text-left">รับสมัครนักเรียน (${STATE.admissionSystem.isOpen ? 'เปิด' : 'ปิด'})</button>
-        <button type="button" onclick="openQuickLink('grade')" class="flex items-center gap-2 p-2.5 rounded-xl bg-[#F6F7F9] hover:bg-soft text-main hover:text-primary text-xs font-heading font-semibold transition text-left">เช็คเกรด / ผลการเรียน</button>
-        <button type="button" onclick="openQuickLink('email')" class="flex items-center gap-2 p-2.5 rounded-xl bg-[#F6F7F9] hover:bg-soft text-main hover:text-primary text-xs font-heading font-semibold transition text-left">อีเมลการศึกษา</button>`;
+      // Quick links (ดึงจากกลุ่ม "ลิงก์ด่วน" ในแอดมิน)
+      const qHtml = quickList.length
+        ? quickList.map((q, idx) => {
+            const label = q.target === '#admission' ? `${q.label} (${STATE.admissionSystem.isOpen ? 'เปิด' : 'ปิด'})` : q.label;
+            const cls = idx === 0
+              ? 'bg-soft hover:bg-primary hover:text-white text-primary'
+              : 'bg-[#F6F7F9] hover:bg-soft text-main hover:text-primary';
+            return `<button type="button" onclick="openMenuTarget('${esc(q.target)}')" class="flex items-center gap-2 p-2.5 rounded-xl ${cls} text-xs font-heading font-semibold transition text-left">${esc(label)}</button>`;
+          }).join('')
+        : `
+          <button type="button" onclick="openQuickLink('admission')" class="flex items-center gap-2 p-2.5 rounded-xl bg-soft hover:bg-primary hover:text-white text-primary text-xs font-heading font-semibold transition text-left">รับสมัครนักเรียน (${STATE.admissionSystem.isOpen ? 'เปิด' : 'ปิด'})</button>
+          <button type="button" onclick="openQuickLink('grade')" class="flex items-center gap-2 p-2.5 rounded-xl bg-[#F6F7F9] hover:bg-soft text-main hover:text-primary text-xs font-heading font-semibold transition text-left">เช็คเกรด / ผลการเรียน</button>
+          <button type="button" onclick="openQuickLink('email')" class="flex items-center gap-2 p-2.5 rounded-xl bg-[#F6F7F9] hover:bg-soft text-main hover:text-primary text-xs font-heading font-semibold transition text-left">อีเมลการศึกษา</button>`;
       document.getElementById('pub-quick-links').innerHTML = qHtml;
       document.getElementById('pub-mobile-quick').innerHTML = qHtml;
 
@@ -1545,7 +1594,7 @@
         ? new Date(updatedTs).toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' น.'
         : 'อัปเดตล่าสุดวันนี้';
 
-            const statsBox = document.getElementById('pub-left-stats');
+        const statsBox = document.getElementById('pub-left-stats');
       if (statsBox) {
         const isHidden = statsBox.classList.contains('hidden');
         statsBox.className = 'rounded-2xl bg-white/80 border border-card px-3.5 py-3 text-[11px] text-muted space-y-1.5' + (isHidden ? ' hidden' : '');
@@ -1576,11 +1625,28 @@
       }
       const searchEl = document.getElementById('global-search-input');
       if (searchEl) searchEl.placeholder = tUI('searchPh');
-      document.querySelectorAll('#pub-left-nav button, #pub-mobile-nav button').forEach((btn, idx) => {
-        const m = LEFT_MENUS[idx % LEFT_MENUS.length];
-        const span = btn.querySelector('span:last-child');
-        if (m && span) span.textContent = tUI(m.id);
-      });
+      }
+
+    function toggleLeftSubmenu(menuId) {
+      if (!window._openLeftGroups) window._openLeftGroups = {};
+      window._openLeftGroups[menuId] = !window._openLeftGroups[menuId];
+      renderPublicShell();
+    }
+
+    function openMenuTarget(target) {
+      const t = String(target || '').trim();
+      if (!t || t === '#') return;
+      if (/^https?:\/\//i.test(t)) {
+        window.open(t, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      const clean = t.replace(/^#/, '');
+      const [base, sub] = clean.split(':');
+      if (base === 'complaint') { openComplaintView(); return; }
+      if (['admission', 'grade', 'email'].includes(base)) { openQuickLink(base); return; }
+      if (base === 'about' && sub) activeAboutTab = sub;
+      if (base === 'news' && sub) activeNewsTab = sub;
+      navigatePublic(base || 'home');
     }
 
     function openQuickLink(key) {
