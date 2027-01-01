@@ -123,7 +123,11 @@ function mapCmsToPublicState(cms, base) {
   }
   if (cms.content) {
       st.content.topMenus = (cms.content.topMenus || []).filter(m => m.visible !== false).map(m => ({
-      id: m.id, label: m.label, route: (m.target || 'home').replace('#', '')
+      id: m.id,
+      label: m.label,
+      route: (m.target || 'home').replace('#', ''),
+      target: m.target || '#home',
+      parentId: m.parentId || ''
     }));
     st.content.mainMenus = (cms.content.mainMenus || []).filter(m => m.visible !== false).map(m => ({
       id: m.id, label: m.label, target: m.target || '#home',
