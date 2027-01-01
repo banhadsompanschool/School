@@ -342,11 +342,16 @@ window.BHSP_FB = {
     await updateDoc(doc(db, colName, docId), { status, adminNote });
   },
 
-  async deleteComplaint(type, docId) {
+    async deleteComplaint(type, docId) {
     const colName = type === 'complaintsCorruption' ? 'complaints_corruption' : 'complaints_general';
     await deleteDoc(doc(db, colName, docId));
   },
 
-    mapCmsToPublicState
+  async getAdminIdToken() {
+    if (!auth.currentUser) throw new Error('กรุณาเข้าสู่ระบบแอดมินก่อนอัปโหลดรูป');
+    return await auth.currentUser.getIdToken(true);
+  },
+
+  mapCmsToPublicState
 };
 window.dispatchEvent(new Event('bhsp-fb-ready'));
