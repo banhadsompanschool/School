@@ -363,6 +363,7 @@
     #main-content.cms-view-locked #btn-save-mourning,
     #main-content.cms-view-locked #btn-save-layout,
     #main-content.cms-view-locked #btn-reset-layout,
+    #main-content.cms-view-locked .btn-layout-move,
     #main-content.cms-view-locked #btn-save-ticker,
     #main-content.cms-view-locked #btn-add-ticker,
     #main-content.cms-view-locked #btn-save-poll,
@@ -3521,26 +3522,23 @@
     };
 
         // 2.7 ตำแหน่งแสดงของข้อมูล (แบ่ง 3 ส่วน ซ้าย / กลาง / ขวา จัดลำดับด้วยตัวเลข 1, 2, 3...)
-    const DEFAULT_LAYOUT_ORDERS = {
+        const DEFAULT_LAYOUT_ORDERS = {
       leftOrder: [
         { id: 'mainMenu', label: 'เมนูหลัก (นำทาง)', order: 1, enabled: true },
         { id: 'quickLinks', label: 'ลิงก์ด่วน (รับสมัคร / เกรด / อีเมล)', order: 2, enabled: true },
         { id: 'leftBlocks', label: 'บล็อกเนื้อหาแทรก (คอลัมน์ซ้าย)', order: 3, enabled: true },
         { id: 'siteStats', label: 'สถิติเว็บไซต์และวันที่แก้ไขล่าสุด', order: 4, enabled: true }
       ],
-
       centerOrder: [
         { id: 'hero', label: 'ภาพสไลด์หน้าแรก (Hero Slider)', order: 1, enabled: true },
         { id: 'directorCenter', label: 'การ์ดผู้อำนวยการ (กรณีตั้งไว้คอลัมน์กลาง)', order: 2, enabled: true },
-        { id: 'centerBlocks', label: 'บล็อกเนื้อหาแทรก (คอลัมน์กลาง)', order: 3, enabled: true },
-        { id: 'vision', label: 'ข้อความต้อนรับและวิสัยทัศน์', order: 4, enabled: true },
-        { id: 'news', label: 'ข่าวประชาสัมพันธ์ล่าสุด', order: 5, enabled: true },
-        { id: 'activities', label: 'ภาพกิจกรรมนักเรียน', order: 6, enabled: true },
-        { id: 'poll', label: 'แบบสำรวจความคิดเห็น (Poll)', order: 7, enabled: true },
-        { id: 'complaintCta', label: 'กล่องศูนย์รับเรื่องร้องเรียนท้ายหน้าแรก', order: 8, enabled: true },
-        { id: 'bottomSlider', label: 'ภาพสไลด์ชุดที่ 2 (โปสเตอร์/ประชาสัมพันธ์)', order: 9, enabled: true }
+        { id: 'vision', label: 'ข้อความต้อนรับและวิสัยทัศน์', order: 3, enabled: true },
+        { id: 'news', label: 'ศูนย์ประชาสัมพันธ์และสื่อเผยแพร่', order: 4, enabled: true },
+        { id: 'activities', label: 'ภาพกิจกรรมนักเรียน', order: 5, enabled: true },
+        { id: 'poll', label: 'แบบสำรวจความคิดเห็น (Poll)', order: 6, enabled: true },
+        { id: 'complaintCta', label: 'กล่องศูนย์รับเรื่องร้องเรียนท้ายหน้าแรก', order: 7, enabled: true },
+        { id: 'bottomSlider', label: 'ภาพสไลด์ชุดที่ 2 (โปสเตอร์/ประชาสัมพันธ์)', order: 8, enabled: true }
       ],
-      
       rightOrder: [
         { id: 'director', label: 'การ์ดผู้อำนวยการสถานศึกษา', order: 1, enabled: true },
         { id: 'calendar', label: 'ปฏิทินโรงเรียน', order: 2, enabled: true },
@@ -3564,6 +3562,27 @@
           });
         }
       });
+
+      // ซิงก์บล็อกคอลัมน์กลางแบบแยกทีละบล็อกพร้อมชื่อจริง
+      const centerBlocks = (cmsData.content?.customBlocks || []).filter((b) => b.position === 'center');
+      const validBlockIds = new Set(centerBlocks.map((b) => `block:${b.id}`));
+      lay.centerOrder = lay.centerOrder.filter((x) => x.id !== 'centerBlocks' && (!x.id.startsWith('block:') || validBlockIds.has(x.id)));
+
+      centerBlocks.forEach((b) => {
+        const key = `block:${b.id}`;
+        const label = `บล็อก: ${b.title || '(ไม่มีชื่อบล็อก)'}`;
+        const found = lay.centerOrder.find((x) => x.id === key);
+        if (found) {
+          found.label = label;
+        } else {
+          lay.centerOrder.push({ id: key, label, order: lay.centerOrder.length + 1, enabled: b.visible !== false });
+        }
+      });
+
+      ['leftOrder', 'centerOrder', 'rightOrder'].forEach((k) => {
+        lay[k].sort((a, b) => (a.order || 0) - (b.order || 0));
+        lay[k].forEach((it, i) => { it.order = i + 1; });
+      });
       return lay;
     }
 
@@ -3582,18 +3601,21 @@
                 </div>
                 <p class="text-xs text-gray-500 mt-1">${subtitle}</p>
               </div>
-              <span class="text-xs text-gray-400 font-heading">กรอกเลขลำดับ 1, 2, 3...</span>
+              <span class="text-xs text-gray-400 font-heading">กดปุ่ม ↑ ↓ หรือกรอกเลขลำดับ</span>
             </div>
             <div class="space-y-2">
               ${list.map((item, idx) => `
-                <div class="p-3 rounded-xl border border-gray-200 bg-gray-50/70 flex items-center justify-between gap-3">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <div class="flex items-center gap-1.5 shrink-0">
-                      <span class="text-[11px] text-gray-400 font-heading">ลำดับ</span>
-                      <input type="number" min="1" max="99" value="${idx + 1}"
-                        data-zone="${zoneKey}" data-id="${item.id}"
-                        class="w-16 px-2 py-1 text-center font-heading font-bold text-sm text-[#A62C2B] bg-white border border-gray-300 rounded-lg focus:outline-none focus:border-[#A62C2B]">
+                <div class="p-3 rounded-xl border ${item.id.startsWith('block:') ? 'border-[#F3D8D8] bg-[#FDF4F4]/40' : 'border-gray-200 bg-gray-50/70'} flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="btn-layout-move flex items-center gap-1 shrink-0">
+                      <button type="button" data-move-zone="${zoneKey}" data-move-idx="${idx}" data-move-dir="-1"
+                        class="btn-outline w-7 h-7 rounded-lg text-xs flex items-center justify-center disabled:opacity-35" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                      <button type="button" data-move-zone="${zoneKey}" data-move-idx="${idx}" data-move-dir="1"
+                        class="btn-outline w-7 h-7 rounded-lg text-xs flex items-center justify-center disabled:opacity-35" ${idx === list.length - 1 ? 'disabled' : ''}>↓</button>
                     </div>
+                    <input type="number" min="1" max="99" value="${idx + 1}"
+                      data-zone="${zoneKey}" data-id="${item.id}"
+                      class="w-14 px-1.5 py-1 text-center font-heading font-bold text-sm text-[#A62C2B] bg-white border border-gray-300 rounded-lg focus:outline-none focus:border-[#A62C2B] shrink-0">
                     <span class="font-heading text-sm font-medium text-gray-800 truncate">${escapeHtml(item.label)}</span>
                   </div>
                   <label class="switch-label shrink-0">
@@ -3609,7 +3631,6 @@
 
       container.innerHTML = `
         <div class="space-y-5 max-w-4xl">
-          <!-- ตำแหน่งหลักของการ์ดผู้อำนวยการ -->
           <div class="cms-card p-5 sm:p-6 space-y-3">
             <h3 class="text-base font-bold text-gray-900 border-b border-gray-100 pb-2.5">ตำแหน่งการ์ดผู้อำนวยการโรงเรียน</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -3617,29 +3638,23 @@
                 <input type="radio" name="dir-pos" value="right-top" ${lay.directorPosition === 'right-top' ? 'checked' : ''} class="mt-1 accent-[#A62C2B]">
                 <div>
                   <div class="font-heading font-semibold text-sm text-gray-900">แสดงในคอลัมน์ขวา (ทุกหน้า)</div>
-                  <div class="text-xs text-gray-500 mt-0.5">ควบคุมลำดับขึ้น–ลงได้ในส่วน "ด้านล่าง: คอลัมน์ขวา"</div>
+                  <div class="text-xs text-gray-500 mt-0.5">ควบคุมลำดับขึ้น–ลงได้ในส่วน "ส่วนที่ 3 • ด้านขวา"</div>
                 </div>
               </label>
               <label class="p-3.5 rounded-xl border-2 cursor-pointer flex items-start gap-3 ${lay.directorPosition === 'center-hero' ? 'border-[#A62C2B] bg-[#FDF4F4]/60' : 'border-gray-200'}">
                 <input type="radio" name="dir-pos" value="center-hero" ${lay.directorPosition === 'center-hero' ? 'checked' : ''} class="mt-1 accent-[#A62C2B]">
                 <div>
                   <div class="font-heading font-semibold text-sm text-gray-900">แสดงในคอลัมน์กลาง (เฉพาะหน้าแรก)</div>
-                  <div class="text-xs text-gray-500 mt-0.5">ควบคุมลำดับขึ้น–ลงได้ในส่วน "ตรงกลาง: คอลัมน์กลาง"</div>
+                  <div class="text-xs text-gray-500 mt-0.5">ควบคุมลำดับขึ้น–ลงได้ในส่วน "ส่วนที่ 2 • ด้านกลาง"</div>
                 </div>
               </label>
             </div>
           </div>
 
-          <!-- 1. ด้านบน: คอลัมน์ซ้าย -->
-          ${renderZoneCard('leftOrder', 'ส่วนที่ 1 • ด้านซ้าย', 'คอลัมน์ซ้าย (Left Column)', 'จัดลำดับเมนูหลัก ลิงก์ด่วน และบล็อกฝั่งซ้าย')}
-
-          <!-- 2. ตรงกลาง: คอลัมน์กลาง -->
-          ${renderZoneCard('centerOrder', 'ส่วนที่ 2 • ด้านกลาง', 'คอลัมน์กลาง (Center Column — หน้าแรก)', 'จัดลำดับสไลด์ บล็อกกลาง วิสัยทัศน์ ข่าว กิจกรรม โพล และกล่องร้องเรียน')}
-
-          <!-- 3. ด้านล่าง: คอลัมน์ขวา -->
+          ${renderZoneCard('leftOrder', 'ส่วนที่ 1 • ด้านซ้าย', 'คอลัมน์ซ้าย (Left Column)', 'จัดลำดับเมนูหลัก ลิงก์ด่วน บล็อกฝั่งซ้าย และสถิติเว็บไซต์')}
+          ${renderZoneCard('centerOrder', 'ส่วนที่ 2 • ด้านกลาง', 'คอลัมน์กลาง (Center Column — หน้าแรก)', 'แยกแสดงชื่อบล็อกคอลัมน์กลางทีละบล็อก สลับขึ้น–ลงแยกกันได้อิสระ')}
           ${renderZoneCard('rightOrder', 'ส่วนที่ 3 • ด้านขวา', 'คอลัมน์ขวา (Right Column)', 'จัดลำดับการ์ด ผอ. ปฏิทิน ข้อมูลติดต่อ โซเชียล ปุ่มร้องเรียน และบล็อกฝั่งขวา')}
 
-          <!-- ปุ่มบันทึกและรีเซ็ต -->
           <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
             <button type="button" id="btn-reset-layout" class="btn-outline px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium">คืนค่าลำดับเริ่มต้น</button>
             <button type="button" id="btn-save-layout" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-medium shadow-sm">จัดเรียงและบันทึกตำแหน่งทั้งหมด</button>
@@ -3647,18 +3662,39 @@
         </div>
       `;
 
+      // ปุ่มเลื่อนขึ้น-ลงทีละแถว (สลับทันทีบนหน้าจอ แล้วค่อยกดบันทึกทีเดียว)
+      container.querySelectorAll('[data-move-zone]').forEach((btn) => {
+        btn.onclick = () => {
+          if (!isPageEditing) return;
+          const zoneKey = btn.getAttribute('data-move-zone');
+          const idx = Number(btn.getAttribute('data-move-idx'));
+          const dir = Number(btn.getAttribute('data-move-dir'));
+          cmsData.design.layout.directorPosition = container.querySelector('input[name="dir-pos"]:checked')?.value || 'right-top';
+          const sorted = [...cmsData.design.layout[zoneKey]].sort((a, b) => (a.order || 0) - (b.order || 0));
+          sorted.forEach((item) => {
+            const enInput = container.querySelector(`input[data-zone-en="${zoneKey}"][data-id="${item.id}"]`);
+            if (enInput) item.enabled = enInput.checked;
+          });
+          if (moveArrayItem(sorted, idx, dir)) {
+            sorted.forEach((it, i) => { it.order = i + 1; });
+            cmsData.design.layout[zoneKey] = sorted;
+            PAGE_RENDERERS['m2-layout'](container);
+          }
+        };
+      });
+
       document.getElementById('btn-reset-layout').onclick = () => {
         cmsData.design.layout.directorPosition = 'right-top';
         cmsData.design.layout.leftOrder = DEFAULT_LAYOUT_ORDERS.leftOrder.map((x) => ({ ...x }));
         cmsData.design.layout.centerOrder = DEFAULT_LAYOUT_ORDERS.centerOrder.map((x) => ({ ...x }));
         cmsData.design.layout.rightOrder = DEFAULT_LAYOUT_ORDERS.rightOrder.map((x) => ({ ...x }));
+        ensureLayoutOrders();
         saveCmsData();
         PAGE_RENDERERS['m2-layout'](container);
       };
 
       document.getElementById('btn-save-layout').onclick = () => {
         cmsData.design.layout.directorPosition = container.querySelector('input[name="dir-pos"]:checked')?.value || 'right-top';
-
         ['leftOrder', 'centerOrder', 'rightOrder'].forEach((zoneKey) => {
           const updated = cmsData.design.layout[zoneKey].map((item) => {
             const numInput = container.querySelector(`input[data-zone="${zoneKey}"][data-id="${item.id}"]`);
@@ -3673,7 +3709,6 @@
           updated.forEach((it, idx) => { it.order = idx + 1; });
           cmsData.design.layout[zoneKey] = updated;
         });
-
         saveCmsData();
         PAGE_RENDERERS['m2-layout'](container);
       };
