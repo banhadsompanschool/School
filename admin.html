@@ -3538,9 +3538,10 @@
             const DEFAULT_LAYOUT_ORDERS = {
       leftOrder: [
         { id: 'mainMenu', label: 'เมนูหลัก (12 รายการ)', order: 1, enabled: true },
-        { id: 'quickLinks', label: 'ฝ่ายบริหารและบุคลากร (แยกจากเมนูหลัก)', order: 2, enabled: true },
-        { id: 'leftBlocks', label: 'บล็อกเนื้อหาแทรก (คอลัมน์ซ้าย)', order: 3, enabled: true },
-        { id: 'siteStats', label: 'สถิติเว็บไซต์และวันที่แก้ไขล่าสุด', order: 4, enabled: true }
+        { id: 'staffMenu', label: 'ฝ่ายบริหารและบุคลากร', order: 2, enabled: true },
+        { id: 'quickLinks', label: 'ลิงก์ด่วน (รับสมัคร / เกรด / อีเมล)', order: 3, enabled: true },
+        { id: 'leftBlocks', label: 'บล็อกเนื้อหาแทรก (คอลัมน์ซ้าย)', order: 4, enabled: true },
+        { id: 'siteStats', label: 'สถิติเว็บไซต์และวันที่แก้ไขล่าสุด', order: 5, enabled: true }
       ],
       centerOrder: [
         { id: 'hero', label: 'ภาพสไลด์หน้าแรก (Hero Slider)', order: 1, enabled: true },
@@ -4162,15 +4163,21 @@
       };
     };
 
-        // 3.2 เมนูหลัก-เมนูย่อย (คอลัมน์ซ้าย: กล่องเมนูหลัก + กล่องฝ่ายบริหารและบุคลากร)
+            // 3.2 เมนูหลัก-เมนูย่อย / ฝ่ายบริหารและบุคลากร / ลิงก์ด่วน (คอลัมน์ซ้ายครบ 3 กล่อง)
     PAGE_RENDERERS['m3-main-menu'] = (container) => {
       const list = cmsData.content.mainMenus;
+      const groupBadge = (g) => {
+        if (g === 'staff') return '<span class="px-2 py-0.5 rounded text-xs font-heading bg-rose-50 text-[#A62C2B] border border-rose-200">ฝ่ายบริหารฯ</span>';
+        if (g === 'quick') return '<span class="px-2 py-0.5 rounded text-xs font-heading bg-amber-50 text-amber-800 border border-amber-200">ลิงก์ด่วน</span>';
+        return '<span class="px-2 py-0.5 rounded text-xs font-heading bg-[#FDF4F4] text-[#A62C2B]">เมนูหลัก</span>';
+      };
+
       container.innerHTML = `
         <div class="cms-card overflow-hidden">
           <div class="p-5 border-b border-gray-200 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 class="text-base font-bold text-gray-900">จัดการเมนูหลัก และกล่องฝ่ายบริหารและบุคลากร (คอลัมน์ซ้าย)</h3>
-              <p class="text-xs text-gray-500">เลือกกลุ่ม "เมนูหลัก" หรือ "ฝ่ายบริหารและบุคลากร" เพื่อแยกแสดงเป็น 2 กล่องฝั่งซ้าย</p>
+              <h3 class="text-base font-bold text-gray-900">จัดการเมนูคอลัมน์ซ้าย (เมนูหลัก / ฝ่ายบริหารและบุคลากร / ลิงก์ด่วน)</h3>
+              <p class="text-xs text-gray-500">แยกเป็น 3 กล่องชัดเจน สามารถเพิ่ม ลบ และสลับลำดับได้อิสระ</p>
             </div>
             <div class="flex flex-wrap gap-2">
               <button type="button" onclick="window._applyStandardLeftMenus()" class="btn-outline px-3.5 py-2 rounded-xl text-xs font-medium text-[#A62C2B] border-[#F3D8D8]">โหลดชุดเมนูมาตรฐานใหม่ (1 คลิก)</button>
@@ -4179,7 +4186,7 @@
           </div>
           <div class="overflow-x-auto">
             <table class="cms-table">
-              <thead><tr><th>ลำดับ</th><th>กลุ่ม</th><th>ชื่อเมนู</th><th>ปลายทาง</th><th>สถานะ</th><th class="text-right">จัดการ</th></tr></thead>
+              <thead><tr><th>ลำดับ</th><th>กล่องแสดงผล</th><th>ชื่อเมนู</th><th>ปลายทาง</th><th>สถานะ</th><th class="text-right">จัดการ</th></tr></thead>
               <tbody>
                 ${list.map((m, i) => `
                   <tr>
@@ -4187,7 +4194,7 @@
                       <button type="button" onclick="window._moveMainMenu(${i},-1)" class="btn-outline px-2 py-0.5 rounded text-xs" ${i === 0 ? 'disabled' : ''}>↑</button>
                       <button type="button" onclick="window._moveMainMenu(${i},1)" class="btn-outline px-2 py-0.5 rounded text-xs" ${i === list.length - 1 ? 'disabled' : ''}>↓</button>
                     </td>
-                    <td><span class="px-2 py-0.5 rounded text-xs font-heading ${m.group === 'quick' ? 'bg-amber-50 text-amber-800' : 'bg-[#FDF4F4] text-[#A62C2B]'}">${m.group === 'quick' ? 'ฝ่ายบริหารฯ' : 'เมนูหลัก'}</span></td>
+                    <td>${groupBadge(m.group)}</td>
                     <td class="font-heading font-medium text-gray-900">${m.parentId ? '<span class="text-gray-400 mr-1">↳</span>' : ''}${escapeHtml(m.label)}</td>
                     <td class="font-mono text-xs text-gray-600">${escapeHtml(m.target)}</td>
                     <td><span class="px-2 py-0.5 rounded-full text-xs font-heading ${m.visible ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500'}">${m.visible ? 'แสดง' : 'ซ่อน'}</span></td>
@@ -4202,8 +4209,9 @@
           </div>
         </div>
       `;
-      window._applyStandardLeftMenus = () => confirmAction('ต้องการเปลี่ยนรายการเมนูซ้ายเป็นชุดมาตรฐานใหม่ (12 เมนูหลัก + กล่องฝ่ายบริหารและบุคลากร) ใช่หรือไม่?', () => {
+      window._applyStandardLeftMenus = () => confirmAction('ต้องการโหลดชุดเมนูซ้ายมาตรฐาน (12 เมนูหลัก + ฝ่ายบริหารและบุคลากร + ลิงก์ด่วน) ใช่หรือไม่?', () => {
         cmsData.content.mainMenus = [
+          // กล่อง 1: เมนูหลัก
           { id: 'mm-1', label: 'ประวัติโรงเรียน', target: '#about:history', parentId: '', group: 'main', visible: true },
           { id: 'mm-2', label: 'สัญลักษณ์โรงเรียน', target: '#about:symbol', parentId: '', group: 'main', visible: true },
           { id: 'mm-3', label: 'วิสัยทัศน์', target: '#about:vision', parentId: '', group: 'main', visible: true },
@@ -4216,11 +4224,16 @@
           { id: 'mm-10', label: 'คณะกรรมการนักเรียน', target: '#staff:council', parentId: '', group: 'main', visible: true },
           { id: 'mm-11', label: 'ข้อมูลนักเรียน', target: '#students', parentId: '', group: 'main', visible: true },
           { id: 'mm-12', label: 'แผนผัง/แผนที่ ของโรงเรียน', target: '#contact', parentId: '', group: 'main', visible: true },
-          { id: 'st-m1', label: 'ผู้บริหารสถานศึกษา', target: '#staff:executives', parentId: '', group: 'quick', visible: true },
-          { id: 'st-m2', label: 'คณะครูและบุคลากร', target: '#staff:teachers', parentId: '', group: 'quick', visible: true },
-          { id: 'st-m3', label: 'คณะกรรมการสถานศึกษา', target: '#staff:board', parentId: '', group: 'quick', visible: true },
-          { id: 'st-m4', label: 'คณะกรรมการนักเรียน', target: '#staff:council', parentId: '', group: 'quick', visible: true },
-          { id: 'st-m5', label: 'ทำเนียบศิษย์เก่า', target: '#staff:alumni', parentId: '', group: 'quick', visible: true }
+          // กล่อง 2: ฝ่ายบริหารและบุคลากร
+          { id: 'st-m1', label: 'ผู้บริหารสถานศึกษา', target: '#staff:executives', parentId: '', group: 'staff', visible: true },
+          { id: 'st-m2', label: 'คณะครูและบุคลากร', target: '#staff:teachers', parentId: '', group: 'staff', visible: true },
+          { id: 'st-m3', label: 'คณะกรรมการสถานศึกษา', target: '#staff:board', parentId: '', group: 'staff', visible: true },
+          { id: 'st-m4', label: 'คณะกรรมการนักเรียน', target: '#staff:council', parentId: '', group: 'staff', visible: true },
+          { id: 'st-m5', label: 'ทำเนียบศิษย์เก่า', target: '#staff:alumni', parentId: '', group: 'staff', visible: true },
+          // กล่อง 3: ลิงก์ด่วน (เก็บไว้ครบเหมือนเดิม)
+          { id: 'ql-1', label: 'รับสมัครนักเรียน', target: '#admission', parentId: '', group: 'quick', visible: true },
+          { id: 'ql-2', label: 'เช็คเกรดออนไลน์', target: '#grade', parentId: '', group: 'quick', visible: true },
+          { id: 'ql-3', label: 'อีเมลการศึกษา (@banhadsompan.ac.th)', target: 'https://outlook.office.com', parentId: '', group: 'quick', visible: true }
         ];
         saveCmsData();
         PAGE_RENDERERS['m3-main-menu'](container);
@@ -4232,7 +4245,7 @@
       });
       window._editMainMenu = (id = null) => {
         const it = id ? cmsData.content.mainMenus.find((x) => x.id === id) : { label: '', target: '#', parentId: '', group: 'main', visible: true };
-        const parents = cmsData.content.mainMenus.filter((x) => !x.parentId && x.id !== id && x.group === 'main');
+        const parents = cmsData.content.mainMenus.filter((x) => !x.parentId && x.id !== id && (!x.group || x.group === 'main'));
         openModal({
           title: id ? 'แก้ไขเมนูด้านซ้าย' : 'เพิ่มเมนูใหม่',
           maxWidth: 'max-w-md',
@@ -4240,8 +4253,9 @@
             <div class="space-y-3">
               <div><label class="block text-sm font-medium mb-1 font-heading">กล่องที่แสดงผล</label>
                 <select id="mm-group" class="admin-select">
-                  <option value="main" ${it.group === 'main' ? 'selected' : ''}>กล่องที่ 1: เมนูหลัก</option>
-                  <option value="quick" ${it.group === 'quick' ? 'selected' : ''}>กล่องที่ 2: ฝ่ายบริหารและบุคลากร</option>
+                  <option value="main" ${(!it.group || it.group === 'main') ? 'selected' : ''}>กล่องที่ 1: เมนูหลัก</option>
+                  <option value="staff" ${it.group === 'staff' ? 'selected' : ''}>กล่องที่ 2: ฝ่ายบริหารและบุคลากร</option>
+                  <option value="quick" ${it.group === 'quick' ? 'selected' : ''}>กล่องที่ 3: ลิงก์ด่วน</option>
                 </select>
               </div>
               <div><label class="block text-sm font-medium mb-1 font-heading">สังกัดเมนูหลัก (เว้นว่างถ้าเป็นเมนูระดับบน)</label>
