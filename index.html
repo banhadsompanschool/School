@@ -409,18 +409,27 @@
           <!-- CENTER COLUMN -->
           <section id="pub-center-content" class="min-w-0 flex flex-col gap-5" aria-live="polite"></section>
 
-          <!-- RIGHT SIDEBAR -->
+                    <!-- RIGHT SIDEBAR -->
           <aside class="flex flex-col gap-4 sticky-col" aria-label="ผู้อำนวยการและช่องทางติดต่อ">
-            <!-- Director Card (Default TOP of Right Column) -->
+            <!-- Director Card -->
             <div id="pub-right-director"></div>
 
-            <!-- Calendar Card (เหนือข้อมูลติดต่อโรงเรียน) -->
+            <!-- ปุ่มเด่น: รับสมัครนักเรียน -->
+            <div id="pub-right-admission"></div>
+
+            <!-- ปฏิทินกิจกรรม (แบบตารางรายเดือน) -->
             <div id="pub-right-calendar" class="school-card p-4"></div>
+
+            <!-- ระบบสหกรณ์โรงเรียน & ระบบบริการสมาชิก -->
+            <div id="pub-right-coop"></div>
+
+            <!-- กล่องเมนูเด่นทางขวา (ITA ตามปี / ผลงานครู-นักเรียน / เอกสาร / เกรด) -->
+            <div id="pub-right-highlights" class="school-card p-4"></div>
 
             <!-- Contact Card -->
             <div id="pub-right-contact" class="school-card p-4"></div>
 
-                        <!-- Social Channels Card -->
+                      <!-- Social Channels Card -->
             <div id="pub-right-social" class="school-card p-4">
               <h3 class="font-heading font-semibold text-sm text-main flex items-center gap-2 pb-2 mb-3 border-b border-card">
                 <span class="w-1.5 h-4 rounded-full bg-accent inline-block"></span>
@@ -1149,7 +1158,7 @@
       }
     }
 
-        const VALID_CLEAN_ROUTES = ['home', 'about', 'staff', 'curriculum', 'news', 'activities', 'contact', 'privacy', 'complaint'];
+        const VALID_CLEAN_ROUTES = ['home', 'about', 'staff', 'curriculum', 'calendar', 'students', 'works', 'docs', 'news', 'activities', 'contact', 'privacy', 'complaint'];
 
     function getSiteBasePath() {
       if (window.location.hostname.endsWith('github.io')) {
@@ -1603,6 +1612,13 @@
       renderPublicShell();
     }
 
+        let activeStaffTab = 'all';
+    let activeWorksTab = 'teacher';
+    let activeDocsTab = 'public';
+    let calViewYear = new Date().getFullYear();
+    let calViewMonth = new Date().getMonth();
+    let calSelectedDate = '';
+
     function openMenuTarget(target) {
       const t = String(target || '').trim();
       if (!t || t === '#') return;
@@ -1615,8 +1631,105 @@
       if (base === 'complaint') { openComplaintView(); return; }
       if (['admission', 'grade', 'email'].includes(base)) { openQuickLink(base); return; }
       if (base === 'about' && sub) activeAboutTab = sub;
+      if (base === 'staff') activeStaffTab = sub || 'all';
+      if (base === 'works') activeWorksTab = sub || 'teacher';
+      if (base === 'docs') activeDocsTab = sub || 'public';
       if (base === 'news' && sub) activeNewsTab = sub;
       navigatePublic(base || 'home');
+    }
+
+    // === ปฏิทินแบบตารางรายเดือน (Interactive Monthly Grid) ===
+    const TH_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+
+    function changeCalendarMonth(delta) {
+      calViewMonth += delta;
+      if (calViewMonth < 0) { calViewMonth = 11; calViewYear -= 1; }
+      if (calViewMonth > 11) { calViewMonth = 0; calViewYear += 1; }
+      calSelectedDate = '';
+      renderRightCalendarWidget();
+      if (currentPublicRoute === 'calendar') renderPublicCenter();
+    }
+
+    function selectCalendarDate(dateStr) {
+      calSelectedDate = dateStr;
+      renderRightCalendarWidget();
+      if (currentPublicRoute === 'calendar') renderPublicCenter();
+    }
+
+    function buildCalendarGridHtml(compact = true) {
+      const events = STATE.newsModule.calendar || [];
+      const eventMap = {};
+      events.forEach(ev => {
+        const key = String(ev.date || '').trim();
+        if (!eventMap[key]) eventMap[key] = [];
+        eventMap[key].push(ev);
+      });
+
+      const firstDay = new Date(calViewYear, calViewMonth, 1).getDay();
+      const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const ymPrefix = `${calViewYear}-${String(calViewMonth + 1).padStart(2, '0')}`;
+
+      let cells = '';
+      for (let i = 0; i < firstDay; i++) cells += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${ymPrefix}-${String(d).padStart(2, '0')}`;
+        const hasEv = Boolean(eventMap[iso]?.length);
+        const isToday = iso === todayIso;
+        const isSel = iso === calSelectedDate;
+        let cls = 'text-main hover:bg-soft';
+        if (isSel) cls = 'bg-primary text-white font-bold shadow-xs';
+        else if (hasEv) cls = 'bg-soft text-primary font-bold ring-1 ring-primary/40';
+        else if (isToday) cls = 'bg-gray-100 text-main font-bold ring-1 ring-gray-300';
+
+        cells += `
+          <button type="button" onclick="selectCalendarDate('${iso}')"
+            class="relative ${compact ? 'h-8 text-[11px]' : 'h-11 text-xs'} rounded-lg font-heading flex flex-col items-center justify-center transition ${cls}">
+            <span>${d}</span>
+            ${hasEv ? `<span class="w-1.5 h-1.5 rounded-full ${isSel ? 'bg-[#F3DFB9]' : 'bg-primary'} mt-0.5"></span>` : ''}
+          </button>`;
+      }
+
+      const displayEvents = calSelectedDate
+        ? (eventMap[calSelectedDate] || [])
+        : events.filter(ev => String(ev.date || '').startsWith(ymPrefix));
+
+      return `
+        <div class="flex items-center justify-between mb-2.5">
+          <button type="button" onclick="changeCalendarMonth(-1)" class="w-7 h-7 rounded-lg border border-card hover:bg-soft text-xs font-bold text-main">‹</button>
+          <div class="font-heading font-bold ${compact ? 'text-xs' : 'text-sm'} text-primary">${TH_MONTHS[calViewMonth]} ${calViewYear + 543}</div>
+          <button type="button" onclick="changeCalendarMonth(1)" class="w-7 h-7 rounded-lg border border-card hover:bg-soft text-xs font-bold text-main">›</button>
+        </div>
+        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-heading font-semibold text-muted mb-1">
+          <div class="text-primary">อา</div><div>จ</div><div>อ</div><div>พ</div><div>พฤ</div><div>ศ</div><div>ส</div>
+        </div>
+        <div class="grid grid-cols-7 gap-1">${cells}</div>
+        <div class="mt-3 pt-2.5 border-t border-card space-y-1.5">
+          <div class="flex items-center justify-between text-[11px] font-heading text-muted">
+            <span>${calSelectedDate ? `กิจกรรมวันที่ ${calSelectedDate}` : 'กิจกรรมในเดือนนี้'}</span>
+            ${calSelectedDate ? `<button type="button" onclick="selectCalendarDate('')" class="text-primary hover:underline">ดูทั้งเดือน</button>` : ''}
+          </div>
+          ${displayEvents.length ? displayEvents.map(ev => `
+            <div class="p-2 rounded-xl bg-[#F6F7F9] border border-card text-xs">
+              <div class="font-heading font-semibold text-primary text-[11px]">${esc(ev.date)}</div>
+              <div class="font-heading font-medium text-main leading-snug">${esc(ev.title)}</div>
+              ${(ev.place || ev.location) && (ev.place || ev.location) !== '-' ? `<div class="text-[11px] text-muted">📍 ${esc(ev.place || ev.location)}</div>` : ''}
+            </div>
+          `).join('') : '<div class="text-[11px] text-muted text-center py-2">ไม่มีกิจกรรมในวันที่เลือก</div>'}
+        </div>`;
+    }
+
+    function renderRightCalendarWidget() {
+      const calEl = document.getElementById('pub-right-calendar');
+      if (!calEl) return;
+      calEl.innerHTML = `
+        <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-card">
+          <h3 class="font-heading font-semibold text-sm text-main flex items-center gap-2">
+            <span class="w-1.5 h-4 rounded-full bg-accent inline-block"></span>ปฏิทินกิจกรรม
+          </h3>
+          <button type="button" onclick="navigatePublic('calendar')" class="text-[11px] font-heading font-semibold text-primary hover:underline">ดูทั้งหมด →</button>
+        </div>
+        ${buildCalendarGridHtml(true)}`;
     }
 
         function toggleTopDropdown(btn) {
@@ -1723,6 +1836,10 @@
         case 'about': html = renderAboutView(); break;
         case 'staff': html = renderStaffView(); break;
         case 'curriculum': html = renderCurriculumView(); break;
+        case 'calendar': html = renderCalendarPageView(); break;
+        case 'students': html = renderStudentsPdfView(); break;
+        case 'works': html = renderWorksPageView(); break;
+        case 'docs': html = renderDocsPageView(); break;
         case 'news': html = renderNewsView(); break;
         case 'activities': html = renderActivitiesView(); break;
         case 'contact': html = renderContactView(); break;
@@ -2026,23 +2143,44 @@
       renderPublicCenter();
     }
 
-    function renderAboutView() {
+        function renderAboutView() {
       const s = STATE.school;
       const tabs = [
-        { id: 'history', label: 'ประวัติและข้อมูลทั่วไป' },
-        { id: 'vision', label: 'วิสัยทัศน์ พันธกิจ เป้าประสงค์' },
+        { id: 'history', label: 'ประวัติโรงเรียน' },
+        { id: 'symbol', label: 'สัญลักษณ์โรงเรียน' },
+        { id: 'vision', label: 'วิสัยทัศน์' },
+        { id: 'mission', label: 'พันธกิจ/เป้าประสงค์' },
         { id: 'buildings', label: `อาคารสถานที่ (${(STATE.content.buildings || []).length})` },
         { id: 'ita', label: 'ITA และประกันคุณภาพ' }
       ];
 
       let tabBody = '';
-      if (activeAboutTab === 'vision') {
+      if (activeAboutTab === 'symbol') {
+        tabBody = `
+          <div class="space-y-4">
+            <div class="p-6 rounded-2xl bg-soft/60 border border-primary/15 text-center space-y-3">
+              <div class="w-28 h-28 mx-auto rounded-2xl bg-white border border-card p-2 flex items-center justify-center overflow-hidden shadow-xs">
+                ${s.logoUrl ? `<img src="${esc(s.logoUrl)}" class="w-full h-full object-contain" />` : getDefaultCrestSvg()}
+              </div>
+              <div class="font-heading font-bold text-base text-primary">ตราและสัญลักษณ์ประจำ${esc(s.nameTh)}</div>
+              <div class="text-xs text-muted">สีประจำโรงเรียน: <strong>${esc(s.schoolColors || 'แดงเลือดหมู – ขาว')}</strong> • คำขวัญ: “${esc(s.motto)}”</div>
+            </div>
+            <div class="p-5 rounded-2xl bg-white border border-card text-sm text-main leading-relaxed hybrid-preview">
+              ${sanitizeHtml(s.symbolHtml || '<p class="text-muted">สามารถเพิ่มคำอธิบายสัญลักษณ์และตราประจำโรงเรียนได้ที่ แอดมิน → หมวด 1 → ข้อมูลสถานศึกษา</p>')}
+            </div>
+          </div>`;
+      } else if (activeAboutTab === 'vision') {
         tabBody = `
           <div class="space-y-4">
             <div class="p-5 rounded-2xl bg-soft border border-primary/15">
-              <div class="font-heading font-bold text-sm text-primary mb-1.5">วิสัยทัศน์ (Vision)</div>
+              <div class="font-heading font-bold text-base text-primary mb-2">วิสัยทัศน์ (Vision)</div>
               <div class="text-sm text-main leading-relaxed hybrid-preview">${sanitizeHtml(s.welcomeHtml || s.vision)}</div>
             </div>
+            ${s.philosophy ? `<div class="p-4 rounded-xl bg-[#F6F7F9] border border-card text-sm"><strong class="text-primary">ปรัชญาโรงเรียน:</strong> ${esc(s.philosophy)}</div>` : ''}
+          </div>`;
+      } else if (activeAboutTab === 'mission') {
+        tabBody = `
+          <div class="space-y-4">
             <div class="p-5 rounded-2xl bg-white border border-card">
               <div class="font-heading font-bold text-sm text-primary mb-2">พันธกิจ (Mission)</div>
               <div class="text-sm text-main leading-relaxed hybrid-preview">${sanitizeHtml(s.mission)}</div>
@@ -2081,7 +2219,6 @@
             `).join('')}
           </div>`;
       } else {
-        // แท็บแรก: ข้อมูลสำคัญ + ประวัติความเป็นมา
         const metaCards = [
           { label: 'คำขวัญโรงเรียน', value: s.motto },
           { label: 'ปรัชญาโรงเรียน', value: s.philosophy },
@@ -2103,7 +2240,7 @@
             <div class="p-5 sm:p-6 rounded-2xl bg-white border border-card">
               <h2 class="font-heading font-bold text-base text-primary mb-3 pb-2 border-b border-card">ประวัติความเป็นมา</h2>
               <div class="text-sm text-main leading-relaxed hybrid-preview space-y-2">
-                ${sanitizeHtml(s.aboutHtml || '<p class="text-muted">ยังไม่ได้เพิ่มประวัติความเป็นมา (กรอกได้ที่ แอดมิน → หมวด 1 → ข้อมูลสถานศึกษา)</p>')}
+                ${sanitizeHtml(s.aboutHtml || '<p class="text-muted">ยังไม่ได้เพิ่มประวัติความเป็นมา</p>')}
               </div>
             </div>
           </div>`;
@@ -2112,11 +2249,9 @@
       return `
         <div class="school-card p-5 sm:p-7 space-y-5">
           <div class="border-b border-card pb-4">
-            <h1 class="font-heading font-bold text-xl sm:text-2xl text-main">เกี่ยวกับ ${esc(s.nameTh)}</h1>
+            <h1 class="font-heading font-bold text-xl sm:text-2xl text-main">ข้อมูล${esc(s.nameTh)}</h1>
             <p class="text-xs sm:text-sm text-muted mt-1">${esc(s.affiliation)}</p>
           </div>
-
-          <!-- แท็บสลับหัวข้อย่อย ไม่ให้อาคารสถานที่ไปกองอยู่ล่างสุด -->
           <div class="flex flex-wrap gap-2">
             ${tabs.map(t => `
               <button type="button" onclick="setAboutTab('${t.id}')"
@@ -2125,16 +2260,13 @@
               </button>
             `).join('')}
           </div>
-
           <div>${tabBody}</div>
         </div>`;
     }
 
-        let selectedStaffDept = 'all';
-    function filterStaffDept(dept) {
-      selectedStaffDept = dept;
-      renderPublicCenter();
-    }
+    let selectedStaffDept = 'all';
+    function filterStaffDept(dept) { selectedStaffDept = dept; renderPublicCenter(); }
+    function setStaffTab(tab) { activeStaffTab = tab; renderPublicCenter(); }
 
     function renderStaffView() {
       const teachers = STATE.staff.teachers || [];
@@ -2147,15 +2279,38 @@
       const deptNames = Object.keys(deptMap);
       const visibleDepts = selectedStaffDept === 'all' ? deptNames : deptNames.filter(d => d === selectedStaffDept);
 
-      return `
-        <!-- ผู้บริหารสถานศึกษา -->
-        <div class="school-card p-6 sm:p-7">
-          <div class="flex items-center gap-2.5 pb-3 mb-5 border-b border-card">
-            <span class="w-1.5 h-6 rounded-full bg-primary inline-block"></span>
-            <h1 class="font-heading font-bold text-xl sm:text-2xl text-main">${tUI('staffTitle')}</h1>
-          </div>
+      const tabs = [
+        ['all', 'ทั้งหมด'],
+        ['executives', 'ทำเนียบผู้บริหาร'],
+        ['teachers', 'คณะครูและบุคลากร'],
+        ['board', 'คณะกรรมการสถานศึกษา'],
+        ['council', 'คณะกรรมการนักเรียน'],
+        ['alumni', 'ศิษย์เก่า']
+      ];
 
-          <h2 class="font-heading font-semibold text-sm text-primary mb-3">${tUI('execHeading')}</h2>
+      const showExec = activeStaffTab === 'all' || activeStaffTab === 'executives';
+      const showTeach = activeStaffTab === 'all' || activeStaffTab === 'teachers';
+      const showBoard = activeStaffTab === 'all' || activeStaffTab === 'board';
+      const showCouncil = activeStaffTab === 'all' || activeStaffTab === 'council';
+      const showAlumni = activeStaffTab === 'all' || activeStaffTab === 'alumni';
+
+      return `
+        <div class="school-card p-5 sm:p-6 space-y-4">
+          <div class="flex items-center gap-2.5 pb-3 border-b border-card">
+            <span class="w-1.5 h-6 rounded-full bg-primary inline-block"></span>
+            <h1 class="font-heading font-bold text-xl sm:text-2xl text-main">ฝ่ายบริหาร บุคลากร และคณะกรรมการ</h1>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${tabs.map(([id, lbl]) => `
+              <button type="button" onclick="setStaffTab('${id}')"
+                class="px-3.5 py-2 rounded-xl text-xs font-heading font-semibold transition ${activeStaffTab === id ? 'bg-primary text-white shadow-xs' : 'bg-[#F6F7F9] text-muted hover:bg-soft hover:text-primary'}">${lbl}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        ${showExec ? `
+        <div class="school-card p-6 space-y-4">
+          <h2 class="font-heading font-bold text-base text-primary">ทำเนียบผู้บริหารสถานศึกษา</h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             ${(STATE.staff.executives || []).map(e => `
               <div class="p-5 rounded-2xl border border-accent/40 bg-soft/40 text-center flex flex-col items-center">
@@ -2166,35 +2321,20 @@
                 <div class="text-xs font-heading text-primary font-medium mt-0.5">${esc(e.role)}</div>
                 ${e.motto ? `<p class="text-[11px] text-muted italic mt-2">“${esc(e.motto)}”</p>` : ''}
               </div>
-            `).join('')}
+            `).join('') || '<p class="text-sm text-muted">ยังไม่มีข้อมูลผู้บริหาร</p>'}
           </div>
-        </div>
+        </div>` : ''}
 
-        <!-- คณะครูและบุคลากร แยกตามกลุ่มสาระการเรียนรู้ -->
-        <div class="school-card p-6 sm:p-7 space-y-5">
+        ${showTeach ? `
+        <div class="school-card p-6 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-card">
-            <h2 class="font-heading font-bold text-base sm:text-lg text-main flex items-center gap-2">
-              <span class="w-1.5 h-5 rounded-full bg-accent inline-block"></span>
-              ${tUI('teacherHeading')}
-            </h2>
+            <h2 class="font-heading font-bold text-base text-main">คณะครูและบุคลากร แยกตามกลุ่มสาระการเรียนรู้</h2>
             <span class="text-xs text-muted font-heading">${teachers.length} ท่าน</span>
           </div>
-
-          <!-- ปุ่มกรองกลุ่มสาระการเรียนรู้ -->
           <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="filterStaffDept('all')"
-              class="px-3 py-1.5 rounded-full text-xs font-heading font-semibold transition ${selectedStaffDept === 'all' ? 'bg-primary text-white shadow-xs' : 'bg-[#F6F7F9] text-muted hover:bg-soft hover:text-primary'}">
-              ${tUI('allGroups')} (${teachers.length})
-            </button>
-            ${deptNames.map(d => `
-              <button type="button" onclick="filterStaffDept('${esc(d)}')"
-                class="px-3 py-1.5 rounded-full text-xs font-heading font-semibold transition ${selectedStaffDept === d ? 'bg-primary text-white shadow-xs' : 'bg-[#F6F7F9] text-muted hover:bg-soft hover:text-primary'}">
-                ${esc(d)} (${deptMap[d].length})
-              </button>
-            `).join('')}
+            <button type="button" onclick="filterStaffDept('all')" class="px-3 py-1.5 rounded-full text-xs font-heading font-semibold ${selectedStaffDept === 'all' ? 'bg-primary text-white' : 'bg-[#F6F7F9] text-muted hover:text-primary'}">ทั้งหมด (${teachers.length})</button>
+            ${deptNames.map(d => `<button type="button" onclick="filterStaffDept('${esc(d)}')" class="px-3 py-1.5 rounded-full text-xs font-heading font-semibold ${selectedStaffDept === d ? 'bg-primary text-white' : 'bg-[#F6F7F9] text-muted hover:text-primary'}">${esc(d)} (${deptMap[d].length})</button>`).join('')}
           </div>
-
-          <!-- แสดงรายชื่อแยกทีละกลุ่มสาระ -->
           <div class="space-y-6">
             ${visibleDepts.map(dept => `
               <div>
@@ -2204,75 +2344,232 @@
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
                   ${deptMap[dept].map(t => `
-                    <div class="p-4 rounded-2xl border border-card bg-white hover:border-primary/30 transition flex flex-col items-center text-center">
-                      <div class="w-20 h-24 rounded-xl overflow-hidden border border-card bg-soft mb-2.5">
-                        <img src="${esc(t.photoUrl)}" alt="${esc(t.name)}" class="w-full h-full object-cover" />
-                      </div>
-                      <div class="font-heading font-bold text-sm text-main leading-snug">${esc(t.name)}</div>
+                    <div class="p-4 rounded-2xl border border-card bg-white flex flex-col items-center text-center">
+                      <div class="w-20 h-24 rounded-xl overflow-hidden border border-card bg-soft mb-2.5"><img src="${esc(t.photoUrl)}" alt="${esc(t.name)}" class="w-full h-full object-cover" /></div>
+                      <div class="font-heading font-bold text-sm text-main">${esc(t.name)}</div>
                       <div class="text-xs font-heading text-primary font-medium mt-0.5">${esc(t.role)}</div>
                       <div class="text-[11px] text-muted mt-1">${esc(dept)}</div>
-                    </div>
-                  `).join('')}
+                    </div>`).join('')}
                 </div>
-              </div>
-            `).join('') || '<p class="text-sm text-muted text-center py-6">ยังไม่มีข้อมูลบุคลากรในหมวดนี้</p>'}
+              </div>`).join('') || '<p class="text-sm text-muted text-center py-6">ยังไม่มีข้อมูลบุคลากร</p>'}
           </div>
-        </div>
+        </div>` : ''}
 
-        <!-- คณะกรรมการสถานศึกษา -->
-        <div class="school-card p-6 sm:p-7">
-          <h2 class="font-heading font-bold text-base text-main flex items-center gap-2 pb-3 mb-4 border-b border-card">
-            <span class="w-1.5 h-5 rounded-full bg-primary inline-block"></span>
-            ${tUI('boardHeading')}
-          </h2>
+        ${showBoard ? `
+        <div class="school-card p-6">
+          <h2 class="font-heading font-bold text-base text-main pb-3 mb-4 border-b border-card">คณะกรรมการสถานศึกษาขั้นพื้นฐาน</h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             ${(STATE.staff.schoolBoard || []).map(b => `
-              <div class="p-3.5 rounded-xl bg-[#F6F7F9] border border-card text-xs">
-                <div class="font-heading font-bold text-sm text-main">${esc(b.name)}</div>
-                <div class="text-primary font-heading mt-0.5">${esc(b.role)}</div>
-                ${b.note ? `<div class="text-muted mt-0.5">${esc(b.note)}</div>` : ''}
-              </div>
-            `).join('')}
+              <div class="p-3.5 rounded-xl bg-[#F6F7F9] border border-card flex items-center gap-3 text-xs">
+                ${b.photoUrl ? `<img src="${esc(b.photoUrl)}" class="w-12 h-12 rounded-xl object-cover border border-card shrink-0" />` : ''}
+                <div><div class="font-heading font-bold text-sm text-main">${esc(b.name)}</div><div class="text-primary font-heading mt-0.5">${esc(b.role)}</div>${b.note ? `<div class="text-muted mt-0.5">${esc(b.note)}</div>` : ''}</div>
+              </div>`).join('') || '<p class="text-sm text-muted">ยังไม่มีข้อมูลคณะกรรมการสถานศึกษา</p>'}
           </div>
-        </div>`;
+        </div>` : ''}
+
+        ${showCouncil ? `
+        <div class="school-card p-6">
+          <h2 class="font-heading font-bold text-base text-main pb-3 mb-4 border-b border-card">คณะกรรมการนักเรียน (สภานักเรียน)</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${(STATE.staff.studentCouncil || []).map(sc => `
+              <div class="p-3.5 rounded-xl bg-[#F6F7F9] border border-card flex items-center gap-3 text-xs">
+                ${sc.photoUrl ? `<img src="${esc(sc.photoUrl)}" class="w-12 h-12 rounded-xl object-cover border border-card shrink-0" />` : ''}
+                <div><div class="font-heading font-bold text-sm text-main">${esc(sc.name)}</div><div class="text-primary font-heading mt-0.5">${esc(sc.role)}</div>${sc.level ? `<div class="text-muted mt-0.5">ระดับชั้น: ${esc(sc.level)}</div>` : ''}</div>
+              </div>`).join('') || '<p class="text-sm text-muted">ยังไม่มีข้อมูลคณะกรรมการนักเรียน</p>'}
+          </div>
+        </div>` : ''}
+
+        ${showAlumni ? `
+        <div class="school-card p-6">
+          <h2 class="font-heading font-bold text-base text-main pb-3 mb-4 border-b border-card">ข้อมูลศิษย์เก่า</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${(STATE.staff.alumni || []).map(al => `
+              <div class="p-3.5 rounded-xl bg-[#F6F7F9] border border-card flex items-center gap-3 text-xs">
+                ${al.photoUrl ? `<img src="${esc(al.photoUrl)}" class="w-12 h-12 rounded-xl object-cover border border-card shrink-0" />` : ''}
+                <div><div class="font-heading font-bold text-sm text-main">${esc(al.name)}</div><div class="text-primary font-heading mt-0.5">${esc(al.year)}</div>${al.achievement ? `<div class="text-muted mt-0.5">${esc(al.achievement)}</div>` : ''}</div>
+              </div>`).join('') || '<p class="text-sm text-muted">ยังไม่มีข้อมูลศิษย์เก่า</p>'}
+          </div>
+        </div>` : ''}`;
     }
 
+    // หลักสูตรที่เปิดสอน (แยกออกจากเอกสารแล้ว)
     function renderCurriculumView() {
       return `
-        <div class="school-card p-6 space-y-4">
-          <h1 class="font-heading font-bold text-2xl text-main">หลักสูตรและเอกสารดาวน์โหลด</h1>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="p-4 rounded-xl bg-soft"><h2 class="font-heading font-bold text-sm text-primary">ระดับปฐมวัย (อนุบาล 2-3)</h2><p class="text-xs text-muted mt-1">ส่งเสริมพัฒนาการทั้ง 4 ด้านอย่างสมดุล</p></div>
-            <div class="p-4 rounded-xl bg-soft"><h2 class="font-heading font-bold text-sm text-primary">ระดับประถมศึกษา (ป.1-ป.6)</h2><p class="text-xs text-muted mt-1">หลักสูตรแกนกลางฯ 8 กลุ่มสาระ บูรณาการ Active Learning</p></div>
+        <div class="school-card p-6 sm:p-7 space-y-5">
+          <div class="border-b border-card pb-4">
+            <h1 class="font-heading font-bold text-xl sm:text-2xl text-main">หลักสูตรที่เปิดสอน</h1>
+            <p class="text-xs sm:text-sm text-muted mt-1">จัดการศึกษาตั้งแต่ระดับปฐมวัยจนถึงระดับประถมศึกษาปีที่ 6</p>
           </div>
-          <h2 class="font-heading font-bold text-base pt-2">เอกสารดาวน์โหลดสาธารณะ</h2>
-          <div class="space-y-2">${STATE.docsModule.publicDocs.map(d => `<div class="p-3 rounded-xl bg-[#F6F7F9] flex justify-between text-sm"><span>${esc(d.title)} <span class="text-xs text-muted">(${esc(d.category)})</span></span><a href="${esc(d.url)}" class="text-primary font-heading text-xs font-semibold">ดาวน์โหลด</a></div>`).join('')}</div>
-                    <h2 class="font-heading font-bold text-base pt-2">คลังเอกสารภายใน (สำหรับคณะครูและบุคลากร)</h2>
-          <div class="p-4 rounded-xl bg-soft border border-primary/20 flex flex-wrap items-center justify-between gap-3">
-            <div class="text-xs text-muted leading-relaxed">
-              <div class="font-heading font-semibold text-sm text-primary">เข้าดูผ่าน Google Drive (เฉพาะอีเมลครูที่ได้รับอนุญาต)</div>
-              <div>กรุณาล็อกอินด้วยบัญชี Gmail ของคุณครูที่ลงทะเบียนไว้กับงานธุรการโรงเรียน</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-5 rounded-2xl bg-soft border border-primary/15 space-y-1.5">
+              <h2 class="font-heading font-bold text-base text-primary">ระดับปฐมวัย (อนุบาล 2 – 3)</h2>
+              <p class="text-sm text-main leading-relaxed">ส่งเสริมพัฒนาการทั้ง 4 ด้าน (ร่างกาย อารมณ์ จิตใจ สังคม และสติปัญญา) ผ่านการเล่นและกิจกรรมสร้างสรรค์อย่างสมดุล</p>
             </div>
-            <a href="https://drive.google.com/drive/folders/1713omsBtCxfdbgaUXCaJVJ8pXen9x5Ww" target="_blank" rel="noopener noreferrer"
-              class="px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-heading font-semibold shrink-0 transition">
-              เปิดคลังเอกสารภายใน ↗
-            </a>
+            <div class="p-5 rounded-2xl bg-soft border border-primary/15 space-y-1.5">
+              <h2 class="font-heading font-bold text-base text-primary">ระดับประถมศึกษา (ป.1 – ป.6)</h2>
+              <p class="text-sm text-main leading-relaxed">จัดการเรียนการสอนตามหลักสูตรแกนกลางการศึกษาขั้นพื้นฐาน 8 กลุ่มสาระการเรียนรู้ บูรณาการ Active Learning และทักษะดิจิทัล</p>
+            </div>
+          </div>
+          <div class="pt-2 flex flex-wrap gap-2">
+            <button type="button" onclick="openMenuTarget('#docs:public')" class="px-4 py-2 rounded-xl bg-primary text-white text-xs font-heading font-semibold">ดูเอกสารหลักสูตรและดาวน์โหลด →</button>
           </div>
         </div>`;
     }
 
-    function unlockInternalDocs() {
-      const pw = document.getElementById('internal-doc-pw').value.trim();
+    // หน้าปฏิทินกิจกรรมเต็ม
+    function renderCalendarPageView() {
+      return `
+        <div class="school-card p-6 sm:p-7 space-y-5">
+          <div class="border-b border-card pb-4">
+            <h1 class="font-heading font-bold text-xl sm:text-2xl text-main">ปฏิทินกิจกรรมโรงเรียน</h1>
+            <p class="text-xs sm:text-sm text-muted mt-1">คลิกเลือกวันที่ที่มีจุดสีแดงเพื่อดูรายละเอียดกิจกรรม</p>
+          </div>
+          ${buildCalendarGridHtml(false)}
+        </div>`;
+    }
+
+    // หน้าข้อมูลนักเรียน (รองรับแนบและพรีวิวไฟล์ PDF)
+    function toPdfEmbedUrl(url) {
+      const clean = String(url || '').trim();
+      if (!clean) return '';
+      const gd = clean.match(/drive\.google\.com\/file\/d\/([^/?]+)/);
+      if (gd) return `https://drive.google.com/file/d/${gd[1]}/preview`;
+      return clean;
+    }
+
+    function renderStudentsPdfView() {
+      const pdfUrl = (STATE.school.studentPdfUrl || '').trim();
+      const note = STATE.school.studentNote || 'ข้อมูลจำนวนนักเรียนและสถิติการศึกษา โรงเรียนบ้านหาดส้มแป้น';
+      const embedUrl = toPdfEmbedUrl(pdfUrl);
+      return `
+        <div class="school-card p-6 sm:p-7 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-card pb-4">
+            <div>
+              <h1 class="font-heading font-bold text-xl sm:text-2xl text-main">ข้อมูลนักเรียน</h1>
+              <p class="text-xs sm:text-sm text-muted mt-1">${esc(note)}</p>
+            </div>
+            ${pdfUrl ? `<a href="${esc(pdfUrl)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-heading font-semibold shrink-0">เปิด / ดาวน์โหลดไฟล์ PDF ↗</a>` : ''}
+          </div>
+          ${embedUrl
+            ? `<div class="rounded-2xl overflow-hidden border border-card bg-[#F6F7F9]"><iframe src="${esc(embedUrl)}" class="w-full h-[640px] border-0" loading="lazy"></iframe></div>`
+            : `<div class="p-8 rounded-2xl bg-[#F6F7F9] border border-dashed border-card text-center text-sm text-muted">ยังไม่ได้แนบไฟล์ PDF ข้อมูลนักเรียน (สามารถวางลิงก์ไฟล์ PDF ได้ที่ แอดมิน → หมวด 1 → ข้อมูลสถานศึกษา)</div>`}
+        </div>`;
+    }
+
+    // หน้าผลงานครู และ ผลงานนักเรียน
+    function setWorksTab(tab) { activeWorksTab = tab; renderPublicCenter(); }
+    function renderWorksPageView() {
+      const isTeacher = activeWorksTab !== 'student';
+      const list = isTeacher ? (STATE.docsModule.teacherWorks || []) : (STATE.docsModule.studentWorks || []);
+      return `
+        <div class="school-card p-6 sm:p-7 space-y-5">
+          <div class="border-b border-card pb-4">
+            <h1 class="font-heading font-bold text-xl sm:text-2xl text-main">ผลงานและรางวัลเชิดชูเกียรติ</h1>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="setWorksTab('teacher')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-heading font-semibold ${isTeacher ? 'bg-primary text-white' : 'bg-[#F6F7F9] text-muted hover:text-primary'}">ผลงานครู (${(STATE.docsModule.teacherWorks || []).length})</button>
+            <button type="button" onclick="setWorksTab('student')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-heading font-semibold ${!isTeacher ? 'bg-primary text-white' : 'bg-[#F6F7F9] text-muted hover:text-primary'}">ผลงานนักเรียน (${(STATE.docsModule.studentWorks || []).length})</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${list.map(w => `
+              <div class="rounded-2xl border border-card overflow-hidden bg-white school-card-hover">
+                ${w.imageUrl ? `<img src="${esc(w.imageUrl)}" class="w-full h-44 object-cover bg-soft" />` : ''}
+                <div class="p-4 space-y-1.5">
+                  <div class="text-xs font-heading font-semibold text-primary">${esc(w.owner || '')} ${w.year ? '• ปีการศึกษา ' + esc(w.year) : ''}</div>
+                  <h2 class="font-heading font-bold text-sm text-main">${esc(w.title)}</h2>
+                  <div class="text-xs text-muted hybrid-preview">${sanitizeHtml(w.html || '')}</div>
+                </div>
+              </div>
+            `).join('') || '<p class="text-sm text-muted text-center py-8 col-span-2">ยังไม่มีข้อมูลผลงานในหมวดนี้</p>'}
+          </div>
+        </div>`;
+    }
+
+    // หน้าดาวน์โหลดเอกสาร (สาธารณะ) + เอกสารภายใน (แบบ B: ตรวจรหัสผ่านฝั่ง Apps Script)
+    function setDocsTab(tab) { activeDocsTab = tab; renderPublicCenter(); }
+    function renderDocsPageView() {
+      const isInternal = activeDocsTab === 'internal';
+      const pubDocs = STATE.docsModule.publicDocs || [];
+      return `
+        <div class="school-card p-6 sm:p-7 space-y-5">
+          <div class="border-b border-card pb-4">
+            <h1 class="font-heading font-bold text-xl sm:text-2xl text-main">ศูนย์เอกสารดาวน์โหลด</h1>
+            <p class="text-xs sm:text-sm text-muted mt-1">แยกชัดเจนระหว่างเอกสารเผยแพร่สาธารณะและเอกสารภายในสำหรับครู</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="setDocsTab('public')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-heading font-semibold ${!isInternal ? 'bg-primary text-white' : 'bg-[#F6F7F9] text-muted hover:text-primary'}">ดาวน์โหลดเอกสารสาธารณะ (${pubDocs.length})</button>
+            <button type="button" onclick="setDocsTab('internal')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-heading font-semibold ${isInternal ? 'bg-primary text-white' : 'bg-[#F6F7F9] text-muted hover:text-primary'}">🔒 เอกสารภายใน (สำหรับครู)</button>
+          </div>
+
+          ${!isInternal ? `
+            <div class="space-y-2.5">
+              ${pubDocs.map(d => `
+                <div class="p-4 rounded-xl bg-[#F6F7F9] border border-card flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div class="font-heading font-semibold text-sm text-main">${esc(d.title)}</div>
+                    <div class="text-xs text-muted mt-0.5">${esc(d.category)} ${d.date ? '• ' + esc(d.date) : ''}</div>
+                  </div>
+                  <a href="${esc(d.url)}" target="_blank" rel="noopener" class="px-3.5 py-1.5 rounded-xl bg-white border border-primary/25 text-primary hover:bg-primary hover:text-white text-xs font-heading font-semibold transition">ดาวน์โหลด ↗</a>
+                </div>
+              `).join('') || '<p class="text-sm text-muted text-center py-8">ยังไม่มีเอกสารสาธารณะ</p>'}
+            </div>
+          ` : `
+            <div class="p-5 rounded-2xl bg-soft/60 border border-primary/20 space-y-3">
+              <div>
+                <div class="font-heading font-bold text-sm text-primary">ยืนยันรหัสผ่านบุคลากรเพื่อเข้าดูเอกสารภายใน</div>
+                <p class="text-xs text-muted mt-0.5">${esc(STATE.docsModule.internalHint || 'รหัสผ่านนี้แยกต่างหากจากรหัสแอดมิน ตรวจสอบความปลอดภัยฝั่งเซิร์ฟเวอร์')}</p>
+              </div>
+              <form onsubmit="event.preventDefault(); unlockInternalDocs();" class="flex flex-wrap gap-2 items-center">
+                <input id="internal-doc-pw" type="password" required placeholder="กรอกรหัสผ่านสำหรับครู" class="flex-1 min-w-[200px] px-3.5 py-2.5 text-sm rounded-xl border border-card bg-white focus:outline-none focus:border-primary" />
+                <button type="submit" id="btn-unlock-internal" class="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-heading font-semibold">ตรวจสอบรหัสผ่าน</button>
+              </form>
+              <div id="internal-docs-result" class="space-y-2 pt-2"></div>
+            </div>
+          `}
+        </div>`;
+    }
+
+    async function unlockInternalDocs() {
+      const pwInput = document.getElementById('internal-doc-pw');
+      const btn = document.getElementById('btn-unlock-internal');
       const box = document.getElementById('internal-docs-result');
-      if (STATE.docsModule.internalPassword && pw === STATE.docsModule.internalPassword) {
-        box.innerHTML = STATE.docsModule.internalDocs.map(d => `<div class="p-3 rounded-xl bg-soft text-sm flex justify-between"><span>${esc(d.title)}</span><a href="${esc(d.url)}" class="text-primary font-heading text-xs font-semibold">เปิดไฟล์</a></div>`).join('');
+      const pw = (pwInput?.value || '').trim();
+      if (!pw) return;
+
+      if (btn) { btn.disabled = true; btn.textContent = 'กำลังตรวจสอบ...'; }
+      box.innerHTML = '<div class="text-xs text-muted font-heading">กำลังตรวจสอบรหัสผ่านกับเซิร์ฟเวอร์...</div>';
+
+      try {
+        const res = await fetch(INTERNAL_DOCS_GAS_API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'unlockInternalDocs', password: pw })
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          box.innerHTML = `<div class="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-heading">${esc(json.error || 'รหัสผ่านไม่ถูกต้อง')}</div>`;
+          return;
+        }
+        const docs = Array.isArray(json.docs) ? json.docs : [];
+        box.innerHTML = docs.length
+          ? docs.map(d => `
+              <div class="p-3.5 rounded-xl bg-white border border-card flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="font-heading font-semibold text-sm text-main">${esc(d.title)}</div>
+                  <div class="text-xs text-muted">${esc(d.category || '')} ${d.date ? '• ' + esc(d.date) : ''}</div>
+                </div>
+                <a href="${esc(d.fileUrl || d.url || '#')}" target="_blank" rel="noopener" class="px-3.5 py-1.5 rounded-xl bg-primary text-white text-xs font-heading font-semibold">เปิดไฟล์ ↗</a>
+              </div>`).join('')
+          : '<div class="text-xs text-muted">ยืนยันสิทธิ์สำเร็จ แต่ยังไม่มีรายการเอกสารภายในในระบบ</div>';
         showToast('ปลดล็อกเอกสารภายในสำเร็จ');
-      } else {
-        box.innerHTML = `<div class="text-xs text-primary font-heading">รหัสผ่านไม่ถูกต้อง หรือเข้าดูเอกสารภายในผ่าน OneDrive โรงเรียน (@banhadsompan.ac.th)</div>`;
+      } catch (err) {
+        box.innerHTML = '<div class="text-xs text-red-600 font-heading">เชื่อมต่อเซิร์ฟเวอร์ตรวจสอบรหัสผ่านไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>';
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'ตรวจสอบรหัสผ่าน'; }
       }
     }
 
-        let activeNewsTab = 'news';
+    let activeNewsTab = 'news';
     let selectedNewsCat = 'all';
 
     function setNewsHubTab(tab) {
