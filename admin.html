@@ -1474,15 +1474,30 @@
       } catch (e) {}
     }
 
-    async function forceSyncPublicSite() {
+        async function forceSyncPublicSite() {
       const btn = document.getElementById('btn-force-sync');
+      const icon = btn?.querySelector('svg');
+      const label = btn?.querySelector('span');
       if (btn) btn.disabled = true;
+      if (icon) icon.classList.add('animate-spin');
+      if (label) label.textContent = 'กำลังอัปเดต...';
       try {
         cmsData.design.lastSyncAt = Date.now();
-        await saveCmsData(true);
+        await Promise.all([
+          saveCmsData(true),
+          new Promise((r) => setTimeout(r, 450))
+        ]);
         broadcastPublicRefresh();
-        showToast('ส่งสัญญาณอัปเดตหน้าเว็บไซต์เรียบร้อยแล้ว (แท็บที่เปิดอยู่จะรีโหลดข้อมูลทันที)', 'success');
-      } finally {
+        if (icon) icon.classList.remove('animate-spin');
+        if (label) label.textContent = 'อัปเดตแล้ว ✓';
+        showToast('อัปเดตข้อมูลไปยังหน้าเว็บไซต์เรียบร้อยแล้ว', 'success');
+        setTimeout(() => {
+          if (label) label.textContent = 'อัปเดตหน้าเว็บทันที';
+          if (btn) btn.disabled = false;
+        }, 1400);
+      } catch (e) {
+        if (icon) icon.classList.remove('animate-spin');
+        if (label) label.textContent = 'อัปเดตหน้าเว็บทันที';
         if (btn) btn.disabled = false;
       }
     }
@@ -1858,6 +1873,28 @@
         eyeClosed.classList.toggle('hidden', !isPassword);
       });
 
+            const submitBtn = document.getElementById('login-submit-btn');
+      const googleBtn = document.getElementById('btn-login-google');
+      const defaultSubmitHtml = submitBtn.innerHTML;
+      const defaultGoogleHtml = googleBtn.innerHTML;
+      const spinnerSvg = `<svg class="w-4 h-4 animate-spin shrink-0" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle><path class="opacity-85" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>`;
+
+      const setLoginBusy = (mode, text = '') => {
+        const busy = Boolean(mode);
+        submitBtn.disabled = busy;
+        googleBtn.disabled = busy;
+        if (mode === 'email') {
+          submitBtn.innerHTML = `${spinnerSvg}<span>${text || 'กำลังตรวจสอบสิทธิ์และเข้าสู่ระบบ...'}</span>`;
+        } else {
+          submitBtn.innerHTML = defaultSubmitHtml;
+        }
+        if (mode === 'google') {
+          googleBtn.innerHTML = `${spinnerSvg}<span>${text || 'กำลังเชื่อมต่อบัญชี Google...'}</span>`;
+        } else {
+          googleBtn.innerHTML = defaultGoogleHtml;
+        }
+      };
+
       // ส่งฟอร์มล็อกอินด้วย Firebase Authentication + ตรวจ CAPTCHA + นับล็อกชั่วคราว 10 นาที
       document.getElementById('login-form').addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -1879,10 +1916,14 @@
           return;
         }
 
+        setLoginBusy('email', 'กำลังตรวจสอบสิทธิ์และเข้าสู่ระบบ...');
         try {
           await window.BHSP_FB.signInEmail(u, p);
           clearLoginLockState();
+          setLoginBusy('email', 'เข้าสู่ระบบสำเร็จ กำลังโหลดข้อมูล...');
+          setTimeout(() => setLoginBusy(false), 1800);
         } catch (err) {
+          setLoginBusy(false);
           recordLoginFailure(err.message || 'อีเมลหรือรหัสผ่านไม่ถูกต้อง หรือยังไม่ได้รับสิทธิ์แอดมิน');
           document.getElementById('login-captcha-input').value = '';
           generateCaptcha();
@@ -1890,12 +1931,16 @@
       });
 
       // ปุ่มล็อกอิน Google จริง (ผ่าน Firebase GoogleAuthProvider)
-      document.getElementById('btn-login-google').addEventListener('click', async () => {
+      googleBtn.addEventListener('click', async () => {
         hideLoginError();
+        setLoginBusy('google', 'กำลังเข้าสู่ระบบด้วย Google...');
         try {
           await window.BHSP_FB.signInGoogle();
           clearLoginLockState();
+          setLoginBusy('google', 'ยืนยันสิทธิ์สำเร็จ กำลังเปิดหน้าแอดมิน...');
+          setTimeout(() => setLoginBusy(false), 1800);
         } catch (err) {
+          setLoginBusy(false);
           showLoginError(err.message || 'เข้าสู่ระบบด้วย Google ไม่สำเร็จ');
         }
       });
@@ -2504,13 +2549,12 @@
     /* =========================================================
        หน้าภาพรวมระบบ (DASHBOARD)
        ========================================================= */
-            PAGE_RENDERERS['dashboard'] = (container) => {
+          PAGE_RENDERERS['dashboard'] = (container) => {
       const newsCount = cmsData.newsModule.news.length;
       const actCount = cmsData.newsModule.activities.length;
       const staffCount = cmsData.personnel.executives.length + cmsData.personnel.staff.length;
       const pendingCorrupt = cmsData.communication.complaintsCorruption.filter((x) => x.status === 'รอตรวจสอบ').length;
       const pendingGeneral = cmsData.communication.complaintsGeneral.filter((x) => x.status === 'รอตรวจสอบ').length;
-      const totalVotes = cmsData.communication.poll.options.reduce((sum, o) => sum + (Number(o.votes) || 0), 0);
       const saveLogs = JSON.parse(localStorage.getItem('bhsp_cms_save_logs_v1') || '[]');
 
       const modeText = cmsData.design.mourningMode === 'grayscale100'
@@ -2519,49 +2563,28 @@
           ? 'ไว้อาลัย 80% + โบว์'
           : 'โหมดสีปกติ';
       const maintOn = Boolean(cmsData.design.maintenance?.enabled);
-      const fontLabel = (typeof FONT_MAP !== 'undefined' && FONT_MAP[cmsData.design.fontPreset]?.label) || cmsData.design.fontPreset;
-
-      const quickModules = [
-        { title: 'ข้อมูลสถานศึกษา', sub: 'ชื่อ, โลโก้, ประวัติ', page: 'm1-school-info' },
-        { title: 'โทนสีไว้อาลัย', sub: modeText, page: 'm2-mourning' },
-        { title: 'รูปแบบฟอนต์', sub: '8 ชุดฟอนต์ไทย', page: 'm2-style' },
-        { title: 'ตกแต่ง / ปิดปรับปรุง', sub: maintOn ? 'กำลังปิดปรับปรุง' : 'เปิดเว็บปกติ', page: 'm2-decor' },
-        { title: 'ตำแหน่ง ซ้าย-กลาง-ขวา', sub: 'จัดลำดับด้วยตัวเลข', page: 'm2-layout' },
-        { title: 'ภาพสไลด์หน้าแรก', sub: `${cmsData.design.slides.length} ภาพ`, page: 'm2-slides' },
-        { title: 'ตัวหนังสือวิ่ง', sub: `${cmsData.design.ticker.items.length} ข้อความ`, page: 'm2-ticker' },
-        { title: 'เมนูหลัก-เมนูย่อย', sub: `${cmsData.content.mainMenus.length} รายการ`, page: 'm3-main-menu' },
-        { title: 'อาคารสถานที่', sub: `${cmsData.content.buildings.length} อาคาร`, page: 'm3-buildings' },
-        { title: 'เนื้อหาแทรกบล็อก', sub: `${cmsData.content.customBlocks.length} บล็อก`, page: 'm3-blocks' },
-        { title: 'ทำเนียบผู้บริหาร', sub: `${cmsData.personnel.executives.length} ท่าน`, page: 'm4-executives' },
-        { title: 'ทำเนียบบุคลากร', sub: `${cmsData.personnel.staff.length} ท่าน`, page: 'm4-staff' },
-        { title: 'ข่าวประชาสัมพันธ์', sub: `${newsCount} ข่าว`, page: 'm5-news' },
-        { title: 'กิจกรรมนักเรียน', sub: `${actCount} กิจกรรม`, page: 'm5-activities' },
-        { title: 'ปฏิทินโรงเรียน', sub: `${cmsData.newsModule.calendar.length} รายการ`, page: 'm5-calendar' },
-        { title: 'เอกสารดาวน์โหลด', sub: `${cmsData.documents.publicDocs.length} ไฟล์`, page: 'm6-docs' },
-        { title: 'ร้องเรียนทุจริต', sub: `รอตรวจ ${pendingCorrupt}`, page: 'm7-complaint-corrupt' },
-        { title: 'ร้องเรียนทั่วไป', sub: `รอตรวจ ${pendingGeneral}`, page: 'm7-complaint-general' },
-        { title: 'แบบสำรวจ (Poll)', sub: `${totalVotes} โหวต`, page: 'm7-poll' },
-        { title: 'สำรองข้อมูล / บัญชี', sub: 'หมวด 10', page: 'm10-account' }
-      ];
+      const lastUpd = cmsData.design.lastSyncAt
+        ? new Date(cmsData.design.lastSyncAt).toLocaleString('th-TH')
+        : 'ยังไม่มีประวัติการอัปเดต';
 
       container.innerHTML = `
-        <div class="space-y-5">
-          <!-- แถบต้อนรับ + สถานะภาพรวมระบบ -->
-          <div class="cms-card p-5 sm:p-6 flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-l-4 border-l-[#A62C2B]">
-            <div class="space-y-1.5">
+        <div class="space-y-5 max-w-6xl">
+          <!-- แถบสถานะเว็บไซต์แบบกะทัดรัด -->
+          <div class="cms-card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-l-4 border-l-[#A62C2B]">
+            <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-2">
-                <h3 class="text-lg font-bold text-gray-900">${escapeHtml(cmsData.school.nameTh)}</h3>
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-heading font-semibold ${maintOn ? 'bg-red-100 text-red-700' : 'bg-emerald-50 text-emerald-700'}">${maintOn ? 'โหมดปิดปรับปรุง' : 'เปิดใช้งานปกติ'}</span>
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-heading bg-[#FDF4F4] text-[#A62C2B]">${modeText}</span>
+                <h3 class="text-base sm:text-lg font-bold text-gray-900">${escapeHtml(cmsData.school.nameTh)}</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-heading font-semibold ${maintOn ? 'bg-red-100 text-red-700' : 'bg-emerald-50 text-emerald-700'}">${maintOn ? 'กำลังปิดปรับปรุง' : 'ออนไลน์ปกติ'}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-heading bg-[#FDF4F4] text-[#A62C2B]">${modeText}</span>
               </div>
-              <p class="text-xs sm:text-sm text-gray-600">
-                ${escapeHtml(cmsData.school.affiliation)} • ${escapeHtml(cmsData.school.termBadge)} • ฟอนต์: <strong>${escapeHtml(fontLabel)}</strong>
+              <p class="text-xs text-gray-500">
+                ${escapeHtml(cmsData.school.termBadge)} • อัปเดตล่าสุด: ${escapeHtml(lastUpd)}
               </p>
             </div>
             <div class="flex flex-wrap gap-2 shrink-0">
-              <button type="button" onclick="navigateAdmin('m5-news')" class="btn-primary px-4 py-2 rounded-xl text-xs sm:text-sm font-medium">+ เพิ่มข่าว</button>
-              <button type="button" onclick="navigateAdmin('m3-blocks')" class="btn-outline px-4 py-2 rounded-xl text-xs sm:text-sm font-medium">+ แทรกบล็อก</button>
-              <button type="button" onclick="navigateAdmin('admin-manual')" class="btn-outline px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-[#A62C2B] border-[#F3D8D8]">เปิดคู่มือการใช้งาน</button>
+              <button type="button" onclick="navigateAdmin('m5-news')" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-medium">+ เพิ่มข่าว</button>
+              <button type="button" id="btn-dash-edit-history" class="btn-outline px-3.5 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-1.5">${PENCIL_SVG}<span>แก้ไขประวัติโรงเรียน</span></button>
+              <button type="button" onclick="navigateAdmin('admin-manual')" class="btn-outline px-3.5 py-2 rounded-xl text-xs font-medium text-[#A62C2B] border-[#F3D8D8]">คู่มือใช้งาน</button>
             </div>
           </div>
 
@@ -2569,89 +2592,35 @@
           <div class="grid grid-cols-2 xl:grid-cols-4 gap-3.5">
             <div class="cms-card p-4 sm:p-5">
               <div class="text-xs text-gray-500 font-heading">ข่าว / กิจกรรม</div>
-              <div class="text-2xl sm:text-3xl font-bold text-gray-900 mt-1 font-heading">${newsCount} <span class="text-sm font-normal text-gray-400">/ ${actCount}</span></div>
-              <button type="button" onclick="navigateAdmin('m5-news')" class="text-xs text-[#A62C2B] hover:underline mt-1.5 font-heading">จัดการข่าวและกิจกรรม →</button>
+              <div class="text-2xl font-bold text-gray-900 mt-1 font-heading">${newsCount} <span class="text-sm font-normal text-gray-400">/ ${actCount}</span></div>
+              <button type="button" onclick="navigateAdmin('m5-news')" class="text-xs text-[#A62C2B] hover:underline mt-1.5 font-heading">จัดการข่าว →</button>
             </div>
             <div class="cms-card p-4 sm:p-5">
-              <div class="text-xs text-gray-500 font-heading">ร้องเรียนรอตรวจสอบ</div>
-              <div class="text-2xl sm:text-3xl font-bold ${(pendingCorrupt + pendingGeneral) > 0 ? 'text-red-600' : 'text-emerald-600'} mt-1 font-heading">${pendingCorrupt + pendingGeneral}</div>
+              <div class="text-xs text-gray-500 font-heading">ร้องเรียนรอตรวจ</div>
+              <div class="text-2xl font-bold ${(pendingCorrupt + pendingGeneral) > 0 ? 'text-red-600' : 'text-emerald-600'} mt-1 font-heading">${pendingCorrupt + pendingGeneral}</div>
               <div class="text-[11px] text-gray-500 mt-1.5">ทุจริต ${pendingCorrupt} • ทั่วไป ${pendingGeneral}</div>
             </div>
             <div class="cms-card p-4 sm:p-5">
               <div class="text-xs text-gray-500 font-heading">ผู้บริหารและบุคลากร</div>
-              <div class="text-2xl sm:text-3xl font-bold text-gray-900 mt-1 font-heading">${staffCount}</div>
+              <div class="text-2xl font-bold text-gray-900 mt-1 font-heading">${staffCount}</div>
               <button type="button" onclick="navigateAdmin('m4-staff')" class="text-xs text-[#A62C2B] hover:underline mt-1.5 font-heading">จัดการบุคลากร →</button>
             </div>
             <div class="cms-card p-4 sm:p-5">
-              <div class="text-xs text-gray-500 font-heading">คะแนนแบบสำรวจ</div>
-              <div class="text-2xl sm:text-3xl font-bold text-gray-900 mt-1 font-heading">${totalVotes}</div>
-              <button type="button" onclick="navigateAdmin('m7-poll')" class="text-xs text-[#A62C2B] hover:underline mt-1.5 font-heading">จัดการแบบสำรวจ →</button>
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-gray-500 font-heading">ยอดเข้าชมตั้งต้น</span>
+                <button type="button" id="btn-dash-edit-visits" class="text-[11px] text-[#A62C2B] hover:underline font-heading">ตั้งค่า</button>
+              </div>
+              <div class="text-2xl font-bold text-gray-900 mt-1 font-heading">${(Number(cmsData.stats?.baseVisits) || 0).toLocaleString()}</div>
+              <div class="text-[11px] text-gray-400 mt-1.5">บวกต่อยอดจากเว็บเดิม</div>
             </div>
           </div>
 
-                    <!-- ประวัติความเป็นมา + ตัวนับสถิติผู้เข้าชม (โหมดอ่านสะอาดตา กดปากกาเมื่อต้องการแก้ไข) -->
-          <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
-            <div class="cms-card p-5 sm:p-6 space-y-3 xl:col-span-2">
-              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
-                <div>
-                  <h4 class="font-bold text-gray-900 text-base">ประวัติความเป็นมาสถานศึกษา</h4>
-                  <p class="text-xs text-gray-500 mt-0.5">แสดงในหน้า "เกี่ยวกับโรงเรียน" กดปุ่มปากกาด้านขวาเพื่อแก้ไข</p>
-                </div>
-                <div class="flex items-center gap-2">
-                  <button type="button" id="btn-dash-edit-history" class="btn-primary px-3.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
-                    ${PENCIL_SVG}<span>แก้ไขประวัติ</span>
-                  </button>
-                  <button type="button" onclick="navigateAdmin('m1-school-info')" class="btn-outline px-3 py-1.5 rounded-lg text-xs font-medium">ข้อมูลอื่น ๆ →</button>
-                </div>
-              </div>
-              <div class="p-4 rounded-xl bg-gray-50/80 border border-gray-100 text-sm text-gray-700 leading-relaxed max-h-56 overflow-y-auto hybrid-preview-box !border-t-0">
-                ${sanitizeHtml(cmsData.school.aboutHtml || '<p class="text-gray-400">ยังไม่ได้กรอกประวัติความเป็นมา กดปุ่ม "แก้ไขประวัติ" เพื่อเพิ่มข้อมูล</p>')}
-              </div>
-            </div>
-
-            <div class="cms-card p-5 sm:p-6 flex flex-col justify-between gap-4">
-              <div class="space-y-2">
-                <div class="flex items-center justify-between border-b border-gray-100 pb-3">
-                  <h4 class="font-bold text-gray-900 text-base">สถิติผู้เข้าชม &amp; อัปเดต</h4>
-                  <button type="button" id="btn-dash-edit-visits" class="btn-outline px-2.5 py-1 rounded-lg text-xs font-medium inline-flex items-center gap-1">
-                    ${PENCIL_SVG}<span>ตั้งยอดตั้งต้น</span>
-                  </button>
-                </div>
-                <div class="p-3.5 rounded-xl bg-[#FDF4F4] border border-[#F3D8D8]">
-                  <div class="text-[11px] text-[#7A1C1B] font-heading">ยอดผู้เข้าชมสะสมตั้งต้น (ยกมาจากเว็บเดิม)</div>
-                  <div class="text-2xl font-bold text-[#A62C2B] font-heading mt-0.5">${(Number(cmsData.stats?.baseVisits) || 0).toLocaleString()} ครั้ง</div>
-                </div>
-                <div class="p-3 rounded-xl bg-gray-50 border border-gray-100 text-xs text-gray-600">
-                  <div class="font-heading font-semibold text-gray-800">อัปเดตข้อมูลล่าสุด</div>
-                  <div class="mt-0.5">${cmsData.design.lastSyncAt ? new Date(cmsData.design.lastSyncAt).toLocaleString('th-TH') : 'ยังไม่มีประวัติการอัปเดต'}</div>
-                </div>
-              </div>
-              <p class="text-[11px] text-gray-400 leading-relaxed">ระบบจะแสดงจำนวนผู้เข้าชมรวมและวันที่อัปเดตล่าสุดบนหน้าเว็บไซต์หลักอัตโนมัติ</p>
-            </div>
-          </div>
-
-          <!-- ตัวเชื่อมโยงทุกหมวดสำคัญ (20 ทางลัด) -->
-          <div class="cms-card p-5">
-            <div class="flex items-center justify-between mb-3">
-              <h4 class="font-bold text-gray-900 text-sm sm:text-base">ตัวเชื่อมโยงหมวดสำคัญทั้งหมด</h4>
-              <span class="text-xs text-gray-400">คลิกเพื่อเข้าจัดการได้ทันที</span>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5">
-              ${quickModules.map((q) => `
-                <button type="button" onclick="navigateAdmin('${q.page}')" class="p-3 rounded-xl border border-gray-200 hover:border-[#A62C2B] hover:bg-[#FDF4F4] text-left transition">
-                  <div class="font-heading font-semibold text-xs sm:text-sm text-gray-900 truncate">${escapeHtml(q.title)}</div>
-                  <div class="text-[11px] text-gray-500 truncate mt-0.5">${escapeHtml(q.sub)}</div>
-                </button>
-              `).join('')}
-            </div>
-          </div>
-
-          <!-- เรื่องร้องเรียนล่าสุด + ประวัติการบันทึกข้อมูล -->
+          <!-- แถวล่าง 2 คอลัมน์: เรื่องร้องเรียนล่าสุด + ประวัติการบันทึก -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div class="cms-card p-5">
-              <div class="flex items-center justify-between mb-3">
-                <h4 class="font-bold text-gray-900 text-sm sm:text-base">เรื่องร้องเรียนล่าสุด (ความลับเฉพาะแอดมิน)</h4>
-                <button type="button" onclick="navigateAdmin('m7-complaint-corrupt')" class="text-xs text-[#A62C2B] hover:underline font-heading">ดูทั้งหมด</button>
+              <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-gray-100">
+                <h4 class="font-bold text-gray-900 text-sm">เรื่องร้องเรียนล่าสุด (เฉพาะแอดมิน)</h4>
+                <button type="button" onclick="navigateAdmin('m7-complaint-corrupt')" class="text-xs text-[#A62C2B] hover:underline font-heading">ดูทั้งหมด →</button>
               </div>
               <div class="space-y-2">
                 ${[
@@ -2662,23 +2631,23 @@
                     <div class="min-w-0">
                       <div class="flex items-center gap-1.5">
                         <span class="px-2 py-0.5 rounded text-[10px] font-heading font-semibold ${item.kind === 'ทุจริต' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'}">${item.kind}</span>
-                        <span class="text-xs text-gray-400 font-mono">${escapeHtml(item.id)}</span>
+                        <span class="text-[11px] text-gray-400 font-mono">${escapeHtml(item.id)}</span>
                       </div>
-                      <div class="text-sm font-medium text-gray-800 truncate mt-0.5">${escapeHtml(item.subject)}</div>
+                      <div class="text-xs sm:text-sm font-medium text-gray-800 truncate mt-0.5">${escapeHtml(item.subject)}</div>
                     </div>
                     <button type="button" onclick="navigateAdmin('${item.page}')" class="btn-outline px-2.5 py-1 rounded-lg text-xs shrink-0">ตรวจ</button>
                   </div>
-                `).join('') || '<p class="text-sm text-gray-400">ยังไม่มีเรื่องร้องเรียน</p>'}
+                `).join('') || '<p class="text-xs text-gray-400 py-4 text-center">ยังไม่มีเรื่องร้องเรียน</p>'}
               </div>
             </div>
 
             <div class="cms-card p-5">
-              <div class="flex items-center justify-between mb-3">
-                <h4 class="font-bold text-gray-900 text-sm sm:text-base">ประวัติการบันทึกข้อมูลล่าสุด</h4>
-                <button type="button" onclick="navigateAdmin('m10-account')" class="text-xs text-[#A62C2B] hover:underline font-heading">สำรอง JSON</button>
+              <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-gray-100">
+                <h4 class="font-bold text-gray-900 text-sm">ประวัติการบันทึกล่าสุด</h4>
+                <button type="button" onclick="navigateAdmin('m10-account')" class="text-xs text-[#A62C2B] hover:underline font-heading">สำรอง JSON →</button>
               </div>
               <div class="space-y-2">
-                ${saveLogs.slice(0, 5).map((log) => `
+                ${saveLogs.slice(0, 4).map((log) => `
                   <div class="p-2.5 rounded-xl border border-gray-100 bg-gray-50/70 flex items-center justify-between gap-2 text-xs">
                     <div class="min-w-0">
                       <div class="font-heading font-semibold text-gray-800 truncate">${escapeHtml(log.page)}</div>
@@ -2686,14 +2655,14 @@
                     </div>
                     <span class="text-[11px] text-gray-400 font-mono shrink-0">${escapeHtml(log.time)}</span>
                   </div>
-                `).join('') || '<p class="text-xs text-gray-400">ยังไม่มีประวัติการบันทึกในเครื่องนี้</p>'}
+                `).join('') || '<p class="text-xs text-gray-400 py-4 text-center">ยังไม่มีประวัติการบันทึกในเครื่องนี้</p>'}
               </div>
             </div>
           </div>
         </div>
       `;
 
-            document.getElementById('btn-dash-edit-history').onclick = () => {
+      document.getElementById('btn-dash-edit-history').onclick = () => {
         openModal({
           title: 'แก้ไขประวัติความเป็นมาสถานศึกษา',
           maxWidth: 'max-w-3xl',
@@ -2719,7 +2688,7 @@
           maxWidth: 'max-w-md',
           bodyHtml: `
             <div class="space-y-3">
-              <p class="text-xs text-gray-600 leading-relaxed">หากต้องการยกยอดสถิติผู้เข้าชมจากเว็บไซต์เดิมมาบวกต่อ สามารถระบุตัวเลขตั้งต้นได้ที่นี่ (ระบบจะบวกยอดผู้เข้าชมใหม่เพิ่มให้อัตโนมัติ)</p>
+              <p class="text-xs text-gray-600 leading-relaxed">หากต้องการยกยอดสถิติผู้เข้าชมจากเว็บไซต์เดิมมาบวกต่อ สามารถระบุตัวเลขตั้งต้นได้ที่นี่</p>
               <div>
                 <label class="block text-sm font-medium mb-1 font-heading">จำนวนผู้เข้าชมตั้งต้น (ครั้ง)</label>
                 <input type="number" min="0" id="dash-base-visits" value="${curBase}" class="admin-input font-mono">
