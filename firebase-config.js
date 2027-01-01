@@ -73,7 +73,10 @@ function mapCmsToPublicState(cms, base) {
       philosophy: cms.school.philosophy || '',
       identity: cms.school.identity || '',
       uniqueness: cms.school.uniqueness || '',
-      schoolColors: cms.school.schoolColors || ''
+      schoolColors: cms.school.schoolColors || '',
+      symbolHtml: cms.school.symbolHtml || '',
+      studentPdfUrl: cms.school.studentPdfUrl || '',
+      studentNote: cms.school.studentNote || ''
     };
   }
   if (cms.design) {
@@ -155,8 +158,17 @@ function mapCmsToPublicState(cms, base) {
       id: t.id, name: t.name, role: t.position, dept: t.department,
       photoUrl: t.imageUrl || base.staff.teachers[0]?.photoUrl || ''
     }));
-    st.staff.schoolBoard = (cms.personnel.schoolBoard || []).map(b => ({
-      id: b.id, name: b.name, role: b.position, note: b.note || ''
+        st.staff.schoolBoard = (cms.personnel.schoolBoard || []).map(b => ({
+      id: b.id, name: b.name, role: b.position, note: b.note || '',
+      photoUrl: b.imageUrl || ''
+    }));
+    st.staff.studentCouncil = (cms.personnel.studentCouncil || []).map(sc => ({
+      id: sc.id, name: sc.name, role: sc.position, level: sc.grade || '',
+      photoUrl: sc.imageUrl || ''
+    }));
+    st.staff.alumni = (cms.personnel.alumni || []).map(al => ({
+      id: al.id, name: al.name, year: al.batch || '', achievement: al.achievement || '',
+      photoUrl: al.imageUrl || ''
     }));
   }
   if (cms.newsModule) {
@@ -175,10 +187,19 @@ function mapCmsToPublicState(cms, base) {
       id: c.id, date: c.date, title: c.title, place: c.location || ''
     }));
   }
-  if (cms.documents) {
-    st.docsModule.publicDocs = (cms.documents.publicDocs || []).map(d => ({
-      id: d.id, category: d.category, title: d.title, url: d.fileUrl || '#'
+    if (cms.documents) {
+    st.docsModule.teacherWorks = (cms.documents.teacherWorks || []).map(w => ({
+      id: w.id, title: w.title, owner: w.author || '', year: w.year || '',
+      imageUrl: w.imageUrl || '', html: w.contentHtml || ''
     }));
+    st.docsModule.studentWorks = (cms.documents.studentWorks || []).map(w => ({
+      id: w.id, title: w.title, owner: w.student || '', year: w.year || '',
+      imageUrl: w.imageUrl || '', html: w.contentHtml || ''
+    }));
+    st.docsModule.publicDocs = (cms.documents.publicDocs || []).map(d => ({
+      id: d.id, category: d.category, title: d.title, date: d.date || '', url: d.fileUrl || '#'
+    }));
+    st.docsModule.internalHint = cms.documents.internalDocPassword?.hint || 'กรอกรหัสผ่านสำหรับบุคลากรเพื่อเข้าดูเอกสารภายใน';
   }
   if (cms.communication) {
     st.comm.social = { facebook: ct.facebookUrl || '#', line: ct.lineUrl || '#', youtube: ct.youtubeUrl || '#' };
