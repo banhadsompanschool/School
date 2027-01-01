@@ -2163,12 +2163,17 @@
           </div>
           <h2 class="font-heading font-bold text-base pt-2">เอกสารดาวน์โหลดสาธารณะ</h2>
           <div class="space-y-2">${STATE.docsModule.publicDocs.map(d => `<div class="p-3 rounded-xl bg-[#F6F7F9] flex justify-between text-sm"><span>${esc(d.title)} <span class="text-xs text-muted">(${esc(d.category)})</span></span><a href="${esc(d.url)}" class="text-primary font-heading text-xs font-semibold">ดาวน์โหลด</a></div>`).join('')}</div>
-          <h2 class="font-heading font-bold text-base pt-2">เอกสารภายใน (ต้องใช้รหัสผ่าน)</h2>
-          <div class="flex flex-wrap gap-2 items-center">
-            <input id="internal-doc-pw" type="password" placeholder="กรอกรหัสผ่านเอกสารภายใน" class="px-3 py-2 text-sm rounded-xl border border-card" />
-            <button type="button" onclick="unlockInternalDocs()" class="px-4 py-2 rounded-xl bg-primary text-white text-xs font-heading font-semibold">ตรวจสอบสิทธิ์</button>
+                    <h2 class="font-heading font-bold text-base pt-2">คลังเอกสารภายใน (สำหรับคณะครูและบุคลากร)</h2>
+          <div class="p-4 rounded-xl bg-soft border border-primary/20 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs text-muted leading-relaxed">
+              <div class="font-heading font-semibold text-sm text-primary">เข้าดูผ่าน Google Drive (เฉพาะอีเมลครูที่ได้รับอนุญาต)</div>
+              <div>กรุณาล็อกอินด้วยบัญชี Gmail ของคุณครูที่ลงทะเบียนไว้กับงานธุรการโรงเรียน</div>
+            </div>
+            <a href="https://drive.google.com/drive/folders/1713omsBtCxfdbgaUXCaJVJ8pXen9x5Ww" target="_blank" rel="noopener noreferrer"
+              class="px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-heading font-semibold shrink-0 transition">
+              เปิดคลังเอกสารภายใน ↗
+            </a>
           </div>
-          <div id="internal-docs-result" class="space-y-2"></div>
         </div>`;
     }
 
