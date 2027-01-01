@@ -4026,29 +4026,37 @@
     /* ---------------------------------------------------------
        หมวด 3: ระบบเมนูและเนื้อหา (ครบทั้ง 8 เมนูย่อย)
        --------------------------------------------------------- */
-    // 3.1 เมนูด้านบน
+        // 3.1 เมนูด้านบน (รองรับเมนูย่อย Dropdown)
     PAGE_RENDERERS['m3-top-menu'] = (container) => {
       const list = cmsData.content.topMenus;
+      const nameById = new Map(list.map((x) => [x.id, x.label]));
       container.innerHTML = `
         <div class="cms-card overflow-hidden">
           <div class="p-5 border-b border-gray-200 flex items-center justify-between gap-3">
             <div>
-              <h3 class="text-base font-bold text-gray-900">จัดการเมนูแนวนอนด้านบน (Header Menu)</h3>
-              <p class="text-xs text-gray-500">แนะนำ 4–5 เมนูสำคัญ เพื่อไม่ให้แถบด้านบนแน่นเกินไป</p>
+              <h3 class="text-base font-bold text-gray-900">จัดการเมนูแนวนอนด้านบนและเมนูย่อย (Dropdown)</h3>
+              <p class="text-xs text-gray-500">เลือก "สังกัดเมนูด้านบน" เพื่อให้รายการนั้นกางเป็นเมนูย่อยเมื่อเอาเมาส์ชี้</p>
             </div>
             <button type="button" onclick="window._editTopMenu()" class="btn-primary px-4 py-2 rounded-xl text-sm font-medium">+ เพิ่มเมนูด้านบน</button>
           </div>
           <div class="overflow-x-auto">
             <table class="cms-table">
-              <thead><tr><th>ลำดับ</th><th>ชื่อเมนู</th><th>ลิงก์ปลายทาง</th><th>สถานะ</th><th class="text-right">จัดการ</th></tr></thead>
+              <thead><tr><th>ลำดับ</th><th>ชื่อเมนู</th><th>ประเภท</th><th>ลิงก์ปลายทาง</th><th>สถานะ</th><th class="text-right">จัดการ</th></tr></thead>
               <tbody>
                 ${list.map((m, i) => `
                   <tr>
-                    <td>
+                    <td class="whitespace-nowrap">
                       <button type="button" onclick="window._moveTopMenu(${i},-1)" class="btn-outline px-2 py-0.5 rounded text-xs" ${i === 0 ? 'disabled' : ''}>↑</button>
                       <button type="button" onclick="window._moveTopMenu(${i},1)" class="btn-outline px-2 py-0.5 rounded text-xs" ${i === list.length - 1 ? 'disabled' : ''}>↓</button>
                     </td>
-                    <td class="font-heading font-medium text-gray-900">${escapeHtml(m.label)}</td>
+                    <td class="font-heading font-medium text-gray-900">
+                      ${m.parentId ? `<span class="text-gray-400 mr-1.5">↳</span>` : ''}${escapeHtml(m.label)}
+                    </td>
+                    <td>
+                      ${m.parentId
+                        ? `<span class="px-2 py-0.5 rounded bg-[#FDF4F4] text-[#A62C2B] text-xs font-heading">ย่อยของ: ${escapeHtml(nameById.get(m.parentId) || 'เมนูหลัก')}</span>`
+                        : `<span class="px-2 py-0.5 rounded bg-gray-100 text-gray-700 text-xs font-heading">เมนูหลักด้านบน</span>`}
+                    </td>
                     <td class="font-mono text-xs text-gray-600">${escapeHtml(m.target)}</td>
                     <td><span class="px-2 py-0.5 rounded-full text-xs font-heading ${m.visible ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500'}">${m.visible ? 'แสดง' : 'ซ่อน'}</span></td>
                     <td class="text-right whitespace-nowrap space-x-1">
@@ -4064,18 +4072,30 @@
       `;
       window._moveTopMenu = (i, d) => { if (moveArrayItem(cmsData.content.topMenus, i, d)) { saveCmsData(); PAGE_RENDERERS['m3-top-menu'](container); } };
       window._delTopMenu = (id) => confirmAction('ลบเมนูด้านบนนี้ใช่หรือไม่?', () => {
-        cmsData.content.topMenus = cmsData.content.topMenus.filter((x) => x.id !== id);
+        cmsData.content.topMenus = cmsData.content.topMenus.filter((x) => x.id !== id && x.parentId !== id);
         saveCmsData(); PAGE_RENDERERS['m3-top-menu'](container);
       });
       window._editTopMenu = (id = null) => {
-        const it = id ? cmsData.content.topMenus.find((x) => x.id === id) : { label: '', target: '#home', visible: true };
+        const it = id ? cmsData.content.topMenus.find((x) => x.id === id) : { label: '', target: '#home', parentId: '', visible: true };
+        const parents = cmsData.content.topMenus.filter((x) => !x.parentId && x.id !== id);
         openModal({
-          title: id ? 'แก้ไขเมนูด้านบน' : 'เพิ่มเมนูด้านบน',
+          title: id ? 'แก้ไขเมนูด้านบน' : 'เพิ่มเมนูด้านบน / เมนูย่อย',
           maxWidth: 'max-w-md',
           bodyHtml: `
             <div class="space-y-3">
-              <div><label class="block text-sm font-medium mb-1 font-heading">ชื่อเมนู</label><input id="tm-label" value="${escapeHtml(it.label)}" class="admin-input"></div>
-              <div><label class="block text-sm font-medium mb-1 font-heading">ลิงก์ปลายทาง (เช่น #home, #news หรือ URL)</label><input id="tm-target" value="${escapeHtml(it.target)}" class="admin-input font-mono text-sm"></div>
+              <div>
+                <label class="block text-sm font-medium mb-1 font-heading">สังกัดเมนูหลักด้านบน (เว้นว่างถ้าเป็นเมนูหลัก)</label>
+                <select id="tm-parent" class="admin-select">
+                  <option value="">— เป็นเมนูหลักบนแถบด้านบน —</option>
+                  ${parents.map((p) => `<option value="${p.id}" ${it.parentId === p.id ? 'selected' : ''}>${escapeHtml(p.label)}</option>`).join('')}
+                </select>
+              </div>
+              <div><label class="block text-sm font-medium mb-1 font-heading">ชื่อเมนู</label><input id="tm-label" value="${escapeHtml(it.label)}" class="admin-input" placeholder="เช่น ประวัติโรงเรียน"></div>
+              <div>
+                <label class="block text-sm font-medium mb-1 font-heading">ลิงก์ปลายทาง</label>
+                <input id="tm-target" value="${escapeHtml(it.target)}" class="admin-input font-mono text-sm" placeholder="#about:history หรือ https://...">
+                <p class="text-[11px] text-gray-500 mt-1">ตัวอย่าง: #about:history (ประวัติ), #about:vision (วิสัยทัศน์), #about:buildings (อาคาร), #about:ita (ITA), #staff (บุคลากร), #contact (แผนที่/ติดต่อ) หรือวางลิงก์ https://...</p>
+              </div>
               <label class="flex items-center gap-2 text-sm font-heading"><input type="checkbox" id="tm-vis" ${it.visible ? 'checked' : ''} class="accent-[#A62C2B]"> แสดงเมนูนี้</label>
             </div>
           `,
@@ -4084,7 +4104,13 @@
         document.getElementById('tm-save').onclick = () => {
           const label = document.getElementById('tm-label').value.trim();
           if (!label) return showToast('กรุณากรอกชื่อเมนู', 'error');
-          const obj = { id: id || uid('tm'), label, target: document.getElementById('tm-target').value.trim() || '#', visible: document.getElementById('tm-vis').checked };
+          const obj = {
+            id: id || uid('tm'),
+            label,
+            target: document.getElementById('tm-target').value.trim() || '#',
+            parentId: document.getElementById('tm-parent').value,
+            visible: document.getElementById('tm-vis').checked
+          };
           if (id) cmsData.content.topMenus[cmsData.content.topMenus.findIndex((x) => x.id === id)] = obj;
           else cmsData.content.topMenus.push(obj);
           closeModal(); saveCmsData(); PAGE_RENDERERS['m3-top-menu'](container);
